@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { SearchOverlay } from "./SearchOverlay";
+import dynamic from "next/dynamic";
+
+// The dialog's code is only downloaded the first time someone opens search.
+const SearchOverlay = dynamic(() => import("./SearchOverlay").then((m) => m.SearchOverlay), { ssr: false });
 
 const SearchContext = createContext<{ open: () => void }>({ open: () => {} });
 export const useSearch = () => useContext(SearchContext);
@@ -14,6 +17,8 @@ const isTyping = (el: EventTarget | null) => {
 /** Owns the search dialog and its shortcuts: "/" and Ctrl/⌘+K open it from anywhere. */
 export function SearchProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setOpen] = useState(false);
+  const [everOpened, setEverOpened] = useState(false);
+  if (isOpen && !everOpened) setEverOpened(true);
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
 
@@ -35,7 +40,7 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   return (
     <SearchContext.Provider value={value}>
       {children}
-      <SearchOverlay open={isOpen} onClose={close} />
+      {everOpened && <SearchOverlay open={isOpen} onClose={close} />}
     </SearchContext.Provider>
   );
 }

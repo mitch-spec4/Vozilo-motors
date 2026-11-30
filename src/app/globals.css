@@ -109,3 +109,34 @@
     box-shadow: 0 0 0 1px var(--color-white);
   }
 }
+
+/*
+ * Entrance animations for the top of a page. They are pure CSS so the headline and photo are painted as soon as the HTML
+ * arrives instead of waiting for JavaScript (which hurt Largest Contentful Paint). "slide" never starts invisible, so the
+ * headline itself counts as painted immediately.
+ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(1.25rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes slide {
+  from { transform: translateY(1.25rem); }
+  to { transform: none; }
+}
+@utility rise {
+  animation: rise 0.9s var(--ease-luxe) both;
+  animation-delay: var(--d, 0s);
+}
+@utility slide {
+  animation: slide 0.9s var(--ease-luxe) both;
+  animation-delay: var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise, .slide { animation: none; }
+}
+
+/* Sections far below the fold are not laid out until they are near the screen. */
+@utility cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

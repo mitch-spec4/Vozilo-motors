@@ -40,6 +40,12 @@ export const needsConfirmation = {
     "The live site lists a second dealer line as 0732 022 022 on one page and 0733 026 026 on another.",
 } as const;
 
+/**
+ * This site is an unofficial concept, so it asks search engines to stay away. Once Vozilo Motors has approved it, set
+ * ALLOW_INDEXING=true (and redeploy) to let it be indexed.
+ */
+export const allowIndexing = process.env.ALLOW_INDEXING === "true";
+
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export type NavItem = { label: string; href: string; description?: string };
