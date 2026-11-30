@@ -55,6 +55,19 @@ export default function ImportPage() {
         </div>
       </section>
 
+      <section className="container-luxe pt-16 sm:pt-24">
+        <Reveal className="overflow-hidden rounded-[1.5rem]">
+          <Image
+            src="/images/site/import-behalf.jpg"
+            alt="Container ship carrying vehicles, from the Vozilo Motors import on behalf page"
+            width={1200}
+            height={378}
+            sizes="(min-width: 1536px) 85rem, 100vw"
+            className="h-auto w-full"
+          />
+        </Reveal>
+      </section>
+
       <section className="py-24 sm:py-32">
         <div className="container-luxe grid gap-16 lg:grid-cols-[1fr_1.4fr] lg:gap-24">
           <div className="lg:sticky lg:top-32 lg:self-start">
@@ -63,9 +76,6 @@ export default function ImportPage() {
               title="Four steps from shortlist to your doorstep"
               intro="Based in Kilimani along Ralph Bunche Road, Vozilo Motors handles each stage of the importation, from sourcing to clearing at the port of Mombasa."
             />
-            <Reveal className="relative mt-12 hidden aspect-[4/3] overflow-hidden rounded-[1.25rem] lg:block">
-              <Image src={scenes.pradoWhite} alt="White Toyota Land Cruiser Prado TX from a Vozilo Motors listing" fill sizes="35vw" className="object-cover" />
-            </Reveal>
           </div>
           <ProcessTimeline
             steps={[

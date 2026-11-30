@@ -256,7 +256,7 @@ export default function HomePage() {
           <SectionHeading
             eyebrow="Why Vozilo"
             title={<span id="why-heading">A dealership built around the buyer</span>}
-            intro="Vozilo Motors imports and sells quality vehicles, imports on behalf of clients and sells on behalf of owners—with bank asset finance arranged in-house."
+            intro="Vozilo Motors imports and sells quality vehicles, imports on behalf of clients and sells on behalf of owners—with bank asset finance processed by partner banks together with the Vozilo team."
           />
           <ul className="mt-16 grid gap-px overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {reasons.map((r, i) => (
@@ -306,7 +306,7 @@ export default function HomePage() {
             tone="light"
             eyebrow="The journal"
             title={<span id="journal-heading">Latest automotive articles</span>}
-            intro="Sample editorial shown for design purposes until approved articles are supplied."
+            intro="Guides on importation, bank asset finance and car care from the Vozilo Motors blog."
             action={
               <ButtonLink
                 href="/blog"

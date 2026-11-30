@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { FileText } from "lucide-react";
 import { scenes } from "@/data/vehicles";
 import { business } from "@/lib/site";
@@ -71,6 +72,19 @@ export default function LoanPage() {
         <div className="container-luxe">
           <LoanCalculator />
         </div>
+      </section>
+
+      <section className="container-luxe pb-20 sm:pb-28">
+        <Reveal className="overflow-hidden rounded-[1.5rem]">
+          <Image
+            src="/images/site/asset-finance.jpg"
+            alt="Asset finance approved banner from the Vozilo Motors bank asset finance page"
+            width={1200}
+            height={378}
+            sizes="(min-width: 1536px) 85rem, 100vw"
+            className="h-auto w-full"
+          />
+        </Reveal>
       </section>
 
       <section className="border-y hairline bg-charcoal py-24 sm:py-32">

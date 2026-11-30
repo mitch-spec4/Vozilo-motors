@@ -46,6 +46,7 @@ export type NavItem = { label: string; href: string; description?: string };
 
 export const primaryNav: NavItem[] = [
   { label: "Vehicles", href: "/vehicles" },
+  { label: "About", href: "/about" },
   { label: "Import on Behalf", href: "/import-on-behalf" },
   { label: "Sale on Behalf", href: "/sale-on-behalf" },
   { label: "Finance", href: "/car-loan-calculator" },

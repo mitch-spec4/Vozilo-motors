@@ -40,6 +40,14 @@ export function vehicleEnquiryFields(vehicleLabel: string): FieldConfig[] {
     phone,
     { ...email, half: false },
     {
+      name: "request",
+      label: "I would like to",
+      type: "select",
+      required: true,
+      options: ["Request more information", "Schedule a test drive", "Make an offer", "Request a call back"],
+      defaultValue: "Request more information",
+    },
+    {
       name: "message",
       label: "Message",
       type: "textarea",

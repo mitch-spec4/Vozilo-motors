@@ -91,7 +91,7 @@ export function Header() {
 
           <nav aria-label="Main" className="hidden xl:block">
             <ul className="flex items-center gap-1">
-              {primaryNav.slice(0, 4).map((item) => (
+              {primaryNav.slice(0, 5).map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} active={isActive(pathname, item.href)}>
                     {item.label}
@@ -144,7 +144,7 @@ export function Header() {
                   </AnimatePresence>
                 </div>
               </li>
-              {primaryNav.slice(4).map((item) => (
+              {primaryNav.slice(5).map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} active={isActive(pathname, item.href)}>
                     {item.label}
@@ -157,7 +157,7 @@ export function Header() {
           <div className="flex items-center gap-2">
             <a
               href={business.phoneHref}
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white lg:flex"
+              className="hidden items-center gap-2 rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
             >
               <Phone aria-hidden className="size-3.5" />
               {business.phoneDisplay}
@@ -197,7 +197,7 @@ export function Header() {
           >
             <nav aria-label="Mobile" className="container-luxe flex min-h-full flex-col py-8">
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 4), ...dealerNav, ...primaryNav.slice(4)].map(
+                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 5), ...dealerNav, ...primaryNav.slice(5)].map(
                   (item, i) => (
                     <motion.li
                       key={item.href}

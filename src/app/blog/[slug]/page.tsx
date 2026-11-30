@@ -49,16 +49,21 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-silver">{post.excerpt}</p>
         </div>
-        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-carbon sm:aspect-[21/9]">
-          <Image src={post.image} alt="" fill priority sizes="100vw" className="object-cover" />
+        <div className="relative mt-14 aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-carbon lg:aspect-[2/1]">
+          <Image src={post.image} alt="" fill priority sizes="100vw" style={{ objectPosition: post.focus }} className="object-cover" />
         </div>
       </header>
 
       <div className="container-luxe py-16 sm:py-24">
         <div className="mx-auto max-w-2xl">
-          <Notice title="Sample article">
-            This article is placeholder content written for the concept design and has not been approved by Vozilo
-            Motors. Check regulations and costs with official sources such as KEBS, KRA and NTSA.
+          <Notice title={`Published ${formatDate(post.date)}`}>
+            This article is reproduced from the Vozilo Motors blog. Regulations, rates and requirements may have
+            changed since it was written—confirm current details with Vozilo Motors or official sources such as KEBS,
+            KRA and NTSA.{" "}
+            <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+              Read the original
+            </a>
+            .
           </Notice>
           <div className="mt-12 space-y-6 text-lg leading-[1.8] text-silver">
             {post.body.map((b, i) => {
@@ -77,6 +82,14 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
                       ))}
                     </ul>
                   );
+                case "link":
+                  return (
+                    <p key={i}>
+                      <Link href={b.href} className="font-semibold text-white underline underline-offset-4 hover:text-silver">
+                        {b.text} →
+                      </Link>
+                    </p>
+                  );
                 case "quote":
                   return (
                     <blockquote key={i} className="my-10 border-y border-white/10 py-8 text-center font-display text-3xl italic leading-snug text-white">
@@ -85,9 +98,7 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
                   );
                 default:
                   return (
-                    <p key={i} className={i === 0 ? "first-letter:float-left first-letter:mr-3 first-letter:font-display first-letter:text-7xl first-letter:leading-[0.85] first-letter:text-white" : undefined}>
-                      {b.text}
-                    </p>
+                    <p key={i}>{b.text}</p>
                   );
               }
             })}

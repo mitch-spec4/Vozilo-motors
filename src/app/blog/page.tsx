@@ -7,7 +7,7 @@ import { BlogIndex } from "@/components/blog/BlogIndex";
 
 export const metadata: Metadata = {
   title: "Journal",
-  description: "Guides on car importation, bank asset finance, buying and ownership in Kenya (sample articles).",
+  description: "Articles from the Vozilo Motors blog on car importation, bank asset finance and car care in Kenya.",
 };
 
 export default function BlogPage() {
@@ -20,16 +20,16 @@ export default function BlogPage() {
             Automotive insight <em className="text-silver">for Kenyan drivers</em>
           </>
         }
-        intro="Importation, financing, buying guides and ownership advice."
+        intro="Importation, bank asset finance and car care, from the Vozilo Motors blog."
         image={scenes.harrier}
         imageAlt="Toyota Harrier from a Vozilo Motors listing"
         crumbs={[{ label: "Home", href: "/" }, { label: "Journal" }]}
       />
       <section className="py-16 sm:py-24">
         <div className="container-luxe">
-          <Notice title="Sample content" className="mb-14">
-            These are sample articles written for the concept design. They will be replaced with articles approved by
-            Vozilo Motors.
+          <Notice title="From the Vozilo Motors blog" className="mb-14">
+            These six articles were published on vozilo.co.ke between 2020 and 2024. Regulations, rates and requirements
+            may have changed since—please confirm current details with Vozilo Motors.
           </Notice>
           <BlogIndex posts={posts} />
         </div>

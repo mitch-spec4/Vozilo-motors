@@ -23,6 +23,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | Route | Purpose |
 | --- | --- |
 | `/` | Hero with quick search, featured vehicles, categories, recent arrivals, import, sale on behalf, why Vozilo, partners, journal, contact |
+| `/about` | Who we are, what we do, mission, vision and values from the existing About Us page |
 | `/vehicles` | Searchable inventory: make, model, price, year, body, transmission and fuel filters, sorting and pagination (state kept in the URL) |
 | `/vehicles/[slug]` | Gallery with full-screen lightbox, price, specifications, features, listing notes, enquiry form, WhatsApp enquiry, similar vehicles |
 | `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
@@ -30,7 +31,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/partners` | Partner benefits, posting information and dealer registration |
 | `/how-to-pay` | Pricing table (verified vs. needs confirmation) and M-Pesa Paybill steps |
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
-| `/blog`, `/blog/[slug]` | Journal with category filter and article layout (sample content) |
+| `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
 | `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
 
 ## Content sources and honesty rules
@@ -44,10 +45,15 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
   Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
   published, so they are marked "Needs confirmation".
 - **Sale on Behalf**: the live site has no dedicated page, so the process is shown as a proposal to confirm.
-- **Journal**: sample articles, clearly labelled, to be replaced with approved content.
+- **Journal**: the six articles published on vozilo.co.ke (2020–2024), with their original wording, dates and
+  images. Categories and reading times are added by the redesign. Rules and rates in them may be out of date.
+- **About**: Mission, vision and "what we do" come from the existing About Us page, and the company history
+  (formerly Kegeco International Limited, started 2013) from the blog. Unverifiable superlatives such as "best car
+  dealers in Kenya" were left out.
 - **Forms**: validated client-side only. A successful submit says nothing has been sent and offers to continue
   on WhatsApp or by email. To connect a backend, replace the submit handler in `src/components/forms/DemoForm.tsx`.
-- **Images**: every image comes from Vozilo's own listings. None are AI-generated or stock photos. See
+- **Images**: every image comes from the existing Vozilo website: vehicle photos, logo, import and finance
+  banners, About Us photos and blog images. None are AI-generated or stock photos. See
   `public/images/SOURCES.md`. Instagram photos are not included yet because the build environment could not
   reach Instagram; add exported images under `public/images/instagram/`.
 

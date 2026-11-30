@@ -7,17 +7,15 @@ export function PostCard({ post, tone = "dark", large }: { post: Post; tone?: "d
   const light = tone === "light";
   return (
     <article className="group relative flex h-full flex-col">
-      <div className={cn("relative overflow-hidden rounded-[1.25rem] bg-carbon", large ? "aspect-[16/10]" : "aspect-[4/3]")}>
+      <div className={cn("relative overflow-hidden rounded-[1.25rem] bg-carbon", large ? "aspect-[2/1]" : "aspect-[4/3]")}>
         <Image
           src={post.image}
           alt=""
           fill
           sizes={large ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
+          style={{ objectPosition: post.focus }}
           className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
-          Sample article
-        </span>
       </div>
       <div className="flex flex-1 flex-col pt-6">
         <p className={cn("eyebrow flex flex-wrap gap-x-3 gap-y-1", light ? "text-graphite" : "text-mist")}>
