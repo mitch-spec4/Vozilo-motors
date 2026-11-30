@@ -12,6 +12,15 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
   const count = images.length;
 
   const go = useCallback((dir: 1 | -1) => setIndex((i) => (i + dir + count) % count), [count]);
+  // Swipe (touch or mouse drag) moves to the next/previous photo.
+  const onSwipe = useCallback(
+    (_: unknown, info: { offset: { x: number }; velocity: { x: number } }) => {
+      if (count < 2) return;
+      if (info.offset.x < -60 || info.velocity.x < -500) go(1);
+      else if (info.offset.x > 60 || info.velocity.x > 500) go(-1);
+    },
+    [count, go],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +39,17 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
 
   return (
     <div>
-      <div className="group relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-carbon">
+      <div
+        className="group relative aspect-[16/10] overflow-hidden rounded-[1.5rem] bg-carbon focus-visible:outline-offset-4"
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={`${name} photographs`}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(1);
+          if (e.key === "ArrowLeft") go(-1);
+        }}
+      >
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={images[index]}
@@ -38,7 +57,11 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.7 }}
-            className="absolute inset-0"
+            drag={count > 1 ? "x" : false}
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.18}
+            onDragEnd={onSwipe}
+            className={cn("absolute inset-0", count > 1 && "cursor-grab active:cursor-grabbing")}
           >
             <Image
               src={images[index]}
@@ -46,7 +69,8 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
               fill
               priority={index === 0}
               sizes="(min-width: 1024px) 60vw, 100vw"
-              className="object-cover"
+              draggable={false}
+              className="select-none object-cover"
             />
           </motion.div>
         </AnimatePresence>
@@ -119,13 +143,23 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
               </button>
             </div>
             <div className="relative flex-1">
-              <Image
-                src={images[index]}
-                alt={`${name} — photograph ${index + 1} of ${count}`}
-                fill
-                sizes="100vw"
-                className="object-contain"
-              />
+              <motion.div
+                key={images[index]}
+                className="absolute inset-0"
+                drag={count > 1 ? "x" : false}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.18}
+                onDragEnd={onSwipe}
+              >
+                <Image
+                  src={images[index]}
+                  alt={`${name} — photograph ${index + 1} of ${count}`}
+                  fill
+                  sizes="100vw"
+                  draggable={false}
+                  className="select-none object-contain"
+                />
+              </motion.div>
               {count > 1 && (
                 <>
                   <GalleryArrow dir="prev" onClick={() => go(-1)} always />

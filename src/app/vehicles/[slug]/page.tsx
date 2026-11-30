@@ -15,6 +15,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Notice";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ShareButtons } from "@/components/vehicles/ShareButtons";
+import { SaveButton } from "@/components/vehicles/SaveButton";
+import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
 
@@ -147,8 +149,9 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               Or send an enquiry form
             </a>
           )}
-          <div className="mt-8 border-t border-white/10 pt-6">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <ShareButtons url={pageUrl} title={title} />
+            <SaveButton slug={v.slug} title={title} variant="detail" />
           </div>
         </div>
       </section>
@@ -253,6 +256,9 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           </ul>
         </div>
       </section>
+      {!sold && (
+        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
+      )}
     </>
   );
 }

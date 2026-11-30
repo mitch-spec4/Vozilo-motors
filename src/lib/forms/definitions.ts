@@ -146,6 +146,43 @@ export const careersFields: FieldConfig[] = [
   },
 ];
 
+/** Short enquiry used by the site-wide "Enquire" panel. */
+export function quickEnquiryFields(message = ""): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, required: false, half: false },
+    {
+      name: "message",
+      label: "How can we help?",
+      type: "textarea",
+      required: true,
+      placeholder: "The vehicle you want, your budget, or any question…",
+      defaultValue: message || undefined,
+    },
+  ];
+}
+
+export const callbackFields: FieldConfig[] = [
+  name,
+  phone,
+  {
+    name: "time",
+    label: "Best time to call",
+    type: "select",
+    half: true,
+    options: ["As soon as possible", "Morning (8am–12pm)", "Afternoon (12pm–5pm)", "Evening (5pm–8pm)"],
+    defaultValue: "As soon as possible",
+  },
+  {
+    name: "topic",
+    label: "It's about",
+    type: "select",
+    half: true,
+    options: ["Buying a vehicle", "Importing a vehicle", "Selling my car", "Bank finance", "Something else"],
+  },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
@@ -153,4 +190,6 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   sale: { label: "Sale on behalf submission", fields: saleFields },
   dealer: { label: "Dealer registration", fields: dealerFields },
   careers: { label: "Careers enquiry", fields: careersFields },
+  quick: { label: "Quick enquiry", fields: quickEnquiryFields() },
+  callback: { label: "Call-back request", fields: callbackFields },
 };

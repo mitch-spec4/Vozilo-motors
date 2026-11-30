@@ -33,6 +33,8 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
 | `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
 | `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
+| `/search` | Search results for vehicles, articles and pages (also reachable from the header search box) |
+| `/saved` | The visitor's saved vehicles, with a single enquiry about all of them |
 | `/careers` | The old Careers posting (closed) and an expression-of-interest form |
 | `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode |
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
@@ -99,6 +101,20 @@ All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registr
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.
 
+## Search, enquiry and saved vehicles
+
+- **Site search**: the header search opens a dialog (also `/` or Ctrl/⌘+K anywhere). It searches vehicles, articles and pages as you type
+  and is fully keyboard operable. Queries are understood in plain language: `prado diesel`, `suv under 6m`, `2018 hybrid`, `1m-2m`,
+  `auto toyota` (prices, years, and words like *auto*, *sedan*, *4x4*). The same matching powers `/search` and the catalogue's search
+  box (`src/lib/search`). Recent searches stay in the visitor's browser.
+- **Enquiry panel**: a floating "Enquire" button (and buttons across the site) opens a slide-over with WhatsApp, a phone link, a quick
+  message form and a "call me back" request. Opened from a vehicle it becomes a vehicle enquiry. On phones, vehicle pages get a sticky
+  bar with Enquire, WhatsApp and call. All forms use the same honest demo/live wording as before.
+- **Saved vehicles**: a heart on every card and vehicle page saves to the visitor's own browser (no account). `/saved` lists them and
+  can enquire about all of them at once or send the list on WhatsApp.
+- **Polish**: hero photo settles in with a light parallax, cards fade to a second photo on hover, galleries swipe and respond to arrow
+  keys, a hairline reading-progress bar, and a "shop by manufacturer" index on the home page. All motion respects *reduce motion*.
+
 ## Stock, accounts and the newsletter
 
 - **Stock admin** (`/admin/stock`): import the snapshot once, then add and edit vehicles (with photos), approve or reject
@@ -127,11 +143,14 @@ src/
     ui/                buttons, section headings, page hero, reveal animation, timeline, notices
     vehicles/          vehicle card, inventory browser, gallery, share buttons
     forms/             enquiry form and context
+    enquiry/           enquiry panel, floating launcher, provider
+    search/            search dialog and its shortcuts
     stock/             listing form (photo upload, reorder, validation echo)
     blog/              post card, blog index
     LoanCalculator.tsx
   data/                stock snapshot, make list, blog articles
   lib/
+    search/            query parser/matcher, page index, site-wide search
     stock/             types, snapshot seed, store, cached queries, validation, service
     accounts/          password hashing, signed sessions, user store
     forms/             validation, definitions, storage, email, rate limiting

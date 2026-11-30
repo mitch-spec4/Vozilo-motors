@@ -7,6 +7,8 @@ import { posts } from "@/data/posts";
 import { business, whatsappUrl } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { HeroMedia } from "@/components/ui/HeroMedia";
+import { OpenEnquiry } from "@/components/enquiry/OpenEnquiry";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { PostCard } from "@/components/blog/PostCard";
@@ -15,20 +17,14 @@ import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 export default async function HomePage() {
   const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
   const makes = [...new Set(all.map((v) => v.make))].sort();
+  const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
   const latest = posts.slice(0, 3);
 
   return (
     <>
       {/* HERO */}
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
-        <Image
-          src={scenes.hero}
-          alt="White Toyota Land Cruiser ZX from Vozilo Motors' listings"
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover object-[60%_center]"
-        />
+        <HeroMedia src={scenes.hero} alt="White Toyota Land Cruiser ZX from Vozilo Motors' listings" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/20 to-ink/60" />
 
@@ -157,6 +153,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* BROWSE BY MAKE */}
+      <section className="py-24 sm:py-32" aria-labelledby="makes-heading">
+        <div className="container-luxe">
+          <SectionHeading eyebrow="Browse by make" title={<span id="makes-heading">Shop by manufacturer</span>} />
+          <ul className="mt-14 grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            {makeCounts.slice(0, 12).map((m, i) => (
+              <Reveal as="li" key={m.make} delay={(i % 3) * 0.05} className="border-b border-white/10 sm:odd:border-r lg:border-r lg:[&:nth-child(3n)]:border-r-0">
+                <Link href={`/vehicles?make=${encodeURIComponent(m.make)}`} className="group flex items-baseline justify-between gap-4 px-2 py-7 transition-colors hover:bg-white/[0.03] sm:px-8">
+                  <span className="font-display text-4xl leading-none transition-transform duration-500 ease-luxe group-hover:translate-x-1 sm:text-5xl">{m.make}</span>
+                  <span className="text-sm text-mist">
+                    {m.count} {m.count === 1 ? "vehicle" : "vehicles"}
+                  </span>
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* RECENTLY ADDED */}
       <section className="py-24 sm:py-32" aria-labelledby="recent-heading">
         <div className="container-luxe">
@@ -260,6 +275,31 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* REQUEST A VEHICLE */}
+      <section className="border-y hairline bg-charcoal py-20 sm:py-24" aria-labelledby="request-heading">
+        <div className="container-luxe flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="eyebrow flex items-center gap-3 text-mist">
+              <span aria-hidden className="h-px w-8 bg-current" /> Can&apos;t find it?
+            </p>
+            <h2 id="request-heading" className="mt-5 font-display text-4xl leading-tight sm:text-5xl">
+              Tell us the car you want. We&apos;ll search overseas for it.
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <OpenEnquiry
+              options={{ heading: "Tell us what you're looking for", message: "I'm looking for: \nBudget: \nPreferred year: " }}
+              className="inline-flex items-center gap-3 rounded-full bg-white px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-silver"
+            >
+              Make an enquiry
+            </OpenEnquiry>
+            <OpenEnquiry options={{ tab: "callback" }} className="inline-flex items-center gap-3 rounded-full border border-white/25 px-7 py-4 text-[0.8125rem] font-semibold transition-colors hover:border-white">
+              Request a call back
+            </OpenEnquiry>
+          </div>
         </div>
       </section>
 

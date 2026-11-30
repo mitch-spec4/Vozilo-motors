@@ -1,0 +1,30 @@
+"use client";
+
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { EnquiryDrawer } from "./EnquiryDrawer";
+
+export type EnquiryOptions = {
+  tab?: "enquire" | "callback";
+  /** Enquire about a specific vehicle. */
+  vehicle?: { slug: string; title: string };
+  /** Pre-filled message for a general enquiry. */
+  message?: string;
+  heading?: string;
+};
+
+const Ctx = createContext<{ openEnquiry: (o?: EnquiryOptions) => void }>({ openEnquiry: () => {} });
+export const useEnquiry = () => useContext(Ctx);
+
+/** Lets any button on the site open the enquiry panel, optionally about a particular vehicle. */
+export function EnquiryProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<{ open: boolean; opts: EnquiryOptions; n: number }>({ open: false, opts: {}, n: 0 });
+  const openEnquiry = useCallback((opts: EnquiryOptions = {}) => setState((s) => ({ open: true, opts, n: s.n + 1 })), []);
+  const close = useCallback(() => setState((s) => ({ ...s, open: false })), []);
+  const value = useMemo(() => ({ openEnquiry }), [openEnquiry]);
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      <EnquiryDrawer key={state.n} open={state.open} opts={state.opts} onClose={close} />
+    </Ctx.Provider>
+  );
+}

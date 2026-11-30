@@ -1,8 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Fuel, Gauge, Settings2 } from "lucide-react";
 import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { formatKES, formatKm, cn } from "@/lib/format";
+import { CardMedia } from "./CardMedia";
+import { SaveButton } from "./SaveButton";
 
 type Props = {
   vehicle: VehicleCardData;
@@ -27,14 +28,10 @@ export function VehicleCard({
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-carbon">
-        <Image
-          src={v.image}
-          alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`}
-          fill
-          priority={priority}
-          sizes={sizes}
-          className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]"
-        />
+        <CardMedia src={v.image} src2={v.image2} alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`} priority={priority} sizes={sizes} />
+        <div className="absolute right-3 top-3 z-20">
+          <SaveButton slug={v.slug} title={name} />
+        </div>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex gap-2">
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">

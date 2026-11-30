@@ -10,6 +10,7 @@ const services = [
   { label: "Import on Behalf", href: "/import-on-behalf" },
   { label: "Sale on Behalf", href: "/sale-on-behalf" },
   { label: "Car Loan Calculator", href: "/car-loan-calculator" },
+  { label: "Saved vehicles", href: "/saved" },
 ];
 
 export function Footer() {

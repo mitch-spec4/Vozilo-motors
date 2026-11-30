@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { bodyTypes, priceRanges } from "@/data/vehicles";
 import { fuelOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
+import { parseQuery, scoreCard } from "@/lib/search/match";
 import { cn } from "@/lib/format";
 import { VehicleCard } from "./VehicleCard";
 
@@ -50,13 +51,10 @@ function readFilters(params: URLSearchParams): Filters {
 }
 
 export function applyFilters(list: VehicleCardData[], f: Filters) {
-  const q = f.q.trim().toLowerCase();
+  const parsed = f.q.trim() ? parseQuery(f.q) : null;
   const [minP, maxP] = f.price ? f.price.split("-").map((n) => (n ? Number(n) : undefined)) : [];
   const result = list.filter((v) => {
-    if (q) {
-      const hay = `${v.year} ${v.make} ${v.model} ${v.body} ${v.fuel} ${v.colour} ${v.transmission}`.toLowerCase();
-      if (!q.split(/\s+/).every((term) => hay.includes(term))) return false;
-    }
+    if (parsed && scoreCard(v, parsed) === 0) return false;
     if (f.make && v.make !== f.make) return false;
     if (f.model && v.model !== f.model) return false;
     if ((minP !== undefined || maxP !== undefined) && v.price === null) return false;

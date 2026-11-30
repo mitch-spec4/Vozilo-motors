@@ -4,11 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, Phone, User, X } from "lucide-react";
+import { ChevronDown, Menu, Phone, Search, User, X } from "lucide-react";
 import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { useSearch } from "@/components/search/SearchProvider";
+import { SavedLink } from "./SavedLink";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
@@ -20,6 +22,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dealersOpen, setDealersOpen] = useState(false);
   const dealersRef = useRef<HTMLDivElement>(null);
+  const { open: openSearch } = useSearch();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -89,7 +92,7 @@ export function Header() {
             <Logo />
           </Link>
 
-          <nav aria-label="Main" className="hidden xl:block">
+          <nav aria-label="Main" className="hidden min-[1320px]:block">
             <ul className="flex items-center gap-1">
               {primaryNav.slice(0, 5).map((item) => (
                 <li key={item.href}>
@@ -106,7 +109,7 @@ export function Header() {
                     aria-controls="dealers-menu"
                     onClick={() => setDealersOpen((o) => !o)}
                     className={cn(
-                      "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition-colors",
+                      "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors 2xl:px-3.5",
                       dealersActive ? "text-white" : "text-silver hover:text-white",
                     )}
                   >
@@ -154,21 +157,36 @@ export function Header() {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <a
               href={business.phoneHref}
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
+              className="hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white 2xl:flex"
             >
               <Phone aria-hidden className="size-3.5" />
               {business.phoneDisplay}
             </a>
+            <button
+              type="button"
+              onClick={openSearch}
+              aria-label="Search vehicles, articles and pages"
+              aria-keyshortcuts="/ Control+K Meta+K"
+              className="group flex h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[0.8125rem] font-medium text-silver transition-colors hover:border-white/40 hover:text-white sm:px-4"
+            >
+              <Search aria-hidden className="size-4" />
+              <span className="hidden 2xl:inline">Search</span>
+              <kbd aria-hidden className="ml-1 hidden rounded border border-white/15 px-1.5 py-0.5 text-[0.625rem] text-mist group-hover:text-silver 2xl:block">/</kbd>
+            </button>
+            <SavedLink />
             <Link
               href="/account"
+              aria-label="Account"
               aria-current={isActive(pathname, "/account") ? "page" : undefined}
-              className="hidden items-center gap-2 rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white md:flex"
+              className="hidden size-11 place-items-center rounded-full border border-white/15 text-silver transition-colors hover:border-white/40 hover:text-white md:grid 2xl:size-auto 2xl:gap-2 2xl:border-transparent 2xl:px-3 2xl:py-2 2xl:text-[0.8125rem] 2xl:font-medium"
             >
-              <User aria-hidden className="size-3.5" />
-              Account
+              <span className="flex items-center gap-2">
+                <User aria-hidden className="size-4" />
+                <span className="hidden 2xl:inline">Account</span>
+              </span>
             </Link>
             <a
               href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
@@ -185,7 +203,7 @@ export function Header() {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="grid size-11 place-items-center rounded-full border border-white/15 text-white transition-colors hover:border-white xl:hidden"
+              className="grid size-11 place-items-center rounded-full border border-white/15 text-white transition-colors hover:border-white min-[1320px]:hidden"
             >
               {menuOpen ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
             </button>
@@ -201,9 +219,19 @@ export function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-x-0 bottom-0 top-[4.5rem] overflow-y-auto bg-ink xl:hidden lg:top-20"
+            className="fixed inset-x-0 bottom-0 top-[4.5rem] overflow-y-auto bg-ink min-[1320px]:hidden lg:top-20"
           >
             <nav aria-label="Mobile" className="container-luxe flex min-h-full flex-col py-8">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openSearch();
+                }}
+                className="mb-6 flex h-14 items-center gap-3 rounded-full border border-white/15 px-5 text-left text-silver"
+              >
+                <Search aria-hidden className="size-5" /> Search vehicles, articles…
+              </button>
               <ul className="divide-y divide-white/10 border-y border-white/10">
                 {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 5), ...dealerNav, ...primaryNav.slice(5), { label: "Account", href: "/account" }].map(
                   (item, i) => (
@@ -260,7 +288,7 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative rounded-full px-3.5 py-2 text-[0.8125rem] font-medium transition-colors",
+        "relative whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors 2xl:px-3.5",
         active ? "text-white" : "text-silver hover:text-white",
       )}
     >
@@ -269,7 +297,7 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
         <motion.span
           layoutId="nav-underline"
           aria-hidden
-          className="absolute inset-x-3.5 -bottom-0.5 h-px bg-white"
+          className="absolute inset-x-3 -bottom-0.5 h-px bg-white"
         />
       )}
     </Link>

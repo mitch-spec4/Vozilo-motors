@@ -4,6 +4,11 @@ import { Suspense } from "react";
 import { Header, HeaderFallback } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { SearchProvider } from "@/components/search/SearchProvider";
+import { SavedProvider } from "@/components/vehicles/SavedProvider";
+import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
+import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { getDeliveryMode } from "@/lib/forms/config";
 import { business, siteUrl } from "@/lib/site";
@@ -65,6 +70,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <MotionProvider>
           <FormsConfigProvider mode={getDeliveryMode()}>
+          <SearchProvider>
+          <SavedProvider>
+          <EnquiryProvider>
+          <ScrollProgress />
           <Suspense fallback={<HeaderFallback />}>
             <Header />
           </Suspense>
@@ -72,6 +81,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </main>
           <Footer />
+          <Suspense fallback={null}>
+            <EnquiryLauncher />
+          </Suspense>
+          </EnquiryProvider>
+          </SavedProvider>
+          </SearchProvider>
           </FormsConfigProvider>
         </MotionProvider>
       </body>
