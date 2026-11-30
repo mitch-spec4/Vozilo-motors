@@ -1,5 +1,5 @@
 import type { FieldConfig, FormKind } from "./types";
-import { makes } from "@/data/vehicles";
+import { allMakes } from "@/data/makes";
 
 const name: FieldConfig = { name: "name", label: "Full name", required: true, half: true, autoComplete: "name" };
 const phone: FieldConfig = {
@@ -61,7 +61,7 @@ export const importFields: FieldConfig[] = [
   name,
   phone,
   { ...email, half: false },
-  { name: "make", label: "Preferred make", type: "select", options: [...makes, "Other"], required: true, half: true },
+  { name: "make", label: "Preferred make", type: "select", options: [...allMakes, "Other"], required: true, half: true },
   { name: "model", label: "Model", required: true, half: true, placeholder: "e.g. Land Cruiser Prado" },
   { name: "yearFrom", label: "Year of manufacture (from)", type: "year", half: true, min: 2000, max: 2027 },
   {
@@ -93,7 +93,7 @@ export const saleFields: FieldConfig[] = [
   name,
   phone,
   { ...email, half: false },
-  { name: "make", label: "Make", type: "select", options: [...makes, "Other"], required: true, half: true },
+  { name: "make", label: "Make", type: "select", options: [...allMakes, "Other"], required: true, half: true },
   { name: "model", label: "Model", required: true, half: true },
   { name: "year", label: "Year of manufacture", type: "year", required: true, half: true, min: 1990, max: 2027 },
   { name: "mileage", label: "Mileage (km)", type: "number", required: true, half: true, min: 0, max: 1000000 },
@@ -132,10 +132,25 @@ export const dealerFields: FieldConfig[] = [
   { name: "comments", label: "Comments", type: "textarea", required: true },
 ];
 
+export const careersFields: FieldConfig[] = [
+  name,
+  email,
+  { ...phone, required: false },
+  { name: "role", label: "Role or area of interest", required: true, half: true, placeholder: "e.g. Sales executive" },
+  {
+    name: "message",
+    label: "About you",
+    type: "textarea",
+    required: true,
+    placeholder: "A short introduction, your experience and when you could start. You can email your CV separately.",
+  },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
   import: { label: "Import on behalf enquiry", fields: importFields },
   sale: { label: "Sale on behalf submission", fields: saleFields },
   dealer: { label: "Dealer registration", fields: dealerFields },
+  careers: { label: "Careers enquiry", fields: careersFields },
 };

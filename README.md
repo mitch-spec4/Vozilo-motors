@@ -32,17 +32,22 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/how-to-pay` | Pricing table (verified vs. needs confirmation) and M-Pesa Paybill steps |
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
 | `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
-| `/privacy` | Privacy notice that reflects the current delivery mode |
-| `/admin` | Owner-only inbox: view, filter, export (CSV) and delete enquiries |
+| `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
+| `/careers` | The old Careers posting (closed) and an expression-of-interest form |
+| `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode |
+| `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
+| `/admin` | Owner-only area: **Enquiries** inbox, **Stock** (import, add, edit, approve/reject, mark sold, feature, delete), **Members** (reset password, delete) and **Newsletter** subscribers (export confirmed) |
 | `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
 
 ## Content sources and honesty rules
 
 - **Business information** (`src/lib/site.ts`): taken from the live site. Inconsistent details, such as the
   second dealer phone number, are kept in `needsConfirmation` and shown with a label.
-- **Vehicles** (`src/data/stock.json`, `src/data/vehicles.ts`): a snapshot of the 28 listings on vozilo.co.ke
-  taken on 30 November 2026, with the first eight photos of each listing in `public/images/stock/<listing-id>/`.
-  The site always presents them as a snapshot whose prices and availability must be confirmed.
+- **Vehicles**: live stock is kept in the private store (`src/lib/stock`). It starts from a snapshot of the 28 listings on
+  vozilo.co.ke taken on 30 November 2026 (`src/data/stock.json`, with up to 16 photos per listing in
+  `public/images/stock/<listing-id>/`). Until the owner clicks **Import** in `/admin/stock`, the snapshot is served read-only
+  so the site is never empty. Imported listings are always presented as a snapshot whose prices and availability must be
+  confirmed. Stock is cached and refreshed the moment a listing changes.
 - **Payments**: featured listings cost KES 1,200 for 30 days or KES 900 for 15 days, paid to Paybill 7047459.
   Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
   published, so they are marked "Needs confirmation".
@@ -84,7 +89,7 @@ All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registr
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Set automatically when a private Blob store is connected to the project |
 | `ADMIN_PASSWORD` | Password for `/admin` |
-| `SESSION_SECRET` | 32+ random characters used to sign the admin cookie |
+| `SESSION_SECRET` | 32+ random characters used to sign admin, member and newsletter-link tokens. Accounts, uploads and the newsletter switch off without it |
 | `FORMS_DELIVERY` | `demo` (default) or `live` |
 | `FORMS_RETENTION_DAYS` | Days before records are deleted (default 90, max 730) |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
@@ -94,18 +99,43 @@ All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registr
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.
 
+## Stock, accounts and the newsletter
+
+- **Stock admin** (`/admin/stock`): import the snapshot once, then add and edit vehicles (with photos), approve or reject
+  member listings with a reason, mark sold, relist, feature on the homepage, or delete.
+- **Member accounts** (`/account`): private sellers and dealers sign up, post vehicles (3–12 photos) and manage them. New
+  and edited listings stay **pending** until the owner approves them; nothing a member posts is public before that. Names,
+  emails and phone numbers are never shown on listings. Passwords are hashed with scrypt, sessions are signed HttpOnly
+  cookies, sign-up and sign-in are rate limited, and members can delete their account, listings and photos themselves.
+  There is no email-based password reset, so the owner resets a password in `/admin/users` (a one-time temporary password).
+- **Photos**: resized to 1600 px in the browser, checked on the server (type, magic bytes, size), stored privately and served
+  through `/media/...` with random names and a one-year cache. They are deleted with their listing or account.
+- **Newsletter**: footer sign-up, confirmation by signed link, one-click unsubscribe, suppression list, and a CSV export of
+  **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns are not sent
+  from this site; export the confirmed list to your email tool.
+- **Careers / Terms**: Careers reproduces the old posting (now closed) with an interest form. The terms of use were written for
+  this concept site (the old site publishes none) and must be reviewed by a lawyer before real use.
+
 ## Structure
 
 ```
 src/
-  app/                 routes, metadata, sitemap, robots, page transition template
+  app/                 routes: public pages, /account, /admin, /api (enquiries, newsletter, uploads), /media,
+                       /newsletter, sitemap, robots, page transition template
   components/
-    layout/            header (desktop dropdown + mobile menu), footer, wordmark
+    layout/            header (desktop dropdown + mobile menu), footer, newsletter form, wordmark
     ui/                buttons, section headings, page hero, reveal animation, timeline, notices
-    vehicles/          vehicle card, inventory browser, gallery
-    forms/             DemoForm + field configurations
+    vehicles/          vehicle card, inventory browser, gallery, share buttons
+    forms/             enquiry form and context
+    stock/             listing form (photo upload, reorder, validation echo)
     blog/              post card, blog index
     LoanCalculator.tsx
-  data/                stock snapshot, vehicle helpers, sample posts
-  lib/                 business info, formatting helpers
+  data/                stock snapshot, make list, blog articles
+  lib/
+    stock/             types, snapshot seed, store, cached queries, validation, service
+    accounts/          password hashing, signed sessions, user store
+    forms/             validation, definitions, storage, email, rate limiting
+    admin/             owner session
+    storage.ts         one private-storage layer (Vercel Blob in production, ./.data in development)
+    newsletter.ts, email.ts, origin.ts, site.ts, format.ts
 ```

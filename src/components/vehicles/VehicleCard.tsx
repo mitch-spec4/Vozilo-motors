@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Fuel, Gauge, Settings2 } from "lucide-react";
-import { vehicleTitle, type Vehicle } from "@/data/vehicles";
+import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { formatKES, formatKm, cn } from "@/lib/format";
 
 type Props = {
-  vehicle: Vehicle;
+  vehicle: VehicleCardData;
   priority?: boolean;
   tone?: "dark" | "light";
   sizes?: string;
@@ -28,7 +28,7 @@ export function VehicleCard({
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-carbon">
         <Image
-          src={v.images[0]}
+          src={v.image}
           alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`}
           fill
           priority={priority}
@@ -40,6 +40,11 @@ export function VehicleCard({
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
             {v.condition}
           </span>
+          {v.source !== "vozilo" && (
+            <span className="rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+              {v.source === "dealer" ? "Dealer" : "Private seller"}
+            </span>
+          )}
           {v.importOffer && (
             <span className="rounded-full bg-white px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink">
               Import offer

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, Phone } from "lucide-react";
-import { getVehicle, similarVehicles, vehicles, vehicleTitle } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+import { SNAPSHOT_DATE } from "@/data/vehicles";
+import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
+import { vehicleTitle } from "@/lib/stock/types";
+import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -12,14 +14,17 @@ import { vehicleEnquiryFields } from "@/lib/forms/definitions";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Notice";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { ShareButtons } from "@/components/vehicles/ShareButtons";
+import { Notice } from "@/components/ui/Notice";
+import { formatDate } from "@/lib/format";
 
-export function generateStaticParams() {
-  return vehicles.map((v) => ({ slug: v.slug }));
+export async function generateStaticParams() {
+  return (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const v = getVehicle(slug);
+  const v = await getPublicVehicle(slug);
   if (!v) return {};
   const title = vehicleTitle(v);
   return {
@@ -33,11 +38,13 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
 
 export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug]">) {
   const { slug } = await params;
-  const v = getVehicle(slug);
+  const v = await getPublicVehicle(slug);
   if (!v) notFound();
 
   const title = vehicleTitle(v);
-  const similar = similarVehicles(v, 3);
+  const similar = await getSimilarCards(v.slug, 3);
+  const sold = v.status === "sold";
+  const pageUrl = `${siteUrl}/vehicles/${v.slug}`;
   const specs: [string, string][] = [
     ["Year", String(v.year)],
     ["Mileage", v.mileage !== null ? formatKm(v.mileage) : "Not stated"],
@@ -50,8 +57,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Condition", v.condition],
     ["Duty", v.duty ?? "Not stated"],
     ["Interior", v.interior ?? "Not stated"],
+    ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
+    ["Listed by", v.source === "vozilo" ? "Vozilo Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
-  const waMessage = `Hello Vozilo Motors, I'm interested in the ${title} (${v.colour}) listed on your website: ${v.sourceUrl}. Is it still available?`;
+  const waMessage = `Hello Vozilo Motors, I'm interested in the ${title} (${v.colour}) listed on your website: ${pageUrl}. Is it still available?`;
 
   return (
     <>
@@ -73,7 +82,13 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
         </Reveal>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
+          {sold && (
+            <Notice title="This vehicle has been sold" className="mb-6">
+              It is no longer available. See similar vehicles below or ask the team to source a match.
+            </Notice>
+          )}
           <div className="flex flex-wrap gap-2">
+            {v.source !== "vozilo" && <Tag className="border-white text-white">{v.source === "dealer" ? "Dealer listing" : "Private seller"}</Tag>}
             <Tag>{v.condition}</Tag>
             {v.duty && <Tag>{v.duty}</Tag>}
             {v.importOffer && <Tag className="border-white text-white">Import on behalf offer</Tag>}
@@ -94,8 +109,9 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
-              As listed on vozilo.co.ke on 30 November 2026. Confirm the current price and availability with Vozilo
-              Motors.
+              {v.source === "vozilo"
+                ? `As listed on vozilo.co.ke on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Vozilo Motors.`
+                : "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."}
             </p>
           </div>
 
@@ -105,28 +121,35 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             <QuickSpec label="Fuel" value={v.fuel} />
           </dl>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          {!sold && (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              <a
+                href={whatsappUrl(waMessage)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-silver"
+              >
+                <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
+              </a>
+              <a
+                href={business.phoneHref}
+                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
+              >
+                <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
+              </a>
+            </div>
+          )}
+          {!sold && (
             <a
-              href={whatsappUrl(waMessage)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-silver"
+              href="#enquire"
+              className="mt-4 inline-flex text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
             >
-              <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
+              Or send an enquiry form
             </a>
-            <a
-              href={business.phoneHref}
-              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-6 py-4 text-sm font-semibold transition-colors hover:border-white"
-            >
-              <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
-            </a>
+          )}
+          <div className="mt-8 border-t border-white/10 pt-6">
+            <ShareButtons url={pageUrl} title={title} />
           </div>
-          <a
-            href="#enquire"
-            className="mt-4 inline-flex text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
-          >
-            Or send an enquiry form
-          </a>
         </div>
       </section>
 
@@ -143,9 +166,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 {v.duty ? ` and ${v.duty.toLowerCase()}` : ""}.
               </p>
             </div>
+            {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
             {v.notes.length > 0 && (
               <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
-                <figcaption className="eyebrow text-mist">Listing notes from vozilo.co.ke</figcaption>
+                <figcaption className="eyebrow text-mist">{v.source === "vozilo" ? "Listing notes from vozilo.co.ke" : "Seller notes"}</figcaption>
                 <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
                   {v.notes.map((n, i) => (
                     <p key={i}>{n}</p>
@@ -180,16 +204,19 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             </Reveal>
           )}
 
-          <a
-            href={v.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm text-mist hover:text-white"
-          >
-            View the original listing on vozilo.co.ke <ExternalLink aria-hidden className="size-3.5" />
-          </a>
+          {v.sourceUrl && (
+            <a
+              href={v.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-sm text-mist hover:text-white"
+            >
+              View the original listing on vozilo.co.ke <ExternalLink aria-hidden className="size-3.5" />
+            </a>
+          )}
         </div>
 
+        {!sold && (
         <aside id="enquire" className="scroll-mt-28">
           <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
             <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
@@ -198,12 +225,13 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               kind="vehicle"
               context={{ vehicle: v.slug }}
               className="mt-6"
-              subject={`Enquiry: ${title} (${v.sourceUrl})`}
+              subject={`Enquiry: ${title} (${pageUrl})`}
               fields={vehicleEnquiryFields(title)}
               submitLabel="Send enquiry"
             />
           </div>
         </aside>
+        )}
       </section>
 
       <section className="border-t hairline bg-charcoal py-20 sm:py-28" aria-labelledby="similar-heading">

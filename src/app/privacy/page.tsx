@@ -31,9 +31,17 @@ export default function PrivacyPage() {
       body: (
         <>
           <p>
-            Only what you type into a form on this site: for example your name, phone number, email address, a message,
-            and—depending on the form—vehicle details, budget or dealer information. We do not use analytics, advertising
-            or tracking cookies, and visitors are not given any cookies.
+            What you type into a form on this site: for example your name, phone number, email address, a message, and
+            depending on the form, vehicle details, budget or dealer information.
+          </p>
+          <p>
+            If you create an account: your name, email, phone number, account type (and dealer name), and a scrambled
+            (hashed) password. If you post a vehicle: its details, description and the photos you upload. If you join the
+            newsletter: your email address.
+          </p>
+          <p>
+            We do not use analytics, advertising or tracking cookies. A single strictly necessary sign-in cookie is set only
+            if you sign in to an account.
           </p>
           <p>We also use your IP address briefly in memory to limit repeated submissions. It is not stored with your enquiry.</p>
         </>
@@ -55,13 +63,35 @@ export default function PrivacyPage() {
       ),
     },
     {
+      title: "Listings, accounts and the newsletter",
+      body: (
+        <>
+          <p>
+            A vehicle you post is reviewed by the site owner. Once approved, its details and photos are public. Your name,
+            email and phone number are never shown on it. Enquiries about it reach the site owner, not you directly.
+          </p>
+          <p>
+            Newsletter sign-ups are used only to send car news and offers, and every email includes an unsubscribe link.
+            Unsubscribed addresses are kept on a suppression list so they are not added again by mistake, until you ask for
+            them to be erased.
+          </p>
+        </>
+      ),
+    },
+    {
       title: "Where it is stored and for how long",
       body: (
-        <p>
-          Enquiries are kept in private cloud storage with our hosting provider, Vercel, in the United States, so your
-          details are transferred outside Kenya. They are deleted automatically after {days} days, and earlier on
-          request.
-        </p>
+        <>
+          <p>
+            Everything is kept in private cloud storage with our hosting provider, Vercel, in the United States, so your
+            details are transferred outside Kenya.
+          </p>
+          <p>
+            Enquiries are deleted automatically after {days} days. Accounts, listings, photos and newsletter addresses are
+            kept until you delete them (account page or unsubscribe link) or the site owner removes them. You can ask for
+            earlier deletion at any time.
+          </p>
+        </>
       ),
     },
     {

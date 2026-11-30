@@ -10,6 +10,7 @@ import type { FormKind } from "@/lib/forms/types";
 import { formatDate, cn } from "@/lib/format";
 import { deleteEnquiryAction, logoutAction } from "./actions";
 import { LoginForm } from "./LoginForm";
+import { AdminNav } from "./AdminNav";
 
 export const metadata: Metadata = {
   title: "Enquiry inbox",
@@ -58,6 +59,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
 
   return (
     <div>
+      <AdminNav active="enquiries" />
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p className="eyebrow text-mist">Private inbox</p>

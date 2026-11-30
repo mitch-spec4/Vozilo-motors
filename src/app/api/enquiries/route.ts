@@ -7,8 +7,10 @@ import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { saveEnquiry, type StoredEnquiry } from "@/lib/forms/store";
 import { sendEnquiryEmail } from "@/lib/forms/email";
 import type { EnquiryRequest, EnquiryResponse, FormKind } from "@/lib/forms/types";
-import { getVehicle, vehicleTitle } from "@/data/vehicles";
+import { getPublicVehicle } from "@/lib/stock/queries";
+import { vehicleTitle } from "@/lib/stock/types";
 import { siteUrl } from "@/lib/site";
+import { sameOrigin } from "@/lib/origin";
 
 const MAX_BODY = 32 * 1024;
 const MIN_FILL_MS = 1500;
@@ -19,19 +21,6 @@ const json = (body: EnquiryResponse, status = 200, headers?: HeadersInit) =>
 
 const fail = (status: number, code: string, message: string, errors?: Record<string, string>) =>
   json({ ok: false, code, message, errors }, status);
-
-function sameOrigin(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (origin) {
-    try {
-      const host = new URL(origin).host;
-      if (host !== req.headers.get("host") && host !== new URL(siteUrl).host) return false;
-    } catch {
-      return false;
-    }
-  }
-  return req.headers.get("sec-fetch-site") !== "cross-site";
-}
 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return fail(403, "forbidden", "This request was not allowed.");
@@ -76,8 +65,8 @@ export async function POST(req: NextRequest) {
 
   let vehicle: StoredEnquiry["vehicle"];
   if (kind === "vehicle") {
-    const v = typeof body.context?.vehicle === "string" ? getVehicle(body.context.vehicle) : undefined;
-    if (!v) return fail(422, "invalid", "That vehicle could not be found.");
+    const v = typeof body.context?.vehicle === "string" ? await getPublicVehicle(body.context.vehicle) : null;
+    if (!v || v.status !== "published") return fail(422, "invalid", "That vehicle could not be found.");
     vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
   }
 

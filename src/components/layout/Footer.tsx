@@ -3,6 +3,7 @@ import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
 import { Logo } from "./Logo";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { NewsletterForm } from "./NewsletterForm";
 
 const services = [
   { label: "All Vehicles", href: "/vehicles" },
@@ -74,6 +75,17 @@ export function Footer() {
           </div>
         </div>
 
+        <div className="grid gap-10 border-t hairline py-12 md:grid-cols-2">
+          <NewsletterForm />
+          <p className="text-sm leading-relaxed text-mist md:max-w-md md:justify-self-end">
+            Dealers and private sellers can{" "}
+            <Link href="/account" className="text-silver underline underline-offset-4 hover:text-white">
+              create a free account
+            </Link>{" "}
+            to post vehicles for the owner of this concept site to review.
+          </p>
+        </div>
+
         <div className="flex flex-col gap-4 border-t hairline py-8 text-xs leading-relaxed text-mist md:flex-row md:items-start md:justify-between">
           <p className="max-w-3xl">
             <strong className="font-semibold text-silver">Independent concept redesign.</strong> This website is a
@@ -86,8 +98,16 @@ export function Footer() {
             .
           </p>
           <p className="shrink-0">
+            <Link href="/careers" className="underline hover:text-white">
+              Careers
+            </Link>{" "}
+            ·{" "}
+            <Link href="/terms" className="underline hover:text-white">
+              Terms
+            </Link>{" "}
+            ·{" "}
             <Link href="/privacy" className="underline hover:text-white">
-              Privacy notice
+              Privacy
             </Link>{" "}
             · Concept design · 2026
           </p>

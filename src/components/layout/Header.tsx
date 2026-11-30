@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, Phone, X } from "lucide-react";
+import { ChevronDown, Menu, Phone, User, X } from "lucide-react";
 import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
@@ -162,6 +162,14 @@ export function Header() {
               <Phone aria-hidden className="size-3.5" />
               {business.phoneDisplay}
             </a>
+            <Link
+              href="/account"
+              aria-current={isActive(pathname, "/account") ? "page" : undefined}
+              className="hidden items-center gap-2 rounded-full px-3 py-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white md:flex"
+            >
+              <User aria-hidden className="size-3.5" />
+              Account
+            </Link>
             <a
               href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
               target="_blank"
@@ -197,7 +205,7 @@ export function Header() {
           >
             <nav aria-label="Mobile" className="container-luxe flex min-h-full flex-col py-8">
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 5), ...dealerNav, ...primaryNav.slice(5)].map(
+                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 5), ...dealerNav, ...primaryNav.slice(5), { label: "Account", href: "/account" }].map(
                   (item, i) => (
                     <motion.li
                       key={item.href}
@@ -265,5 +273,26 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
         />
       )}
     </Link>
+  );
+}
+
+/**
+ * Shown for a moment on pages whose address is only known at request time (e.g. the member listing editor),
+ * where the full header needs the current path to highlight the active link.
+ */
+export function HeaderFallback() {
+  return (
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div className="overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist">
+        <p className="container-luxe py-2">
+          Independent concept redesign · Not affiliated with {business.legalName} · Listing snapshot &amp; demo forms
+        </p>
+      </div>
+      <div className="container-luxe flex h-[4.5rem] items-center lg:h-20">
+        <Link href="/" aria-label="Vozilo Motors — home">
+          <Logo />
+        </Link>
+      </div>
+    </header>
   );
 }

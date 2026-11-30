@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { scenes, vehicles } from "@/data/vehicles";
+import { scenes } from "@/data/vehicles";
+import { getPublishedCards } from "@/lib/stock/queries";
+import type { VehicleCardData } from "@/lib/stock/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
 import { InventoryBrowser, PAGE_SIZE } from "@/components/vehicles/InventoryBrowser";
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
     "Browse SUVs, saloons, hatchbacks, wagons and pickups from Vozilo Motors' listings. Search and filter by make, model, price, year, transmission and fuel.",
 };
 
-export default function VehiclesPage() {
+export default async function VehiclesPage() {
+  const cards = await getPublishedCards();
   return (
     <>
       <PageHero
@@ -28,12 +31,13 @@ export default function VehiclesPage() {
         crumbs={[{ label: "Home", href: "/" }, { label: "All vehicles" }]}
       />
       <section className="container-luxe py-16 sm:py-20">
-        <Notice title="Listing snapshot" className="mb-10">
-          These {vehicles.length} vehicles and their photographs were captured from vozilo.co.ke on 30 November 2026.
-          Prices, mileage and availability may have changed—please confirm with Vozilo Motors.
+        <Notice title="About these listings" className="mb-10">
+          Vehicles marked as Vozilo stock were captured from vozilo.co.ke on 30 November 2026; prices, mileage and
+          availability may have changed—please confirm with Vozilo Motors. Dealer and private-seller listings are posted
+          by their owners and reviewed by the owner of this concept site.
         </Notice>
-        <Suspense fallback={<StaticFallback />}>
-          <InventoryBrowser />
+        <Suspense fallback={<StaticFallback cards={cards} />}>
+          <InventoryBrowser vehicles={cards} />
         </Suspense>
       </section>
     </>
@@ -41,12 +45,12 @@ export default function VehiclesPage() {
 }
 
 /** Server-rendered first page shown before filters hydrate (also indexed content). */
-function StaticFallback() {
+function StaticFallback({ cards }: { cards: VehicleCardData[] }) {
   return (
     <div className="lg:pl-[calc(18rem+3.5rem)]">
       <div className="h-13 rounded-full border border-white/10 bg-charcoal" />
       <ul className="mt-16 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-        {vehicles.slice(0, PAGE_SIZE).map((v, i) => (
+        {cards.slice(0, PAGE_SIZE).map((v, i) => (
           <li key={v.slug}>
             <VehicleCard vehicle={v} priority={i < 3} />
           </li>

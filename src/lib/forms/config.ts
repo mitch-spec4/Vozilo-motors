@@ -31,3 +31,10 @@ export function getEmailConfig(): EmailConfig | null {
   if (!apiKey || !from || to.length === 0) return null;
   return { apiKey, from, to };
 }
+
+/** Just the sender settings, for emails that are not addressed to the enquiry recipients (e.g. newsletter confirmations). */
+export function getSenderConfig(): { apiKey: string; from: string } | null {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.FORMS_FROM_EMAIL;
+  return apiKey && from ? { apiKey, from } : null;
+}

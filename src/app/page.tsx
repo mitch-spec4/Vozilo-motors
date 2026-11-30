@@ -1,15 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Banknote, Globe2, Handshake, MapPin, Search, ShieldCheck, Timer } from "lucide-react";
-import {
-  bodyTypes,
-  featuredVehicles,
-  makes,
-  priceRanges,
-  recentVehicles,
-  scenes,
-  vehicles,
-} from "@/data/vehicles";
+import { bodyTypes, priceRanges, scenes } from "@/data/vehicles";
+import { getFeaturedCards, getPublishedCards, getRecentCards } from "@/lib/stock/queries";
 import { posts } from "@/data/posts";
 import { business, whatsappUrl } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/Button";
@@ -19,9 +12,9 @@ import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { PostCard } from "@/components/blog/PostCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
-export default function HomePage() {
-  const featured = featuredVehicles(6);
-  const recent = recentVehicles(4);
+export default async function HomePage() {
+  const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
+  const makes = [...new Set(all.map((v) => v.make))].sort();
   const latest = posts.slice(0, 3);
 
   return (
@@ -125,7 +118,7 @@ export default function HomePage() {
           <SectionHeading eyebrow="Browse by category" title={<span id="categories-heading">Find your body style</span>} />
           <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {bodyTypes.map((b, i) => {
-              const count = vehicles.filter((v) => v.body === b.value).length;
+              const count = all.filter((v) => v.body === b.value).length;
               return (
                 <Reveal
                   as="li"

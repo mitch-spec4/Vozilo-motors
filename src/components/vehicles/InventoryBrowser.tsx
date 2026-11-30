@@ -4,17 +4,8 @@ import { useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
-import {
-  bodyTypes,
-  fuelTypes,
-  makes,
-  modelsFor,
-  priceRanges,
-  transmissions,
-  vehicles,
-  years,
-  type Vehicle,
-} from "@/data/vehicles";
+import { bodyTypes, priceRanges } from "@/data/vehicles";
+import { fuelOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
 import { cn } from "@/lib/format";
 import { VehicleCard } from "./VehicleCard";
 
@@ -58,7 +49,7 @@ function readFilters(params: URLSearchParams): Filters {
   };
 }
 
-export function applyFilters(list: Vehicle[], f: Filters) {
+export function applyFilters(list: VehicleCardData[], f: Filters) {
   const q = f.q.trim().toLowerCase();
   const [minP, maxP] = f.price ? f.price.split("-").map((n) => (n ? Number(n) : undefined)) : [];
   const result = list.filter((v) => {
@@ -87,15 +78,15 @@ export function applyFilters(list: Vehicle[], f: Filters) {
       sorted.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
       break;
     case "year-desc":
-      sorted.sort((a, b) => b.year - a.year || a.rank - b.rank);
+      sorted.sort((a, b) => b.year - a.year || b.listedAt.localeCompare(a.listedAt));
       break;
     default:
-      sorted.sort((a, b) => a.rank - b.rank);
+      sorted.sort((a, b) => b.listedAt.localeCompare(a.listedAt));
   }
   return sorted;
 }
 
-export function InventoryBrowser() {
+export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -111,11 +102,19 @@ export function InventoryBrowser() {
     setQuery(filters.q);
   }
 
-  const results = useMemo(() => applyFilters(vehicles, filters), [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  const results = useMemo(() => applyFilters(vehicles, filters), [searchParams, vehicles]); // eslint-disable-line react-hooks/exhaustive-deps
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(filters.page, totalPages);
   const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const models = modelsFor(filters.make);
+  const makes = useMemo(() => [...new Set(vehicles.map((v) => v.make))].sort(), [vehicles]);
+  const years = useMemo(() => [...new Set(vehicles.map((v) => v.year))].sort((a, b) => b - a), [vehicles]);
+  const bodies = useMemo(() => [...new Set(vehicles.map((v) => v.body))].sort(), [vehicles]);
+  const models = useMemo(
+    () => [...new Set(vehicles.filter((v) => !filters.make || v.make === filters.make).map((v) => v.model))].sort(),
+    [vehicles, filters.make],
+  );
+  const presentTransmissions = transmissionOptions.filter((t) => vehicles.some((v) => v.transmission === t));
+  const presentFuels = fuelOptions.filter((f) => vehicles.some((v) => v.fuel === f));
   const activeCount = filterKeys.filter((k) => filters[k]).length;
 
   function update(changes: Partial<Record<keyof Filters, string | number>>, opts: { resetPage?: boolean } = {}) {
@@ -178,16 +177,16 @@ export function InventoryBrowser() {
         label="Body style"
         value={filters.body}
         onChange={(body) => update({ body })}
-        options={bodyTypes.map((b) => ({ value: b.value, label: b.label }))}
+        options={bodies.map((b) => ({ value: b, label: bodyTypes.find((t) => t.value === b)?.label ?? b }))}
         placeholder="All body styles"
       />
       <Chips
         label="Transmission"
         value={filters.transmission}
-        options={transmissions}
+        options={presentTransmissions}
         onChange={(transmission) => update({ transmission })}
       />
-      <Chips label="Fuel type" value={filters.fuel} options={fuelTypes} onChange={(fuel) => update({ fuel })} />
+      <Chips label="Fuel type" value={filters.fuel} options={presentFuels} onChange={(fuel) => update({ fuel })} />
       {activeCount > 0 && (
         <button
           type="button"

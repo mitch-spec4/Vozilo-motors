@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Manrope } from "next/font/google";
-import { Header } from "@/components/layout/Header";
+import { Suspense } from "react";
+import { Header, HeaderFallback } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MotionProvider } from "@/components/ui/MotionProvider";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
@@ -64,7 +65,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <MotionProvider>
           <FormsConfigProvider mode={getDeliveryMode()}>
-          <Header />
+          <Suspense fallback={<HeaderFallback />}>
+            <Header />
+          </Suspense>
           <main id="main" className="flex-1">
             {children}
           </main>

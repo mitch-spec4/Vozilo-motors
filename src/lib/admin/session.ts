@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 /**
  * Minimal signed-cookie session for the owner's inbox.
@@ -33,19 +34,23 @@ export async function startSession() {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
-    path: "/admin",
+    // Sent site-wide (HttpOnly, SameSite=Strict) because the photo upload API lives under /api.
+    path: "/",
     maxAge: TTL_SECONDS,
   });
 }
 
 export async function endSession() {
-  (await cookies()).delete({ name: COOKIE, path: "/admin" });
+  const jar = await cookies();
+  jar.delete({ name: COOKIE, path: "/" });
+  jar.delete({ name: COOKIE, path: "/admin" }); // sessions created before the scope changed
 }
 
 export async function isAdmin() {
   if (!adminConfigured()) return false;
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return false;
+  await connection(); // the expiry check reads the clock, so it must run at request time
   const [exp, mac] = value.split(".");
   if (!exp || !mac || !/^\d+$/.test(exp) || Number(exp) < Date.now() / 1000) return false;
   return safeEqual(mac, sign(exp));

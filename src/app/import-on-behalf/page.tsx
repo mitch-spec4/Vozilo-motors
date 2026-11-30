@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
-import { scenes, vehicles } from "@/data/vehicles";
+import { scenes } from "@/data/vehicles";
+import { getPublishedCards } from "@/lib/stock/queries";
 import { business } from "@/lib/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
@@ -20,8 +21,8 @@ export const metadata: Metadata = {
 
 const markets = ["Japan", "Singapore", "Thailand", "United Kingdom"];
 
-export default function ImportPage() {
-  const offers = vehicles.filter((v) => v.importOffer).slice(0, 3);
+export default async function ImportPage() {
+  const offers = (await getPublishedCards()).filter((v) => v.importOffer).slice(0, 3);
   return (
     <>
       <PageHero
