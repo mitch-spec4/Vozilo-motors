@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_KE",
     siteName: "Vozilo Motors (Concept Redesign)",
-    images: [{ url: "/images/scenes/hero.jpg", width: 2400, height: 1600 }],
+    images: [{ url: "/images/stock/toyota-landcruiser-gx-v8-19653204/1.jpg", width: 640, height: 480 }],
   },
   robots: {
     // Concept site: keep it out of search engines so it is never confused with the real business.
