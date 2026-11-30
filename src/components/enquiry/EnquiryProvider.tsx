@@ -1,7 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { EnquiryDrawer } from "./EnquiryDrawer";
+import dynamic from "next/dynamic";
+
+// The panel (and its forms) are only downloaded the first time someone opens it.
+const EnquiryDrawer = dynamic(() => import("./EnquiryDrawer").then((m) => m.EnquiryDrawer), { ssr: false });
 
 export type EnquiryOptions = {
   tab?: "enquire" | "callback";
@@ -24,7 +27,7 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      <EnquiryDrawer key={state.n} open={state.open} opts={state.opts} onClose={close} />
+      {state.n > 0 && <EnquiryDrawer key={state.n} open={state.open} opts={state.opts} onClose={close} />}
     </Ctx.Provider>
   );
 }

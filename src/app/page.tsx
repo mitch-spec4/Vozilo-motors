@@ -29,31 +29,29 @@ export default async function HomePage() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/20 to-ink/60" />
 
         <div className="container-luxe pb-14 pt-40 sm:pb-20">
-          <Reveal>
-            <p className="eyebrow flex items-center gap-3 text-silver">
-              <span aria-hidden className="h-px w-8 bg-current" /> Kilimani · Nairobi
-            </p>
-          </Reveal>
-          <Reveal delay={0.1}>
+          <p className="rise eyebrow flex items-center gap-3 text-silver">
+            <span aria-hidden className="h-px w-8 bg-current" /> Kilimani · Nairobi
+          </p>
+          <div className="slide" style={{ "--d": "0.1s" } as React.CSSProperties}>
             <h1 className="mt-7 max-w-4xl font-display text-[3.25rem] leading-[0.98] tracking-tight text-balance sm:text-7xl lg:text-[6.5rem]">
               The right car, <em className="text-silver">sourced with care.</em>
             </h1>
-          </Reveal>
-          <Reveal delay={0.2}>
+          </div>
+          <div className="rise" style={{ "--d": "0.2s" } as React.CSSProperties}>
             <p className="mt-7 max-w-xl text-base leading-relaxed text-silver sm:text-lg">
               Quality vehicles for sale in Nairobi, importation on your behalf from Japan, Singapore, Thailand and the
               UK, and a trusted way to sell your car.
             </p>
-          </Reveal>
-          <Reveal delay={0.3} className="mt-10 flex flex-wrap gap-3">
+          </div>
+          <div className="rise mt-10 flex flex-wrap gap-3" style={{ "--d": "0.3s" } as React.CSSProperties}>
             <ButtonLink href="/vehicles">Browse vehicles</ButtonLink>
             <ButtonLink href="/import-on-behalf" variant="outline">
               Import on behalf
             </ButtonLink>
-          </Reveal>
+          </div>
 
           {/* Quick search — a plain GET form so it works before JavaScript loads. */}
-          <Reveal delay={0.4}>
+          <div className="rise" style={{ "--d": "0.4s" } as React.CSSProperties}>
             <form
               action="/vehicles"
               role="search"
@@ -80,12 +78,12 @@ export default async function HomePage() {
                 <Search aria-hidden className="size-4" /> Search
               </button>
             </form>
-          </Reveal>
+          </div>
         </div>
       </section>
 
       {/* FEATURED */}
-      <section className="py-24 sm:py-32" aria-labelledby="featured-heading">
+      <section className="py-24 sm:py-32 cv-auto" aria-labelledby="featured-heading">
         <div className="container-luxe">
           <SectionHeading
             eyebrow="Featured vehicles"
@@ -109,7 +107,7 @@ export default async function HomePage() {
       </section>
 
       {/* CATEGORIES */}
-      <section className="border-y hairline bg-charcoal py-24 sm:py-32" aria-labelledby="categories-heading">
+      <section className="border-y hairline bg-charcoal py-24 sm:py-32 cv-auto" aria-labelledby="categories-heading">
         <div className="container-luxe">
           <SectionHeading eyebrow="Browse by category" title={<span id="categories-heading">Find your body style</span>} />
           <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
@@ -154,7 +152,7 @@ export default async function HomePage() {
       </section>
 
       {/* BROWSE BY MAKE */}
-      <section className="py-24 sm:py-32" aria-labelledby="makes-heading">
+      <section className="py-24 sm:py-32 cv-auto" aria-labelledby="makes-heading">
         <div className="container-luxe">
           <SectionHeading eyebrow="Browse by make" title={<span id="makes-heading">Shop by manufacturer</span>} />
           <ul className="mt-14 grid border-t border-white/10 sm:grid-cols-2 lg:grid-cols-3">
@@ -173,7 +171,7 @@ export default async function HomePage() {
       </section>
 
       {/* RECENTLY ADDED */}
-      <section className="py-24 sm:py-32" aria-labelledby="recent-heading">
+      <section className="py-24 sm:py-32 cv-auto" aria-labelledby="recent-heading">
         <div className="container-luxe">
           <SectionHeading
             eyebrow="Recently added"
@@ -196,7 +194,7 @@ export default async function HomePage() {
       </section>
 
       {/* IMPORT ON BEHALF */}
-      <section className="bg-white py-24 text-ink sm:py-32" aria-labelledby="import-heading">
+      <section className="bg-white py-24 text-ink sm:py-32 cv-auto" aria-labelledby="import-heading">
         <div className="container-luxe grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] sm:aspect-[4/3] lg:aspect-[4/5]">
             <Image
@@ -238,7 +236,7 @@ export default async function HomePage() {
       </section>
 
       {/* SALE ON BEHALF */}
-      <section className="relative isolate overflow-hidden py-28 sm:py-40" aria-labelledby="sale-heading">
+      <section className="relative isolate overflow-hidden py-28 sm:py-40 cv-auto" aria-labelledby="sale-heading">
         <Image src={scenes.landCruiserBeige} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-40" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/40" />
         <div className="container-luxe flex justify-end">
@@ -259,7 +257,7 @@ export default async function HomePage() {
       </section>
 
       {/* WHY VOZILO */}
-      <section className="border-y hairline bg-charcoal py-24 sm:py-32" aria-labelledby="why-heading">
+      <section className="border-y hairline bg-charcoal py-24 sm:py-32 cv-auto" aria-labelledby="why-heading">
         <div className="container-luxe">
           <SectionHeading
             eyebrow="Why Vozilo"
@@ -279,7 +277,7 @@ export default async function HomePage() {
       </section>
 
       {/* REQUEST A VEHICLE */}
-      <section className="border-y hairline bg-charcoal py-20 sm:py-24" aria-labelledby="request-heading">
+      <section className="border-y hairline bg-charcoal py-20 sm:py-24 cv-auto" aria-labelledby="request-heading">
         <div className="container-luxe flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-2xl">
             <p className="eyebrow flex items-center gap-3 text-mist">
@@ -304,7 +302,7 @@ export default async function HomePage() {
       </section>
 
       {/* PARTNERS */}
-      <section className="py-24 sm:py-32" aria-labelledby="partners-heading">
+      <section className="py-24 sm:py-32 cv-auto" aria-labelledby="partners-heading">
         <div className="container-luxe grid gap-14 lg:grid-cols-[1fr_1.1fr] lg:items-center lg:gap-20">
           <div>
             <SectionHeading
@@ -333,7 +331,7 @@ export default async function HomePage() {
       </section>
 
       {/* JOURNAL */}
-      <section className="bg-white py-24 text-ink sm:py-32" aria-labelledby="journal-heading">
+      <section className="bg-white py-24 text-ink sm:py-32 cv-auto" aria-labelledby="journal-heading">
         <div className="container-luxe">
           <SectionHeading
             tone="light"
@@ -360,7 +358,7 @@ export default async function HomePage() {
       </section>
 
       {/* CONTACT */}
-      <section className="py-24 sm:py-32" aria-labelledby="contact-heading">
+      <section className="py-24 sm:py-32 cv-auto" aria-labelledby="contact-heading">
         <div className="container-luxe">
           <div className="grid gap-12 rounded-[1.5rem] border border-white/10 bg-charcoal p-8 sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
             <SectionHeading

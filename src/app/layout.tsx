@@ -11,7 +11,7 @@ import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { getDeliveryMode } from "@/lib/forms/config";
-import { business, siteUrl } from "@/lib/site";
+import { allowIndexing, business, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -41,13 +41,11 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_KE",
     siteName: "Vozilo Motors (Concept Redesign)",
-    images: [{ url: "/images/stock/toyota-landcruiser-gx-v8-19653204/1.jpg", width: 640, height: 480 }],
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "White Toyota Land Cruiser Prado with the Vozilo mark" }],
   },
-  robots: {
-    // Concept site: keep it out of search engines so it is never confused with the real business.
-    index: false,
-    follow: false,
-  },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
+  // Unofficial concept: stays out of search engines until ALLOW_INDEXING=true.
+  robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
   other: {
     "concept-notice": `Independent concept redesign. Not affiliated with ${business.legalName}.`,
   },

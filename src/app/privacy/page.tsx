@@ -115,7 +115,7 @@ export default function PrivacyPage() {
               enquiry reference.
             </>
           ) : (
-            <>Contact the site operator and quote your enquiry reference. You may also complain to the Office of the Data Protection Commissioner.</>
+            <>Send a request through the <a className="underline underline-offset-4" href="/contact">contact form</a> (choose “Privacy / data request”) and quote your enquiry reference; it goes straight to the site operator. You may also complain to the Office of the Data Protection Commissioner.</>
           )}
         </p>
       ),
