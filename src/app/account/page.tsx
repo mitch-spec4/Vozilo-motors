@@ -5,13 +5,15 @@ import { Suspense } from "react";
 import { LogOut, Plus } from "lucide-react";
 import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { readAllStock } from "@/lib/stock/store";
+import { listLeads, statusLabel as leadStatusLabel } from "@/lib/leads";
+import { listNotifications } from "@/lib/notify";
 import { vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { Notice } from "@/components/ui/Notice";
 import { ButtonLink } from "@/components/ui/Button";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
-import { deleteListingAction, logoutAction, markSoldAction } from "./actions";
+import { deleteListingAction, logoutAction, markNotificationsReadAction, setOwnStatusAction } from "./actions";
 
 export const metadata: Metadata = {
   title: "Your account",
@@ -32,6 +34,7 @@ export default function AccountPage({ searchParams }: PageProps<"/account">) {
 const statusLabel: Record<ListingStatus, { text: string; tone: string }> = {
   pending: { text: "Pending review", tone: "border-amber-300/40 text-amber-200" },
   published: { text: "Live", tone: "border-emerald-300/40 text-emerald-200" },
+  reserved: { text: "Reserved", tone: "border-sky-300/40 text-sky-200" },
   rejected: { text: "Needs changes", tone: "border-red-300/40 text-red-200" },
   sold: { text: "Sold", tone: "border-white/25 text-silver" },
 };
@@ -58,6 +61,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           <p className="mt-4 text-silver">
             Create a free account to list a car for sale. {sp.deleted ? "Your account and listings have been deleted." : ""}
           </p>
+          {sp.reset && (
+            <p role="status" className="mx-auto mt-6 max-w-md rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+              Your password was changed. Sign in with the new one.
+            </p>
+          )}
           <Notice className="mt-8 text-left" title="How this works on the concept site">
             This is an independent concept site, not Vozilo Motors. Listings are reviewed by the site owner before they
             appear here, and enquiries go to the owner&apos;s inbox. They are not posted on vozilo.co.ke.
@@ -70,7 +78,10 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     );
   }
 
-  const mine = (await readAllStock()).filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const [stock, notes, leads] = await Promise.all([readAllStock(), listNotifications(user.id), listLeads()]);
+  const mine = stock.filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const requests = leads.filter((l) => l.email === user.email).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+  const unread = notes.filter((n) => !n.read).length;
 
   return (
     <div>
@@ -97,6 +108,61 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </p>
       )}
 
+      {notes.length > 0 && (
+        <section aria-labelledby="notes-heading" className="mt-12">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="notes-heading" className="font-display text-3xl">
+              Notifications {unread > 0 && <span className="ml-2 rounded-full bg-white px-2.5 py-1 align-middle font-sans text-xs font-semibold text-ink">{unread} new</span>}
+            </h2>
+            {unread > 0 && (
+              <form action={markNotificationsReadAction}>
+                <button className="text-sm underline underline-offset-4 hover:text-white">Mark all as read</button>
+              </form>
+            )}
+          </div>
+          <ul className="mt-4 space-y-2">
+            {notes.slice(0, 8).map((n) => (
+              <li key={n.path} className={cn("rounded-xl border px-4 py-3 text-sm", n.read ? "border-white/10 text-silver" : "border-white/30 text-white")}>
+                {n.href ? (
+                  <Link href={n.href} className="underline-offset-4 hover:underline">
+                    {n.text}
+                  </Link>
+                ) : (
+                  n.text
+                )}
+                <span className="block text-xs text-mist">{formatDate(n.at)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {requests.length > 0 && (
+        <section aria-labelledby="requests-heading" className="mt-12">
+          <h2 id="requests-heading" className="font-display text-3xl">
+            Your requests
+          </h2>
+          <ul className="mt-4 space-y-2">
+            {requests.map((l) => (
+              <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
+                <span>
+                  <span className="block font-semibold">{l.summary}</span>
+                  <span className="text-xs text-mist">
+                    {l.label} · {formatDate(l.receivedAt)} · Ref {l.id}
+                  </span>
+                </span>
+                <span className="flex items-center gap-4">
+                  <span className="rounded-full border border-white/20 px-2.5 py-1 text-xs font-semibold">{leadStatusLabel[l.status]}</span>
+                  <Link href={`/track?ref=${l.id}`} className="underline underline-offset-4 hover:text-white">
+                    Track
+                  </Link>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <h2 className="mt-14 font-display text-3xl">Your listings</h2>
       {mine.length === 0 ? (
         <p className="mt-6 rounded-[1.25rem] border border-dashed border-white/15 px-6 py-16 text-center text-silver">
@@ -114,6 +180,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         <h2 className="font-display text-2xl">Your data</h2>
         <p className="mt-2 max-w-xl text-sm text-mist">
           Signed in as {user.email}. You can delete your account at any time; this also deletes your listings and photos.
+        </p>
+        <p className="mt-4 text-sm">
+          <a href="/account/export" className="underline underline-offset-4 hover:text-white">
+            Download a copy of my data
+          </a>
         </p>
         <DeleteAccount />
       </div>
@@ -138,7 +209,7 @@ function ListingRow({ v }: { v: Vehicle }) {
           {v.status === "rejected" && v.rejectionReason && <p className="mt-2 text-sm text-red-200">Reason: {v.rejectionReason}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
-          {v.status === "published" && (
+          {(v.status === "published" || v.status === "reserved") && (
             <Link href={`/vehicles/${v.slug}`} className="underline underline-offset-4 hover:text-white">
               View
             </Link>
@@ -148,10 +219,15 @@ function ListingRow({ v }: { v: Vehicle }) {
               Edit
             </Link>
           )}
-          {v.status === "published" && (
-            <form action={markSoldAction}>
+          {(v.status === "published" || v.status === "reserved") && (
+            <form action={setOwnStatusAction} className="flex gap-3">
               <input type="hidden" name="slug" value={v.slug} />
-              <button className="underline underline-offset-4 hover:text-white">Mark as sold</button>
+              <button name="status" value={v.status === "published" ? "reserved" : "published"} className="underline underline-offset-4 hover:text-white">
+                {v.status === "published" ? "Mark reserved" : "Mark available"}
+              </button>
+              <button name="status" value="sold" className="underline underline-offset-4 hover:text-white">
+                Mark as sold
+              </button>
             </form>
           )}
           <form action={deleteListingAction}>

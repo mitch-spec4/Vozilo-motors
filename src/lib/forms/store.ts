@@ -15,6 +15,8 @@ export type StoredEnquiry = {
   email: "sent" | "failed" | "not-configured";
   fields: { name: string; label: string; value: string }[];
   vehicle?: { slug: string; title: string; url: string };
+  /** Photographs attached to a sale-on-behalf request (addresses under /media/uploads/requests/). */
+  photos?: string[];
 };
 
 export type StoredItem = StoredEnquiry & { pathname: string };

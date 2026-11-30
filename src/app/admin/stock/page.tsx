@@ -2,22 +2,25 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { Plus } from "lucide-react";
-import { isAdmin } from "@/lib/admin/session";
+import { Download, Plus } from "lucide-react";
+import { requirePerm } from "@/lib/admin/session";
 import { isInitialised, readAllStock, stockEditable } from "@/lib/stock/store";
 import { vehicleTitle, type ListingStatus } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminNav } from "../AdminNav";
 import { deleteStockAction, importSnapshotAction, setStatusAction } from "./actions";
+import { CsvImport } from "./CsvImport";
 
 export const metadata: Metadata = { title: "Stock admin", robots: { index: false, follow: false } };
+// Bulk CSV imports save up to 200 listings in one request.
+export const maxDuration = 60;
 
-const statuses: ListingStatus[] = ["pending", "published", "rejected", "sold"];
-const label: Record<ListingStatus, string> = { pending: "Pending review", published: "Live", rejected: "Rejected", sold: "Sold" };
+const statuses: ListingStatus[] = ["pending", "published", "reserved", "rejected", "sold"];
+const label: Record<ListingStatus, string> = { pending: "Pending review", published: "Live", reserved: "Reserved", rejected: "Rejected", sold: "Sold" };
 const tone: Record<ListingStatus, string> = {
   pending: "border-amber-300/40 text-amber-200",
   published: "border-emerald-300/40 text-emerald-200",
+  reserved: "border-sky-300/40 text-sky-200",
   rejected: "border-red-300/40 text-red-200",
   sold: "border-white/25 text-silver",
 };
@@ -33,7 +36,7 @@ export default function StockAdminPage({ searchParams }: PageProps<"/admin/stock
 }
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock">["searchParams"] }) {
-  if (!(await isAdmin())) redirect("/admin");
+  await requirePerm("stock");
   const sp = await searchParams;
   const filter = statuses.find((s) => s === sp.status);
   const [all, initialised] = await Promise.all([readAllStock(), isInitialised()]);
@@ -50,9 +53,15 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
           <h1 className="mt-3 font-display text-5xl">Listings</h1>
         </div>
         {editable && initialised && (
-          <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-silver">
-            <Plus aria-hidden className="size-4" /> Add a vehicle
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a file download, not a page */}
+            <a href="/admin/stock/export" className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3.5 text-sm font-semibold hover:border-white">
+              <Download aria-hidden className="size-4" /> Export CSV
+            </a>
+            <Link href="/admin/stock/new" className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-ink hover:bg-silver">
+              <Plus aria-hidden className="size-4" /> Add a vehicle
+            </Link>
+          </div>
         )}
       </div>
 
@@ -79,6 +88,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
           </form>
         </div>
       )}
+
+      {editable && initialised && <CsvImport />}
 
       <nav aria-label="Filter by status" className="mt-10 flex flex-wrap gap-2">
         <Chip href="/admin/stock" active={!filter} text={`All ${all.length}`} />
@@ -110,14 +121,16 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
                   <Link href={`/admin/stock/${v.slug}`} className="underline underline-offset-4 hover:text-white">
                     Edit
                   </Link>
-                  {v.status === "published" && (
+                  {(v.status === "published" || v.status === "reserved") && (
                     <Link href={`/vehicles/${v.slug}`} className="underline underline-offset-4 hover:text-white">
                       View
                     </Link>
                   )}
                   {(v.status === "pending" || v.status === "rejected") && <StatusButton slug={v.slug} status="published" text="Approve" />}
-                  {v.status === "published" && <StatusButton slug={v.slug} status="sold" text="Mark sold" />}
-                  {v.status === "published" && <StatusButton slug={v.slug} status="pending" text="Unpublish" />}
+                  {v.status === "published" && <StatusButton slug={v.slug} status="reserved" text="Reserve" />}
+                  {v.status === "reserved" && <StatusButton slug={v.slug} status="published" text="Make available" />}
+                  {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="sold" text="Mark sold" />}
+                  {(v.status === "published" || v.status === "reserved") && <StatusButton slug={v.slug} status="pending" text="Unpublish" />}
                   {v.status === "sold" && <StatusButton slug={v.slug} status="published" text="Relist" />}
                   {v.status === "pending" && (
                     <form action={setStatusAction}>

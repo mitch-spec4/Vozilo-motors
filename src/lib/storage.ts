@@ -129,12 +129,12 @@ export async function remove(pathname: string) {
   else await fs.rm(path.join(root(), pathname), { force: true });
 }
 
-export async function putBytes(pathname: string, bytes: Uint8Array, contentType: string) {
+export async function putBytes(pathname: string, bytes: Uint8Array, contentType: string, ttlDays?: number) {
   safe(pathname);
   const b = backend();
   if (b === "none") throw new StorageUnavailableError();
   if (b === "blob") {
-    await put(pathname, Buffer.from(bytes), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false });
+    await put(pathname, Buffer.from(bytes), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false, ...(ttlDays ? { ttlDays } : {}) });
     return;
   }
   const file = path.join(root(), pathname);

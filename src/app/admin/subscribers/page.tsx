@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
-import { isAdmin } from "@/lib/admin/session";
+import { requirePerm } from "@/lib/admin/session";
 import { listSubscribers, newsletterEnabled } from "@/lib/newsletter";
 import { getSenderConfig } from "@/lib/forms/config";
 import { formatDate, cn } from "@/lib/format";
@@ -24,7 +23,7 @@ export default function SubscribersPage() {
 const tone = { confirmed: "border-emerald-300/40 text-emerald-200", pending: "border-amber-300/40 text-amber-200", unsubscribed: "border-white/25 text-silver" };
 
 async function Content() {
-  if (!(await isAdmin())) redirect("/admin");
+  await requirePerm("content");
   const subs = await listSubscribers();
   const n = (s: string) => subs.filter((x) => x.status === s).length;
   return (

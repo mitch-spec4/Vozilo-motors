@@ -3,7 +3,7 @@ export type FuelType = "Petrol" | "Diesel" | "Hybrid" | "Electric";
 export const bodyOptions = ["SUV", "Saloon", "Hatchback", "Wagon", "Pickup", "Van", "Coupé", "Convertible", "Truck", "Other"] as const;
 export type BodyType = (typeof bodyOptions)[number];
 
-export type ListingStatus = "pending" | "published" | "rejected" | "sold";
+export type ListingStatus = "pending" | "published" | "reserved" | "rejected" | "sold";
 export type ListingSource = "vozilo" | "dealer" | "seller";
 
 export const transmissionOptions: Transmission[] = ["Automatic", "Semi-automatic", "Manual"];
@@ -71,6 +71,8 @@ export type Vehicle = {
   source: ListingSource;
   ownerId?: string;
   featured?: boolean;
+  /** A paid or scheduled feature ends at this time; empty means featured until switched off. */
+  featuredUntil?: string;
   rejectionReason?: string;
   listedAt: string;
   updatedAt: string;
@@ -96,9 +98,13 @@ export type VehicleCardData = Pick<
   | "importOffer"
   | "listedAt"
   | "source"
-> & { image: string; image2?: string; featured: boolean };
+> & { image: string; image2?: string; featured: boolean; status: "published" | "reserved" };
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
+
+/** Featured and not past its end date. Cached lists may lag by up to an hour. */
+export const isFeatured = (v: Pick<Vehicle, "featured" | "featuredUntil">) =>
+  Boolean(v.featured) && (!v.featuredUntil || v.featuredUntil > new Date().toISOString());
 
 export function toCard(v: Vehicle): VehicleCardData {
   return {
@@ -119,6 +125,7 @@ export function toCard(v: Vehicle): VehicleCardData {
     source: v.source,
     image: v.images[0] ?? "",
     image2: v.images[1],
-    featured: Boolean(v.featured),
+    featured: isFeatured(v),
+    status: v.status === "reserved" ? "reserved" : "published",
   };
 }

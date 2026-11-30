@@ -1,8 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { isAdmin } from "@/lib/admin/session";
+import { getAdmin } from "@/lib/admin/session";
 import { currentUserId } from "@/lib/accounts/session";
 import { sameOrigin } from "@/lib/origin";
+import { getRetentionDays } from "@/lib/forms/config";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { putBytes } from "@/lib/storage";
 
@@ -24,11 +25,12 @@ const json = (body: unknown, status = 200) => NextResponse.json(body, { status, 
 export async function POST(req: NextRequest) {
   if (!sameOrigin(req)) return json({ error: "This request was not allowed." }, 403);
 
-  // Only signed-in members and the owner can upload.
-  const key = (await isAdmin()) ? "vozilo" : await currentUserId();
+  // Listing photos need a signed-in member or staff. Photos for a sale-on-behalf request may come from anyone, but only a few.
+  const request = new URL(req.url).searchParams.get("scope") === "request";
+  const key = request ? "requests" : (await getAdmin())?.perms.includes("stock") ? "vozilo" : await currentUserId();
   if (!key) return json({ error: "Please sign in to upload photos." }, 401);
 
-  const limit = rateLimit(`upload:${key}:${clientIp(req.headers)}`, 60, 10 * 60 * 1000);
+  const limit = rateLimit(`upload:${key}:${clientIp(req.headers)}`, request ? 10 : 60, 10 * 60 * 1000);
   if (!limit.ok) return json({ error: "Too many uploads. Please wait a few minutes." }, 429);
 
   const type = (req.headers.get("content-type") ?? "").split(";")[0].trim();
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
 
   const pathname = `uploads/${key}/${randomBytes(16).toString("hex")}.${spec.ext}`;
   try {
-    await putBytes(pathname, bytes, type);
+    await putBytes(pathname, bytes, type, request ? getRetentionDays() : undefined);
   } catch (err) {
     console.error("Upload failed", err instanceof Error ? err.message : "unknown");
     return json({ error: "We could not save that photo. Please try again." }, 503);

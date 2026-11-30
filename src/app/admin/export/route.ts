@@ -1,27 +1,20 @@
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin/session";
+import { getAdmin } from "@/lib/admin/session";
+import { csvResponse } from "@/lib/csv";
 import { listEnquiries } from "@/lib/forms/store";
-
-/** Spreadsheet formulas in user-supplied text are neutralised so opening the CSV can never run them. */
-const cell = (v: string) => `"${(/^[=+\-@\t\r]/.test(v) ? `'${v}` : v).replace(/"/g, '""')}"`;
+import { leadFromEnquiry, listLeads, statusLabel } from "@/lib/leads";
 
 export async function GET() {
-  if (!(await isAdmin())) return new NextResponse("Not authorised", { status: 401 });
+  if (!(await getAdmin())?.perms.includes("leads")) return new NextResponse("Not authorised", { status: 401 });
 
-  const items = await listEnquiries(1000);
+  const [items, stored] = await Promise.all([listEnquiries(1000), listLeads()]);
+  const leads = new Map(stored.map((l) => [l.id, l]));
   const columns = [...new Set(items.flatMap((i) => i.fields.map((f) => f.label)))];
-  const header = ["Reference", "Received (UTC)", "Form", "Vehicle", "Delivery", "Email", ...columns];
+  const header = ["Reference", "Received (UTC)", "Form", "Vehicle", "Delivery", "Email", "Status", "Assigned to", "Follow up", "Quote (KES)", ...columns];
   const rows = items.map((i) => {
+    const lead = leads.get(i.id) ?? leadFromEnquiry(i);
     const byLabel = new Map(i.fields.map((f) => [f.label, f.value]));
-    return [i.id, i.receivedAt, i.label, i.vehicle?.title ?? "", i.mode, i.email, ...columns.map((c) => byLabel.get(c) ?? "")];
+    return [i.id, i.receivedAt, i.label, i.vehicle?.title ?? "", i.mode, i.email, statusLabel[lead.status], lead.assigneeName ?? "", lead.followUp ?? "", lead.quote?.amount ?? "", ...columns.map((c) => byLabel.get(c) ?? "")];
   });
-  const csv = [header, ...rows].map((r) => r.map(cell).join(",")).join("\r\n");
-
-  return new NextResponse(`﻿${csv}`, {
-    headers: {
-      "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="vozilo-enquiries-${new Date().toISOString().slice(0, 10)}.csv"`,
-      "Cache-Control": "no-store",
-    },
-  });
+  return csvResponse("vozilo-leads", [header, ...rows]);
 }

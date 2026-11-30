@@ -1,12 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertCircle, CheckCircle2, Loader2, Mail, RotateCcw, TriangleAlert } from "lucide-react";
+import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Mail, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { business, whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { sanitize, validateField } from "@/lib/forms/validate";
+import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import type { EnquiryResponse, FieldConfig, FormKind } from "@/lib/forms/types";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useFormsMode } from "./FormsConfig";
@@ -21,6 +23,8 @@ type Props = {
   className?: string;
   /** Extra context sent with the enquiry, e.g. which vehicle it is about. */
   context?: { vehicle?: string };
+  /** Lets the visitor attach up to six photographs (used by the sale-on-behalf form). */
+  photos?: boolean;
 };
 
 type Values = Record<string, string>;
@@ -34,7 +38,7 @@ type Status =
  * Accessible form that validates in the browser, then posts to /api/enquiries, where the same rules run again
  * on the server. The wording always reflects how enquiries are really handled (demo inbox or live delivery).
  */
-export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context }: Props) {
+export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
   const uid = useId();
   const mode = useFormsMode();
   const initial = Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? ""]));
@@ -49,6 +53,27 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
     startedAt.current = Date.now();
   }, []);
   const [honeypot, setHoneypot] = useState("");
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(0);
+  const [photoError, setPhotoError] = useState("");
+
+  async function onPhotos(files: FileList | null) {
+    if (!files?.length) return;
+    setPhotoError("");
+    const picked = Array.from(files).slice(0, Math.max(6 - photoUrls.length, 0));
+    if (files.length > picked.length) setPhotoError("You can add up to 6 photos.");
+    setUploading((n) => n + picked.length);
+    for (const file of picked) {
+      try {
+        const url = await uploadPhoto(await resizeImage(file), "request");
+        setPhotoUrls((cur) => [...cur, url]);
+      } catch (err) {
+        setPhotoError(err instanceof Error ? err.message : "Upload failed.");
+      } finally {
+        setUploading((n) => n - 1);
+      }
+    }
+  }
   const light = tone === "light";
   const live = mode === "live";
 
@@ -67,7 +92,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status.state === "sending") return;
+    if (status.state === "sending" || uploading > 0) return;
     const nextErrors = Object.fromEntries(fields.map((f) => [f.name, validateField(f, values[f.name])]));
     setErrors(nextErrors);
     setTouched(Object.fromEntries(fields.map((f) => [f.name, true])));
@@ -87,6 +112,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
           kind,
           fields: Object.fromEntries(fields.map((f) => [f.name, sanitize(values[f.name], f.type === "textarea")])),
           context,
+          photos: photos ? photoUrls : undefined,
           website: honeypot,
           startedAt: startedAt.current,
         }),
@@ -110,6 +136,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
 
   function reset() {
     setValues(initial);
+    setPhotoUrls([]);
     setErrors({});
     setTouched({});
     setStatus({ state: "idle" });
@@ -180,6 +207,11 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               >
                 <Mail aria-hidden className="size-4" /> {live ? "Email as well" : "Email instead"}
               </a>
+              {values.email?.trim() && (
+                <Link href={`/track?ref=${status.id}`} className={secondaryBtn}>
+                  Track this request
+                </Link>
+              )}
               <button type="button" onClick={reset} className={cn(secondaryBtn, "border-transparent", light ? "text-graphite hover:text-ink" : "text-silver hover:text-white")}>
                 <RotateCcw aria-hidden className="size-4" /> {live ? "Send another" : "Start again"}
               </button>
@@ -325,9 +357,34 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                 );
               })}
             </div>
+            {photos && (
+              <div className="mt-5">
+                <p className={cn("mb-2 text-xs font-semibold", light ? "text-ink" : "text-silver")}>
+                  Photographs <span className={cn("font-normal", light ? "text-graphite" : "text-mist")}>(optional, up to 6)</span>
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  {photoUrls.map((u) => (
+                    <div key={u} className="relative size-20 overflow-hidden rounded-lg bg-carbon">
+                      <Image src={u} alt="" fill sizes="80px" className="object-cover" />
+                      <button type="button" aria-label="Remove photo" onClick={() => setPhotoUrls((c) => c.filter((x) => x !== u))} className="absolute right-1 top-1 rounded-full bg-ink/80 p-1 text-white">
+                        <X aria-hidden className="size-3" />
+                      </button>
+                    </div>
+                  ))}
+                  {photoUrls.length < 6 && (
+                    <label className={cn("flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed text-[0.6875rem]", light ? "border-ink/30 text-graphite" : "border-white/25 text-silver")}>
+                      {uploading > 0 ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <ImagePlus aria-hidden className="size-4" />}
+                      Add
+                      <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(e) => { void onPhotos(e.target.files); e.target.value = ""; }} />
+                    </label>
+                  )}
+                </div>
+                {photoError && <p role="alert" className="mt-2 text-xs text-red-300">{photoError}</p>}
+              </div>
+            )}
             <button
               type="submit"
-              disabled={sending}
+              disabled={sending || uploading > 0}
               className={cn(
                 "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
                 light ? "bg-ink text-white hover:bg-charcoal" : "bg-white text-ink hover:bg-silver",

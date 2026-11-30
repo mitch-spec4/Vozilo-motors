@@ -42,6 +42,8 @@ export const CURRENT_MAX_YEAR = 2027;
 
 const UPLOAD = /^\/media\/uploads\/([a-z0-9]{5,32})\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const SEED_IMAGE = /^\/images\/stock\/[a-z0-9-]+\/\d+\.jpg$/;
+/** Stand-in shown for bulk-imported vehicles until real photographs are added. */
+export const PLACEHOLDER_IMAGE = "/images/site/photo-soon.jpg";
 
 /**
  * Parses and validates a listing form. Members may only reference photos they uploaded themselves; the owner
@@ -127,7 +129,7 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
     else {
       for (const img of images) {
         const m = UPLOAD.exec(img);
-        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && SEED_IMAGE.test(img);
+        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && (SEED_IMAGE.test(img) || img === PLACEHOLDER_IMAGE);
         if (!ok) {
           errors.images = "One of the photos is not valid. Remove it and upload it again.";
           break;

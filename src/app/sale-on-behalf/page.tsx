@@ -119,7 +119,7 @@ export default function SalePage() {
               .
             </p>
           </div>
-          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" />
+          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" photos />
         </div>
       </section>
 

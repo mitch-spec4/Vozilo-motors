@@ -58,7 +58,7 @@ export async function eraseUserAndData(id: string) {
   const user = await getUserById(id);
   if (!user) return false;
   for (const v of (await readAllStock()).filter((x) => x.ownerId === id)) await deleteStock(v.slug);
-  for (const p of await listPaths(`uploads/${id}/`)) await remove(p);
+  for (const p of [...(await listPaths(`uploads/${id}/`)), ...(await listPaths(`notifications/${id}/`))]) await remove(p);
   await remove(`user-emails/${emailKey(user.email)}.json`);
   await remove(`users/${id}.json`);
   return true;

@@ -5,6 +5,7 @@ import { validateFields } from "@/lib/forms/validate";
 import { getDeliveryMode, getEmailConfig, getRetentionDays } from "@/lib/forms/config";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { saveEnquiry, type StoredEnquiry } from "@/lib/forms/store";
+import { leadFromEnquiry, saveLead } from "@/lib/leads";
 import { sendEnquiryEmail } from "@/lib/forms/email";
 import type { EnquiryRequest, EnquiryResponse, FormKind } from "@/lib/forms/types";
 import { getPublicVehicle } from "@/lib/stock/queries";
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
   let vehicle: StoredEnquiry["vehicle"];
   if (kind === "vehicle") {
     const v = typeof body.context?.vehicle === "string" ? await getPublicVehicle(body.context.vehicle) : null;
-    if (!v || v.status !== "published") return fail(422, "invalid", "That vehicle could not be found.");
+    if (!v || (v.status !== "published" && v.status !== "reserved")) return fail(422, "invalid", "That vehicle could not be found.");
     vehicle = { slug: v.slug, title: vehicleTitle(v), url: `${siteUrl}/vehicles/${v.slug}` };
   }
 
@@ -76,6 +77,9 @@ export async function POST(req: NextRequest) {
     console.error("FORMS_DELIVERY=live but email settings are incomplete");
     return fail(503, "not_configured", "Enquiries are temporarily unavailable. Please contact Vozilo Motors directly.");
   }
+
+  const photoPattern = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
+  const photos = kind === "sale" && Array.isArray(body.photos) ? [...new Set(body.photos.filter((p): p is string => typeof p === "string" && photoPattern.test(p)))].slice(0, 6) : [];
 
   const record: StoredEnquiry = {
     id: randomBytes(5).toString("hex").toUpperCase(),
@@ -88,6 +92,7 @@ export async function POST(req: NextRequest) {
       .filter((f) => clean[f.name])
       .map((f) => ({ name: f.name, label: f.label, value: clean[f.name] })),
     vehicle,
+    ...(photos.length ? { photos } : {}),
   };
 
   record.email = await sendEnquiryEmail(record);
@@ -95,6 +100,7 @@ export async function POST(req: NextRequest) {
   let saved = true;
   try {
     await saveEnquiry(record);
+    await saveLead(leadFromEnquiry(record, photos)).catch((err) => console.error("Lead could not be stored", err instanceof Error ? err.message : "unknown"));
   } catch (err) {
     saved = false;
     console.error("Enquiry could not be stored", err instanceof Error ? err.message : "unknown");

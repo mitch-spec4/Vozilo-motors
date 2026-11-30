@@ -29,6 +29,8 @@ export type EnquiryRequest = {
   kind: FormKind;
   fields: Record<string, string>;
   context?: EnquiryContext;
+  /** Up to six photographs already uploaded through /api/uploads?scope=request. */
+  photos?: string[];
   /** Honeypot: real visitors never see or fill this. */
   website?: string;
   /** Epoch ms when the form was opened, used to reject instant bot submissions. */

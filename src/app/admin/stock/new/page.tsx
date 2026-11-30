@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { isAdmin } from "@/lib/admin/session";
+import { requirePerm } from "@/lib/admin/session";
 import { ListingForm } from "@/components/stock/ListingForm";
 import { adminSaveListingAction } from "../actions";
 
@@ -26,6 +25,6 @@ export default function NewStockPage() {
 }
 
 async function Form() {
-  if (!(await isAdmin())) redirect("/admin");
+  await requirePerm("stock");
   return <ListingForm mode="admin" action={adminSaveListingAction.bind(null, null)} submitLabel="Save vehicle" />;
 }

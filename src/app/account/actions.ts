@@ -3,10 +3,11 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
+import { DUMMY_HASH, hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
 import { accountsEnabled, currentUser, endUserSession, startUserSession } from "@/lib/accounts/session";
 import { createUser, eraseUserAndData, getUserByEmail, normaliseEmail } from "@/lib/accounts/store";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
+import { markAllRead } from "@/lib/notify";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { readStock } from "@/lib/stock/store";
 import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
@@ -17,8 +18,6 @@ export type AuthState = { error?: string; errors?: Record<string, string>; value
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
 
-// A fixed hash so unknown emails cost the same time as wrong passwords (no account enumeration by timing).
-const DUMMY = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(86) + "==";
 
 export async function registerAction(_prev: AuthState, fd: FormData): Promise<AuthState> {
   if (!accountsEnabled()) return { error: "Accounts are not available right now." };
@@ -59,7 +58,7 @@ export async function loginAction(_prev: AuthState, fd: FormData): Promise<AuthS
   if (!rateLimit(`login-user:${ip}:${email}`, 8, 15 * 60 * 1000).ok) return { error: "Too many attempts. Please wait a few minutes and try again." };
 
   const user = email ? await getUserByEmail(email) : null;
-  const ok = await verifyPassword(str(fd, "password"), user?.passwordHash ?? DUMMY);
+  const ok = await verifyPassword(str(fd, "password"), user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) return { error: "That email and password do not match.", values: { email } };
   await startUserSession(user.id);
   redirect("/account");
@@ -101,12 +100,21 @@ async function ownListing(fd: FormData) {
   return v && v.ownerId === user.id ? v : null;
 }
 
-export async function markSoldAction(fd: FormData) {
+/** Members can move their own live listing between available, reserved and sold. */
+export async function setOwnStatusAction(fd: FormData) {
   const v = await ownListing(fd);
-  if (v) {
-    await setStatus(v.slug, "sold");
+  const next = str(fd, "status");
+  const allowed = v?.status === "published" ? ["reserved", "sold"] : v?.status === "reserved" ? ["published", "sold"] : [];
+  if (v && allowed.includes(next)) {
+    await setStatus(v.slug, next as "published" | "reserved" | "sold");
     updateTag("stock");
   }
+  redirect("/account");
+}
+
+export async function markNotificationsReadAction() {
+  const user = await currentUser();
+  if (user) await markAllRead(user.id);
   redirect("/account");
 }
 

@@ -9,6 +9,7 @@ import { SavedProvider } from "@/components/vehicles/SavedProvider";
 import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { CompareBar } from "@/components/vehicles/CompareBar";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { getDeliveryMode } from "@/lib/forms/config";
 import { allowIndexing, business, siteUrl } from "@/lib/site";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
           <Suspense fallback={null}>
             <EnquiryLauncher />
+            <CompareBar />
           </Suspense>
           </EnquiryProvider>
           </SavedProvider>
