@@ -13,7 +13,8 @@ export type Mode = "simulated" | "sandbox" | "live";
 
 export function mpesaMode(): Mode {
   const { MPESA_CONSUMER_KEY: k, MPESA_CONSUMER_SECRET: s, MPESA_SHORTCODE: c, MPESA_PASSKEY: p } = process.env;
-  if (!k || !s || !c || !p) return "simulated";
+  // The callback address is derived from SESSION_SECRET, so real or sandbox payments need it too.
+  if (!k || !s || !c || !p || (process.env.SESSION_SECRET ?? "").length < 32) return "simulated";
   return process.env.MPESA_ENV === "production" ? "live" : "sandbox";
 }
 
@@ -23,6 +24,7 @@ const host = () => (mpesaMode() === "live" ? "https://api.safaricom.co.ke" : "ht
 export const callbackSecret = () => createHmac("sha256", process.env.SESSION_SECRET ?? "").update("mpesa-callback").digest("hex").slice(0, 32);
 export const callbackUrl = () => `${siteUrl}/api/mpesa/callback/${callbackSecret()}`;
 export function checkSecret(given: string) {
+  if ((process.env.SESSION_SECRET ?? "").length < 32) return false;
   const a = Buffer.from(callbackSecret());
   const b = Buffer.from(given);
   return a.length === b.length && timingSafeEqual(a, b);

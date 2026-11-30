@@ -48,7 +48,7 @@ export async function registerAction(_prev: AuthState, fd: FormData): Promise<Au
     passwordHash: await hashPassword(password),
   });
   if (user === "email-taken") return { errors: { email: "An account with this email already exists. Try signing in." }, values };
-  await startUserSession(user.id);
+  await startUserSession(user);
   redirect("/account");
 }
 
@@ -61,7 +61,7 @@ export async function loginAction(_prev: AuthState, fd: FormData): Promise<AuthS
   const user = email ? await getUserByEmail(email) : null;
   const ok = await verifyPassword(str(fd, "password"), user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok) return { error: "That email and password do not match.", values: { email } };
-  await startUserSession(user.id);
+  await startUserSession(user);
   redirect("/account");
 }
 

@@ -5,7 +5,7 @@ import { mpesaMode, maskPhone } from "@/lib/payments/mpesa";
 import { isBuiltIn, listPayments, listProducts, paymentLabel, refundedTotal, type Payment } from "@/lib/payments/store";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminFrame, Banner, Empty, btnClass, fieldClass, ghostBtn } from "../AdminFrame";
-import { checkStatusAction, dismissRefundAction, refundAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
+import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
 
 export const metadata: Metadata = { title: "Payments" };
 
@@ -33,7 +33,8 @@ const modeText = {
   live: "Live: real M-Pesa payments are switched on.",
 } as const;
 
-const tone = (p: Payment) => (p.status === "failed" ? "border-red-300/40 text-red-200" : p.status === "pending" ? "border-amber-300/40 text-amber-200" : p.refundRequest ? "border-sky-300/40 text-sky-200" : "border-emerald-300/40 text-emerald-200");
+const needsAction = (p: Payment) => p.status === "paid" && !p.applied;
+const tone = (p: Payment) => (needsAction(p) ? "border-red-300/40 text-red-200" : p.status === "failed" ? "border-red-300/40 text-red-200" : p.status === "pending" ? "border-amber-300/40 text-amber-200" : p.refundRequest ? "border-sky-300/40 text-sky-200" : "border-emerald-300/40 text-emerald-200");
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/payments">["searchParams"] }) {
   const sp = await searchParams;
@@ -50,12 +51,13 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
       {typeof sp.saved === "string" && sp.saved && <Banner>{sp.saved}</Banner>}
       <Banner tone={mode === "live" ? "ok" : "warn"}>{modeText[mode]}</Banner>
 
-      <dl className="grid gap-3 text-sm sm:grid-cols-4">
+      <dl className="grid gap-3 text-sm sm:grid-cols-5">
         {[
           ["Live revenue", formatKES(real.reduce((n, p) => n + p.amount - refundedTotal(p), 0))],
           ["Paid (all modes)", String(paid.length)],
           ["Pending", String(all.filter((p) => p.status === "pending").length)],
           ["Refund requests", String(all.filter((p) => p.refundRequest).length)],
+          ["Needs action", String(all.filter(needsAction).length)],
         ].map(([k, v]) => (
           <div key={k} className="rounded-xl border border-white/10 p-4">
             <dt className="text-xs text-mist">{k}</dt>
@@ -98,7 +100,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                   <span className="flex items-center gap-3 text-right text-sm">
                     <span className="font-semibold">{formatKES(p.amount)}</span>
                     <span className="rounded-full border border-white/15 px-2.5 py-1 text-[0.625rem] uppercase tracking-[0.12em] text-mist">{p.mode}</span>
-                    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", tone(p))}>{paymentLabel(p)}</span>
+                    <span className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold", tone(p))}>{needsAction(p) ? "Needs action" : paymentLabel(p)}</span>
                   </span>
                 </summary>
                 <div className="space-y-4 border-t border-white/10 p-5 text-sm">
@@ -126,6 +128,18 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                     <form action={checkStatusAction}>
                       <input type="hidden" name="id" value={p.id} />
                       <button className={ghostBtn}>Check status with Safaricom</button>
+                    </form>
+                  )}
+                  {needsAction(p) && (
+                    <form action={applyAction} className="space-y-3 rounded-xl border border-red-300/30 bg-red-500/10 px-4 py-3 text-red-100">
+                      <input type="hidden" name="id" value={p.id} />
+                      <p>
+                        Paid, but {p.kind === "ad" ? "this advert has to be arranged by hand" : p.kind === "feature" ? "the listing could not be featured automatically" : "the plan could not be started automatically"}.
+                      </p>
+                      <div className="flex flex-wrap gap-3">
+                        {p.kind !== "ad" && <button name="outcome" value="retry" className={btnClass}>Try again</button>}
+                        <button name="outcome" value="done" className={ghostBtn}>Mark as done</button>
+                      </div>
                     </form>
                   )}
                   {p.refundRequest && (

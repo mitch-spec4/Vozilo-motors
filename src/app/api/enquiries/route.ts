@@ -7,6 +7,7 @@ import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { saveEnquiry, type StoredEnquiry } from "@/lib/forms/store";
 import { leadFromEnquiry, saveLead } from "@/lib/leads";
 import { putReview } from "@/lib/reviews";
+import { currentUserId } from "@/lib/accounts/session";
 import { sendEnquiryEmail } from "@/lib/forms/email";
 import type { EnquiryRequest, EnquiryResponse, FormKind } from "@/lib/forms/types";
 import { getPublicVehicle } from "@/lib/stock/queries";
@@ -115,7 +116,8 @@ export async function POST(req: NextRequest) {
   let saved = true;
   try {
     await saveEnquiry(record);
-    await saveLead(leadFromEnquiry(record, photos)).catch((err) => console.error("Lead could not be stored", err instanceof Error ? err.message : "unknown"));
+    // Signed-in members own the requests they make themselves; nobody gets a request by merely using the same email address.
+    await saveLead({ ...leadFromEnquiry(record, photos), ownerId: (await currentUserId()) ?? undefined }).catch((err) => console.error("Lead could not be stored", err instanceof Error ? err.message : "unknown"));
   } catch (err) {
     saved = false;
     console.error("Enquiry could not be stored", err instanceof Error ? err.message : "unknown");

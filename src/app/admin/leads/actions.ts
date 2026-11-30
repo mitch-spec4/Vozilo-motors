@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getUserByEmail } from "@/lib/accounts/store";
 import { requirePerm } from "@/lib/admin/session";
 import { getStaff } from "@/lib/admin/staff";
 import { audit } from "@/lib/audit";
@@ -26,8 +25,7 @@ async function load(id: string): Promise<Lead | null> {
 
 /** Tells the customer: in-app (if they have an account) and by email when sending is configured. */
 async function tellCustomer(lead: Lead, subject: string, text: string) {
-  const user = lead.email ? await getUserByEmail(lead.email) : null;
-  await notify(user?.id, `${subject} (${lead.id})`, `/track?ref=${lead.id}`);
+  await notify(lead.ownerId, `${subject} (${lead.id})`, `/track?ref=${lead.id}`);
   if (!lead.email) return;
   const demo = getDeliveryMode() === "demo";
   await sendEmail({
@@ -93,7 +91,9 @@ export async function deleteLeadAction(fd: FormData) {
   const id = str(fd, "id");
   const pathname = str(fd, "pathname");
   const lead = await getLead(id);
-  for (const p of lead?.photos ?? []) await remove(p.replace(/^\/media\//, "")).catch(() => undefined);
+  // Requests from before the CRM have no lead record, so their photos are listed on the enquiry itself.
+  const photos = lead?.photos ?? (isValidPathname(pathname) ? (await listEnquiries(1000)).find((e) => e.pathname === pathname)?.photos : undefined) ?? [];
+  for (const p of photos) await remove(p.replace(/^\/media\//, "")).catch(() => undefined);
   if (isValidPathname(pathname)) await deleteEnquiry(pathname);
   await deleteLead(id);
   await audit(admin, "Deleted lead", id);

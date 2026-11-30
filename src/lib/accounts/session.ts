@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { backend } from "@/lib/storage";
@@ -13,16 +14,18 @@ const COOKIE = "vz_user";
 const TTL = 14 * 24 * 60 * 60;
 
 const secret = () => process.env.SESSION_SECRET ?? "";
-const mac = (id: string, exp: string) => createHmac("sha256", secret()).update(`user:${id}.${exp}`).digest("hex");
+/** The signature also covers part of the password hash, so changing or resetting a password signs out every other device. */
+const mac = (id: string, exp: string, fp: string) => createHmac("sha256", secret()).update(`user:${id}.${exp}.${fp}`).digest("hex");
+const fingerprint = (u: Pick<User, "passwordHash">) => u.passwordHash.slice(-24);
 
 /** Accounts need storage and a signing secret. */
 export function accountsEnabled() {
   return backend() !== "none" && secret().length >= 32;
 }
 
-export async function startUserSession(id: string) {
+export async function startUserSession(u: Pick<User, "id" | "passwordHash">) {
   const exp = String(Math.floor(Date.now() / 1000) + TTL);
-  (await cookies()).set(COOKIE, `${id}.${exp}.${mac(id, exp)}`, {
+  (await cookies()).set(COOKIE, `${u.id}.${exp}.${mac(u.id, exp, fingerprint(u))}`, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -35,19 +38,21 @@ export async function endUserSession() {
   (await cookies()).delete({ name: COOKIE, path: "/" });
 }
 
-export async function currentUserId(): Promise<string | null> {
+/** The signed-in member (loaded fresh, so a deleted account or a changed password ends the session at once). */
+export const currentUser = cache(async (): Promise<User | null> => {
   if (!accountsEnabled()) return null;
   const value = (await cookies()).get(COOKIE)?.value;
   if (!value) return null;
   await connection(); // the expiry check reads the clock, so it must run at request time
   const [id, exp, sig] = value.split(".");
   if (!id || !exp || !sig || !/^\d+$/.test(exp) || Number(exp) < Date.now() / 1000) return null;
-  const expected = Buffer.from(mac(id, exp));
+  const user = await getUserById(id);
+  if (!user) return null;
+  const expected = Buffer.from(mac(id, exp, fingerprint(user)));
   const actual = Buffer.from(sig);
-  return expected.length === actual.length && timingSafeEqual(expected, actual) ? id : null;
-}
+  return expected.length === actual.length && timingSafeEqual(expected, actual) ? user : null;
+});
 
-export async function currentUser(): Promise<User | null> {
-  const id = await currentUserId();
-  return id ? getUserById(id) : null;
+export async function currentUserId(): Promise<string | null> {
+  return (await currentUser())?.id ?? null;
 }

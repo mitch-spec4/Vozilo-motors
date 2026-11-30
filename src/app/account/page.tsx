@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { LogOut, Plus } from "lucide-react";
 import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { readAllStock } from "@/lib/stock/store";
-import { listLeadsForEmail, statusLabel as leadStatusLabel } from "@/lib/leads";
+import { listLeadsFor, statusLabel as leadStatusLabel } from "@/lib/leads";
 import { listNotifications } from "@/lib/notify";
 import { mpesaMode } from "@/lib/payments/mpesa";
 import { listPaymentsFor, listProducts, paymentLabel } from "@/lib/payments/store";
@@ -82,7 +82,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     );
   }
 
-  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeadsForEmail(user.email), listProducts(), listPaymentsFor(user.id)]);
+  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeadsFor(user.id), listProducts(), listPaymentsFor(user.id)]);
   const mine = stock.filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const requests = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const unread = notes.filter((n) => !n.read).length;

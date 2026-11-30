@@ -107,6 +107,14 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
               <summary className="cursor-pointer text-silver hover:text-white">Read message</summary>
               <p className="mt-2 whitespace-pre-wrap text-silver">{c.body}</p>
             </details>
+            {c.failedTo && c.failedTo.length > 0 && (
+              <form action={sendCampaignAction} className="mt-4 flex flex-wrap items-center gap-4">
+                <input type="hidden" name="id" value={c.id} />
+                <input type="hidden" name="retry" value="failed" />
+                <span className="text-amber-200">{c.failedTo.length} subscriber{c.failedTo.length === 1 ? "" : "s"} did not receive it.</span>
+                <button className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-semibold hover:border-white">Retry those</button>
+              </form>
+            )}
             {!c.sentAt && (
               <form action={sendCampaignAction} className="mt-4 flex flex-wrap items-center gap-4">
                 <input type="hidden" name="id" value={c.id} />

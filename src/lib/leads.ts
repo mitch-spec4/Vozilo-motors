@@ -1,5 +1,4 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { getRetentionDays } from "@/lib/forms/config";
 import type { StoredEnquiry } from "@/lib/forms/store";
@@ -36,6 +35,8 @@ export type Lead = {
   assignee?: string;
   assigneeName?: string;
   followUp?: string;
+  /** The member account that made the request while signed in, or proved it by tracking it with its reference and email. */
+  ownerId?: string;
   quote?: Quote;
   photos?: string[];
   timeline: TimelineEvent[];
@@ -84,25 +85,25 @@ export const leadFromEnquiry = (e: StoredEnquiry, photos?: string[]): Lead => ({
 export const getLead = async (id: string) => (ID.test(id) ? getJson<Lead>(path(id)) : null);
 export const listLeads = () => readAllJson<Lead>("leads/", 2000);
 
-/** A small pointer per lead under the customer's email hash, so a member's requests can be found without reading every lead. */
-const emailDir = (email: string) => `lead-email/${createHash("sha256").update(email.trim().toLowerCase()).digest("hex")}/`;
+/** A small pointer per lead under its owner, so a member's requests are found without reading every lead. */
+const ownerDir = (ownerId: string) => `lead-owner/${ownerId}/`;
 
 export async function saveLead(lead: Lead) {
   const keep = { overwrite: true, ttlDays: getRetentionDays() };
   await putJson(path(lead.id), { ...lead, updatedAt: new Date().toISOString() }, keep);
-  if (lead.email) await putJson(`${emailDir(lead.email)}${lead.id}.json`, { id: lead.id }, keep);
+  if (lead.ownerId) await putJson(`${ownerDir(lead.ownerId)}${lead.id}.json`, { id: lead.id }, keep);
 }
 
-export async function listLeadsForEmail(email: string) {
-  const ids = (await listPaths(emailDir(email), 200)).map((p) => p.slice(-15, -5));
+export async function listLeadsFor(ownerId: string) {
+  const ids = (await listPaths(ownerDir(ownerId), 200)).map((p) => p.slice(-15, -5));
   return (await Promise.all(ids.map(getLead))).filter((l): l is Lead => l !== null);
 }
 
 export async function deleteLead(id: string) {
-  const lead = await getLead(id);
   if (!ID.test(id)) return;
+  const lead = await getLead(id);
   await remove(path(id));
-  if (lead?.email) await remove(`${emailDir(lead.email)}${id}.json`).catch(() => undefined);
+  if (lead?.ownerId) await remove(`${ownerDir(lead.ownerId)}${id}.json`).catch(() => undefined);
 }
 
 export const event = (by: string, kind: TimelineEvent["kind"], text: string, visible = false): TimelineEvent => ({

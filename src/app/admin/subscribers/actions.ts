@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
-import { getCampaign, newCampaign, saveCampaign, sendCampaign, sendTest } from "@/lib/campaigns";
+import { getCampaign, newCampaign, saveCampaign, sendCampaign, sendTest, withSendLock } from "@/lib/campaigns";
 import { getSenderConfig } from "@/lib/forms/config";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { actorName, audit } from "@/lib/audit";
@@ -39,14 +39,17 @@ export async function saveCampaignAction(fd: FormData) {
   back("Draft saved.");
 }
 
-/** Sends a draft to every confirmed subscriber, once. */
+/** Sends a draft to every confirmed subscriber, once; or retries just the addresses that did not get it (retry = "failed"). */
 export async function sendCampaignAction(fd: FormData) {
   const admin = await requirePerm("content");
   const c = await getCampaign(str(fd, "id"));
-  if (!c || c.sentAt) back("That campaign was already sent or could not be found.");
-  if (fd.get("confirm") !== "on") back("Tick the box to confirm before sending.");
+  const retry = str(fd, "retry") === "failed";
+  if (!c || (retry ? !c.failedTo?.length : Boolean(c.sentAt))) back("That campaign was already sent or could not be found.");
+  if (!retry && fd.get("confirm") !== "on") back("Tick the box to confirm before sending.");
   if (!getSenderConfig()) back("Email sending is not configured (RESEND_API_KEY and FORMS_FROM_EMAIL), so nothing was sent.");
-  const done = await sendCampaign(c!);
-  await audit(admin, "Sent newsletter", done.subject, `${done.delivered}/${done.recipients} delivered`);
-  back(`Sent to ${done.delivered} of ${done.recipients} confirmed subscribers.`);
+  const done = await withSendLock(c!.id, () => sendCampaign(c!, retry ? c!.failedTo : undefined));
+  if (done === "busy") back("This campaign is being sent right now. Wait a minute and check the list.");
+  const result = done as Awaited<ReturnType<typeof sendCampaign>>;
+  await audit(admin, retry ? "Retried newsletter" : "Sent newsletter", result.subject, `${result.delivered}/${result.recipients} delivered`);
+  back(result.failedTo?.length ? `Sent to ${result.delivered} of ${result.recipients}. ${result.failedTo.length} could not be reached: use Retry.` : `Sent to ${result.delivered} of ${result.recipients} confirmed subscribers.`);
 }

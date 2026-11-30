@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { DUMMY_HASH, verifyPassword as verifyHash } from "@/lib/accounts/password";
-import { adminConfigured, endSession, getAdmin, startSession, verifyPassword } from "@/lib/admin/session";
+import { adminConfigured, endSession, getAdmin, ownerFingerprint, staffFingerprint, startSession, verifyPassword } from "@/lib/admin/session";
 import { getStaffByEmail } from "@/lib/admin/staff";
 import { audit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
@@ -22,12 +22,19 @@ export async function loginAction(_prev: LoginState, fd: FormData): Promise<Logi
   const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
 
   let who: string | null = null;
+  let fp = "";
   if (!email) {
-    if (verifyPassword(password)) who = "owner";
+    if (verifyPassword(password)) {
+      who = "owner";
+      fp = ownerFingerprint();
+    }
   } else {
     const staff = await getStaffByEmail(email);
     const ok = await verifyHash(password, staff?.passwordHash ?? DUMMY_HASH);
-    if (staff?.active && ok) who = staff.id;
+    if (staff?.active && ok) {
+      who = staff.id;
+      fp = staffFingerprint(staff);
+    }
   }
 
   if (!who) {
@@ -35,7 +42,7 @@ export async function loginAction(_prev: LoginState, fd: FormData): Promise<Logi
     await audit("Anonymous", "Failed sign-in", email || "owner password");
     return { error: email ? "That email and password do not match." : "That password is not correct." };
   }
-  await startSession(who);
+  await startSession(who, fp);
   await audit(who === "owner" ? "Owner" : `Staff ${email}`, "Signed in");
   redirect("/admin");
 }

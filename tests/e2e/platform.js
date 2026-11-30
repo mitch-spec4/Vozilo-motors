@@ -110,7 +110,7 @@ async function api(kind, fields, extra = {}) {
     check('wrong email is refused', true);
     await C.p.locator('#track-email').fill('Buyer@Test.Local');
     await C.p.getByRole('button', { name: 'Track request' }).click();
-    await C.p.getByText('Updates').waitFor();
+    await C.p.getByRole('heading', { name: 'Updates' }).waitFor();
     const t = await C.p.locator('main').innerText();
     check('customer sees status, quote and public updates', /Contacted/.test(t) && /KES 4,500,000/.test(t) && /We found two matching cars/.test(t) && /Includes duty/.test(t));
     check('customer never sees the internal note', !/Internal only secret note/.test(t));
@@ -257,13 +257,28 @@ async function api(kind, fields, extra = {}) {
     await p.locator('li', { has: p.getByRole('button', { name: 'Mark reserved' }) }).getByRole('button', { name: 'Mark reserved' }).click();
     await p.getByRole('button', { name: 'Mark available' }).waitFor();
     check('member can mark their own listing reserved', /reserved/i.test(await p.locator('main').innerText()));
-    // request history by email
-    const r = await api('contact', { name: 'Member Mary', email: 'mary@test.local', subject: 'Other', message: 'Hello, testing request history here.' });
+    // request history: only requests the member made (or proved with reference + email) are theirs
+    const mine = await M.c.request.post(base + '/api/enquiries', { data: { kind: 'contact', fields: { name: 'Member Mary', email: 'mary@test.local', subject: 'Other', message: 'Hello, testing request history here.' }, startedAt: Date.now() - 5000 } });
+    const myRef = (await mine.json()).id;
+    const stranger = await api('contact', { name: 'Someone Else', email: 'mary@test.local', subject: 'Other', message: 'Sent by a different person using the same email.' });
     await p.goto(base + '/account', { waitUntil: 'networkidle' });
-    check('member sees their enquiry history', (await p.getByText('Your requests').count()) > 0 && (await p.getByText(`Ref ${r.body.id}`).count()) > 0);
+    check('member sees the request they made while signed in', (await p.getByText(`Ref ${myRef}`).count()) > 0);
+    check('a request made by someone else with the same email is NOT shown', (await p.getByText(`Ref ${stranger.body.id}`).count()) === 0);
+    await p.goto(base + `/track?ref=${stranger.body.id}`, { waitUntil: 'networkidle' });
+    await p.getByRole('button', { name: 'Track request' }).click();
+    await p.getByRole('heading', { name: 'Updates' }).waitFor();
+    await p.goto(base + '/account', { waitUntil: 'networkidle' });
+    check('tracking a request with its reference and email adds it to the account', (await p.getByText(`Ref ${stranger.body.id}`).count()) > 0);
     const exp = await M.c.request.get(base + '/account/export');
     const data = await exp.json();
-    check('member can download their own data', exp.status() === 200 && data.profile.email === 'mary@test.local' && Array.isArray(data.requests) && !JSON.stringify(data).includes('passwordHash'));
+    check('member can download their own data', exp.status() === 200 && data.profile.email === 'mary@test.local' && Array.isArray(data.requests) && data.requests.length === 2 && !JSON.stringify(data).includes('passwordHash'));
+    // a second device signed in before the password changes
+    const other = await mk();
+    await other.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    await other.p.locator('#login-email').fill('mary@test.local');
+    await other.p.locator('#login-password').fill('member-pass-12345');
+    await other.p.getByRole('button', { name: 'Sign in' }).first().click();
+    await other.p.getByRole('heading', { name: /Hello, Member/ }).waitFor();
     // profile and password
     await p.locator('input[name=name]').first().fill('Member Mary Updated');
     await p.locator('input[name=phone]').first().fill('0733999888');
@@ -287,6 +302,10 @@ async function api(kind, fields, extra = {}) {
     await again.p.getByRole('button', { name: 'Sign in' }).first().click();
     await again.p.getByRole('heading', { name: /Hello, Member/ }).waitFor();
     check('the new password signs in', true);
+    await other.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    check('changing the password signs out other devices', (await other.p.getByRole('heading', { name: /Post your vehicle/ }).count()) === 1);
+    await p.goto(base + '/account', { waitUntil: 'networkidle' });
+    check('this device stays signed in', (await p.getByRole('heading', { name: /Hello, Member/ }).count()) === 1);
     // password reset without email configured
     await C.p.goto(base + '/account/forgot', { waitUntil: 'networkidle' });
     await C.p.locator('#forgot-email').fill('mary@test.local');

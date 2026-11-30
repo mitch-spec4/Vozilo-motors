@@ -4,7 +4,7 @@ import { sendBatch, sendEmail } from "@/lib/email";
 import { getDeliveryMode } from "@/lib/forms/config";
 import { linkFor, listSubscribers } from "@/lib/newsletter";
 import { siteUrl } from "@/lib/site";
-import { getJson, putJson, readAllJson } from "@/lib/storage";
+import { AlreadyExistsError, getJson, putJson, readAllJson, remove } from "@/lib/storage";
 
 export type Campaign = {
   id: string;
@@ -15,6 +15,8 @@ export type Campaign = {
   sentAt?: string;
   recipients?: number;
   delivered?: number;
+  /** Addresses whose batch was refused by the email provider; they can be retried without re-sending to everyone else. */
+  failedTo?: string[];
 };
 
 const ID = /^[a-f0-9]{12}$/;
@@ -32,15 +34,37 @@ function copyFor(c: Campaign, email: string) {
 
 export const sendTest = (c: Campaign, to: string) => sendEmail({ to, subject: `[Test] ${c.subject}`, text: copyFor(c, to).text });
 
-/** Sends to every confirmed subscriber, 100 at a time. A campaign can only be sent once. */
-export async function sendCampaign(c: Campaign) {
-  const people = (await listSubscribers()).filter((s) => s.status === "confirmed");
+/**
+ * Sends to every confirmed subscriber (or, for a retry, only to `only`), 100 at a time, and records who did not get it.
+ * The caller holds a lock so two sends can never run at once.
+ */
+export async function sendCampaign(c: Campaign, only?: string[]) {
+  const confirmed = (await listSubscribers()).filter((s) => s.status === "confirmed").map((s) => s.email);
+  const people = only ? confirmed.filter((e) => only.includes(e)) : confirmed;
   let delivered = 0;
+  const failedTo: string[] = [];
   for (let i = 0; i < people.length; i += 100) {
     const chunk = people.slice(i, i + 100);
-    if ((await sendBatch(chunk.map((s) => copyFor(c, s.email)))) === "sent") delivered += chunk.length;
+    if ((await sendBatch(chunk.map((e) => copyFor(c, e)))) === "sent") delivered += chunk.length;
+    else failedTo.push(...chunk);
   }
-  const done = { ...c, sentAt: new Date().toISOString(), recipients: people.length, delivered };
+  const done: Campaign = { ...c, sentAt: c.sentAt ?? new Date().toISOString(), recipients: c.recipients ?? people.length, delivered: (c.delivered ?? 0) + delivered, failedTo };
   await saveCampaign(done);
   return done;
+}
+
+/** Only one send per campaign at a time: the lock is created first and removed when the send ends. */
+export async function withSendLock<T>(id: string, run: () => Promise<T>): Promise<T | "busy"> {
+  const key = `campaign-lock/${id}.json`;
+  try {
+    await putJson(key, { at: new Date().toISOString() }, { overwrite: false, ttlDays: 1 });
+  } catch (err) {
+    if (err instanceof AlreadyExistsError) return "busy";
+    throw err;
+  }
+  try {
+    return await run();
+  } finally {
+    await remove(key).catch(() => undefined);
+  }
 }

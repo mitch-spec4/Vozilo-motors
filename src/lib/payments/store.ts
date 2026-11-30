@@ -5,7 +5,7 @@ import { getUserById, saveUser } from "@/lib/accounts/store";
 import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { business } from "@/lib/site";
-import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson } from "@/lib/storage";
+import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { readStock, writeStock } from "@/lib/stock/store";
 import { stkQuery, type Mode } from "./mpesa";
 
@@ -31,7 +31,8 @@ export type Payment = {
   failureReason?: string;
   createdAt: string;
   paidAt?: string;
-  lastCheckedAt?: string;
+  /** True once what was paid for has taken effect. Paid but not applied means staff need to finish it (adverts, a listing that is gone, a failed write). */
+  applied?: boolean;
   refundRequest?: { at: string; reason: string };
   refunds: { at: string; by: string; amount: number; reference: string; reason: string }[];
 };
@@ -83,25 +84,41 @@ export async function findByCheckout(checkoutRequestId: string) {
   return ptr ? getPayment(ptr.id) : null;
 }
 
-/** What the customer paid for takes effect once, however many times the confirmation arrives. */
-async function applyOnce(p: Payment) {
+/**
+ * Makes what the customer paid for take effect, once however many confirmations arrive (a marker is claimed first and released
+ * again if the work fails, so a retry is possible). Returns false when nothing could be applied automatically.
+ */
+export async function applyPayment(p: Payment): Promise<boolean> {
+  const marker = `payment-applied/${p.id}.json`;
   try {
-    await putJson(`payment-applied/${p.id}.json`, { at: new Date().toISOString() }, { overwrite: false });
+    await putJson(marker, { at: new Date().toISOString() }, { overwrite: false });
   } catch (err) {
-    if (err instanceof AlreadyExistsError) return;
+    if (err instanceof AlreadyExistsError) return true;
     throw err;
   }
+  const release = () => remove(marker).catch(() => undefined);
   const from = (until?: string) => (until && Date.parse(until) > Date.now() ? Date.parse(until) : Date.now());
-  if (p.kind === "feature" && p.listingSlug) {
-    const v = await readStock(p.listingSlug);
-    if (v && v.ownerId === p.ownerId) {
-      await writeStock({ ...v, featured: true, featuredUntil: new Date(from(v.featuredUntil) + p.days * day).toISOString(), updatedAt: new Date().toISOString() });
-      revalidateTag("stock", { expire: 0 });
+  try {
+    if (p.kind === "feature" && p.listingSlug) {
+      const v = await readStock(p.listingSlug);
+      if (v && v.ownerId === p.ownerId && (v.status === "published" || v.status === "reserved")) {
+        await writeStock({ ...v, featured: true, featuredUntil: new Date(from(v.featuredUntil) + p.days * day).toISOString(), updatedAt: new Date().toISOString() });
+        revalidateTag("stock", { expire: 0 });
+        return true;
+      }
+    } else if (p.kind === "subscription") {
+      const u = await getUserById(p.ownerId);
+      if (u) {
+        await saveUser({ ...u, plan: { name: p.productName, until: new Date(from(u.plan?.until) + p.days * day).toISOString() } });
+        return true;
+      }
     }
-  } else if (p.kind === "subscription") {
-    const u = await getUserById(p.ownerId);
-    if (u) await saveUser({ ...u, plan: { name: p.productName, until: new Date(from(u.plan?.until) + p.days * day).toISOString() } });
+  } catch (err) {
+    await release();
+    throw err;
   }
+  await release(); // adverts are arranged by staff; a missing listing or account needs a person to decide
+  return false;
 }
 
 /** Marks a pending payment paid (from the Safaricom confirmation, a status check, or staff in simulation) and applies it. */
@@ -112,8 +129,14 @@ export async function completePayment(id: string, by: string, receipt?: string) 
   p.paidAt = new Date().toISOString();
   p.mpesaReceipt = receipt ?? (p.mode === "simulated" ? `SIM${p.id}` : undefined);
   await savePayment(p);
-  await applyOnce(p);
-  await audit(by, "Payment confirmed", p.id, `KES ${p.amount} · ${p.productName}`);
+  try {
+    p.applied = await applyPayment(p);
+  } catch (err) {
+    p.applied = false;
+    console.error("Payment received but not applied", p.id, err instanceof Error ? err.message : "unknown");
+  }
+  await savePayment(p);
+  await audit(by, "Payment confirmed", p.id, `KES ${p.amount} · ${p.productName}${p.applied ? "" : " · needs staff action"}`);
   await notify(p.ownerId, `Payment received: ${p.productName} (KES ${p.amount.toLocaleString("en-KE")}). Receipt ${p.id}.`, `/receipt/${p.id}`);
   return p;
 }
@@ -129,12 +152,14 @@ export async function failPayment(id: string, by: string, reason: string) {
   return p;
 }
 
-/** For a pending sandbox/live payment, asks Safaricom for the outcome (at most every 8 seconds). */
-export async function reconcile(p: Payment, by: string) {
+/** For a pending sandbox/live payment, asks Safaricom for the outcome (at most every 8 seconds unless staff insist). */
+export async function reconcile(p: Payment, by: string, force = false) {
   if (p.status !== "pending" || p.mode === "simulated" || !p.checkoutRequestId) return p;
-  if (p.lastCheckedAt && Date.now() - Date.parse(p.lastCheckedAt) < 8000) return p;
-  p.lastCheckedAt = new Date().toISOString();
-  await savePayment(p);
+  // The time of the last check lives in its own small record, so it can never overwrite a payment that was settled meanwhile.
+  const key = `payment-checked/${p.id}.json`;
+  const last = await getJson<{ at: string }>(key);
+  if (!force && last && Date.now() - Date.parse(last.at) < 8000) return p;
+  await putJson(key, { at: new Date().toISOString() });
   try {
     const r = await stkQuery(p.checkoutRequestId);
     if (r.done) return (r.success ? await completePayment(p.id, by) : await failPayment(p.id, by, r.message)) ?? p;

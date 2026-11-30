@@ -28,7 +28,7 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 - **Message customer**: appears on the customer's tracking page, in their account (if their email matches) and is emailed when email is configured.
 - **Send quote** (import, sale and vehicle leads): amount and terms. The customer accepts or declines on the tracking page; accepting sets the lead to *Approved*.
 - **Photos** sent with a sale-on-behalf request are shown on the lead and deleted with it.
-- Customers follow their request at **`/track`** with the reference and the email they used. Members also see their requests on their account page.
+- Customers follow their request at **`/track`** with the reference and the email they used. A signed-in member keeps a request in their account when they made it while signed in, or after tracking it with its reference and email. Having the same email address as someone else's request is never enough, so nobody can read another person's request by registering with their email.
 - Leads and their timeline are deleted automatically `FORMS_RETENTION_DAYS` (default 90) days after the last update; photos sent with a request are deleted that many days after they were uploaded.
 
 ## Stock
@@ -50,6 +50,7 @@ Open **Payments** for transactions, filters, CSV export, products and refunds.
 
 - **Mode** is shown at the top. With no M-Pesa credentials the site is in *simulation*: members can start a payment, nothing is charged, and you confirm or fail it by hand (**Simulate: customer paid**). This runs the same code as a real confirmation. See `docs/OPERATIONS.md` for sandbox and live.
 - **Products**: the two featured-listing prices (KES 900 for 15 days, KES 1,200 for 30 days) are the ones published by Vozilo Motors. Add subscriptions and adverts with your own prices; nothing is priced for you.
+- **Needs action**: a payment can be paid but not applied (an advert to arrange by hand, a listing that was removed, or a temporary storage error). It shows a red *Needs action* label with **Try again** and **Mark as done**; nothing is lost.
 - **Refunds**: a member can request one from their receipt. Money is returned outside the site (for example by M-Pesa reversal); record the amount and reference with **Record refund** so the books match. A fully refunded featured listing is *not* switched off automatically: edit the listing.
 - Receipts at `/receipt/<number>` are private to the payer and to finance staff, and are stamped **TEST RECEIPT** unless the mode is live.
 
@@ -57,7 +58,7 @@ Open **Payments** for transactions, filters, CSV export, products and refunds.
 
 - **Blog**: write articles with a cover photo. Format: blank line between paragraphs, `## ` heading, `- ` list item, `> ` quote. Drafts are private. The six reproduced vozilo.co.ke articles are read-only.
 - **Reviews**: visitors submit; nothing shows until you approve it, and only as first name + last initial. Approve only reviews you believe are genuine. There are no pre-written reviews.
-- **Newsletter**: confirmed subscribers only. Compose, save a draft, send yourself a test, then send once. Every email carries the subscriber's own unsubscribe link. Sending needs an email provider (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`).
+- **Newsletter**: confirmed subscribers only. Compose, save a draft, send yourself a test, then send once. Every email carries the subscriber's own unsubscribe link. Sending needs an email provider (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`). A campaign cannot be sent twice at once; if the provider refuses a batch, **Retry those** re-sends only to the people who did not receive it.
 
 ## Reports
 

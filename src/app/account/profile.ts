@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
-import { currentUser } from "@/lib/accounts/session";
+import { currentUser, startUserSession } from "@/lib/accounts/session";
 import { saveUser } from "@/lib/accounts/store";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { sanitize, validateField } from "@/lib/forms/validate";
@@ -34,6 +34,8 @@ export async function changePasswordAction(_prev: ProfileState, fd: FormData): P
   const password = str(fd, "password");
   const problem = passwordError(password) ?? (password !== str(fd, "confirm") ? "The new passwords do not match." : undefined);
   if (problem) return { error: problem };
-  await saveUser({ ...user, passwordHash: await hashPassword(password) });
-  return { ok: "Your password was changed." };
+  const next = { ...user, passwordHash: await hashPassword(password) };
+  await saveUser(next);
+  await startUserSession(next); // this device stays signed in; every other session ends
+  return { ok: "Your password was changed. Other devices have been signed out." };
 }

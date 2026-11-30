@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
 import { actorName, audit } from "@/lib/audit";
-import { completePayment, failPayment, getPayment, isBuiltIn, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
+import { applyPayment, completePayment, failPayment, getPayment, isBuiltIn, listProducts, reconcile, refundedTotal, savePayment, saveProduct, type ProductKind } from "@/lib/payments/store";
 import { notify } from "@/lib/notify";
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
@@ -24,8 +24,29 @@ export async function simulateAction(fd: FormData) {
 export async function checkStatusAction(fd: FormData) {
   await requirePerm("payments");
   const p = await getPayment(str(fd, "id"));
-  if (p) await reconcile({ ...p, lastCheckedAt: undefined }, "Staff");
+  if (p) await reconcile(p, "Staff", true);
   back("Status checked.");
+}
+
+/** For a paid payment whose effect did not happen by itself: try again, or mark it handled (for example an advert arranged by hand). */
+export async function applyAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const p = await getPayment(str(fd, "id"));
+  if (p?.status === "paid" && !p.applied) {
+    let done = str(fd, "outcome") === "done";
+    if (!done) {
+      try {
+        done = await applyPayment(p);
+      } catch {
+        back("It still could not be applied. Try again in a moment.");
+      }
+    }
+    p.applied = done;
+    await savePayment(p);
+    await audit(admin, done ? "Payment effect applied" : "Payment effect not applied", p.id);
+    back(done ? "Marked as done." : "It could not be applied automatically (the listing or account may be gone). Mark it done once you have dealt with it.");
+  }
+  back();
 }
 
 /** Records that money was returned to the customer (done outside this site, e.g. by M-Pesa reversal). */
