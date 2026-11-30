@@ -19,6 +19,8 @@ import { SaveButton } from "@/components/vehicles/SaveButton";
 import { CompareButton } from "@/components/vehicles/CompareButton";
 import { RecentTracker, RecentlyViewed } from "@/components/vehicles/RecentlyViewed";
 import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
 
@@ -69,6 +71,8 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
   return (
     <>
+      <JsonLd data={vehicleLd(v)} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Vehicles", "/vehicles"], [title, `/vehicles/${v.slug}`]])} />
       <div className="container-luxe pt-32 sm:pt-36 lg:pt-40">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-4 text-xs text-silver">
           <Link href="/vehicles" className="inline-flex items-center gap-2 hover:text-white">

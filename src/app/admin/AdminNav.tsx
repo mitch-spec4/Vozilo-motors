@@ -17,6 +17,9 @@ const items: { href: string; label: string; key: string; perm: Perm }[] = [
   { href: "/admin/backup", label: "Backup", key: "backup", perm: "staff" },
 ];
 
+/** Where someone lands after signing in when their role does not include the leads inbox. */
+export const firstAllowedHref = (perms: Perm[]) => items.find((i) => perms.includes(i.perm))?.href ?? "/admin";
+
 /** Shows only the sections the signed-in person may open. */
 export async function AdminNav({ active }: { active: string }) {
   const admin = await getAdmin();

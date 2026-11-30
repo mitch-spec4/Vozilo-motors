@@ -35,3 +35,22 @@ export async function sendEmail(opts: {
     return "failed";
   }
 }
+
+/** Sends up to 100 separate emails in one call (newsletter campaigns). Never throws. */
+export async function sendBatch(messages: { to: string; subject: string; text: string; headers?: Record<string, string> }[]): Promise<"sent" | "failed" | "not-configured"> {
+  const cfg = getSenderConfig();
+  if (!cfg) return "not-configured";
+  try {
+    const res = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${cfg.apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify(messages.slice(0, 100).map((m) => ({ from: cfg.from, to: [m.to], subject: m.subject, text: m.text, ...(m.headers ? { headers: m.headers } : {}) }))),
+      signal: AbortSignal.timeout(20_000),
+    });
+    if (!res.ok) console.error("Batch email rejected", res.status);
+    return res.ok ? "sent" : "failed";
+  } catch (err) {
+    console.error("Batch email error", err instanceof Error ? err.name : "unknown");
+    return "failed";
+  }
+}

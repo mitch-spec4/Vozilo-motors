@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { posts } from "@/data/posts";
+import { getAllPosts } from "@/lib/blog";
 import { scenes } from "@/data/vehicles";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   description: "Articles from the Vozilo Motors blog on car importation, bank asset finance and car care in Kenya.",
 };
 
-export default function BlogPage() {
+export default async function BlogPage() {
+  const posts = await getAllPosts();
   return (
     <>
       <PageHero
@@ -28,8 +29,8 @@ export default function BlogPage() {
       <section className="py-16 sm:py-24">
         <div className="container-luxe">
           <Notice title="From the Vozilo Motors blog" className="mb-14">
-            These six articles were published on vozilo.co.ke between 2020 and 2024. Regulations, rates and requirements
-            may have changed since—please confirm current details with Vozilo Motors.
+            Articles dated 2020–2024 were published on vozilo.co.ke and are reproduced with their original wording. Regulations, rates and
+            requirements may have changed since—please confirm current details with Vozilo Motors.
           </Notice>
           <BlogIndex posts={posts} />
         </div>

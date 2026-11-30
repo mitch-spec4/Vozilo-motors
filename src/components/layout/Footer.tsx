@@ -11,6 +11,9 @@ const services = [
   { label: "Sale on Behalf", href: "/sale-on-behalf" },
   { label: "Car Loan Calculator", href: "/car-loan-calculator" },
   { label: "Saved vehicles", href: "/saved" },
+  { label: "Compare vehicles", href: "/compare" },
+  { label: "Track a request", href: "/track" },
+  { label: "Customer reviews", href: "/reviews" },
 ];
 
 export function Footer() {

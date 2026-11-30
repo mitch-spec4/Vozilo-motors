@@ -2,7 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { requirePerm } from "@/lib/admin/session";
-import { audit } from "@/lib/audit";
+import { getCampaign, newCampaign, saveCampaign, sendCampaign, sendTest } from "@/lib/campaigns";
+import { getSenderConfig } from "@/lib/forms/config";
+import { sanitize, validateField } from "@/lib/forms/validate";
+import { actorName, audit } from "@/lib/audit";
 import { eraseSubscriber } from "@/lib/newsletter";
 
 export async function deleteSubscriberAction(fd: FormData) {
@@ -13,4 +16,37 @@ export async function deleteSubscriberAction(fd: FormData) {
     await audit(admin, "Deleted subscriber", email);
   }
   redirect("/admin/subscribers");
+}
+
+const back = (msg: string): never => redirect(`/admin/subscribers?saved=${encodeURIComponent(msg)}`);
+const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
+
+/** Saves a draft; with a test address, also sends a single test copy. */
+export async function saveCampaignAction(fd: FormData) {
+  const admin = await requirePerm("content");
+  const subject = sanitize(str(fd, "subject"), false);
+  const body = sanitize(str(fd, "body"), true);
+  if (subject.length < 5 || subject.length > 120 || body.length < 20 || body.length > 10_000) back("Write a subject (5–120 characters) and a message (at least 20).");
+  const c = newCampaign(subject, body, actorName(admin));
+  await saveCampaign(c);
+  await audit(admin, "Saved newsletter draft", subject);
+  const to = str(fd, "testTo").trim();
+  if (str(fd, "intent") === "test") {
+    if (validateField({ name: "e", label: "Email", type: "email", required: true }, to)) back("Draft saved. Enter a valid email address to send a test.");
+    const r = await sendTest(c, to);
+    back(r === "sent" ? `Draft saved and a test sent to ${to}.` : r === "not-configured" ? "Draft saved. Email sending is not configured, so no test was sent." : "Draft saved, but the test email failed.");
+  }
+  back("Draft saved.");
+}
+
+/** Sends a draft to every confirmed subscriber, once. */
+export async function sendCampaignAction(fd: FormData) {
+  const admin = await requirePerm("content");
+  const c = await getCampaign(str(fd, "id"));
+  if (!c || c.sentAt) back("That campaign was already sent or could not be found.");
+  if (fd.get("confirm") !== "on") back("Tick the box to confirm before sending.");
+  if (!getSenderConfig()) back("Email sending is not configured (RESEND_API_KEY and FORMS_FROM_EMAIL), so nothing was sent.");
+  const done = await sendCampaign(c!);
+  await audit(admin, "Sent newsletter", done.subject, `${done.delivered}/${done.recipients} delivered`);
+  back(`Sent to ${done.delivered} of ${done.recipients} confirmed subscribers.`);
 }

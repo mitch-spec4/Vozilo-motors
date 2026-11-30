@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Download, LogOut, Trash2 } from "lucide-react";
 import { adminConfigured, getAdmin } from "@/lib/admin/session";
@@ -15,7 +16,7 @@ import { btnClass, fieldClass, ghostBtn } from "./AdminFrame";
 import { deleteLeadAction, leadAction } from "./leads/actions";
 import { logoutAction } from "./actions";
 import { LoginForm } from "./LoginForm";
-import { AdminNav } from "./AdminNav";
+import { AdminNav, firstAllowedHref } from "./AdminNav";
 
 export const metadata: Metadata = { title: "Leads" };
 
@@ -62,10 +63,13 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
     );
   }
   if (!admin.perms.includes("leads")) {
+    // Staff whose role has no leads inbox start on the first section they can open.
+    const first = firstAllowedHref(admin.perms);
+    if (first !== "/admin") redirect(first);
     return (
       <div>
         <AdminNav active="" />
-        <p className="text-silver">Your role does not include leads. Use the menu above.</p>
+        <p className="text-silver">Your role has no sections yet. Ask an administrator to change it.</p>
         <form action={logoutAction} className="mt-6">
           <button className={ghostBtn}>
             <LogOut aria-hidden className="size-4" /> Sign out
@@ -132,7 +136,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
         ))}
       </div>
       <nav aria-label="Filter by form" className="mt-3 flex flex-wrap gap-2">
-        {(Object.keys(formDefinitions) as FormKind[]).map((k) => (
+        {(Object.keys(formDefinitions) as FormKind[]).filter((k) => k !== "review").map((k) => (
           <Chip key={k} href={href({ kind: k })} active={kind === k} label={`${formDefinitions[k].label} ${all.filter((x) => x.e.kind === k).length}`} />
         ))}
       </nav>

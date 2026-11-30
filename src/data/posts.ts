@@ -28,8 +28,8 @@ export type Post = {
   image: string;
   /** Optional CSS object-position so wide images with text keep their subject when cropped. */
   focus?: string;
-  /** The article's address on the live website. */
-  sourceUrl: string;
+  /** The article's address on the live website (only for the reproduced vozilo.co.ke articles). */
+  sourceUrl?: string;
   body: Block[];
 };
 

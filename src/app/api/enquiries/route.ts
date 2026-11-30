@@ -6,6 +6,7 @@ import { getDeliveryMode, getEmailConfig, getRetentionDays } from "@/lib/forms/c
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { saveEnquiry, type StoredEnquiry } from "@/lib/forms/store";
 import { leadFromEnquiry, saveLead } from "@/lib/leads";
+import { putReview } from "@/lib/reviews";
 import { sendEnquiryEmail } from "@/lib/forms/email";
 import type { EnquiryRequest, EnquiryResponse, FormKind } from "@/lib/forms/types";
 import { getPublicVehicle } from "@/lib/stock/queries";
@@ -63,6 +64,20 @@ export async function POST(req: NextRequest) {
 
   const { errors, clean, valid } = validateFields(definition.fields, body.fields);
   if (!valid) return fail(422, "invalid", "Please check the highlighted fields.", errors);
+
+  // Reviews are not enquiries: they wait in the moderation queue and are only shown once the owner approves them.
+  if (kind === "review") {
+    const id = randomBytes(5).toString("hex").toUpperCase();
+    const parts = clean.name.split(/\s+/);
+    const shown = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
+    try {
+      await putReview({ id, name: shown, email: clean.email.toLowerCase(), rating: Number(clean.rating[0]), about: clean.about, text: clean.message, status: "pending", createdAt: new Date().toISOString() });
+    } catch (err) {
+      console.error("Review could not be stored", err instanceof Error ? err.message : "unknown");
+      return fail(503, "storage_unavailable", "We could not save your review. Please try again later.");
+    }
+    return json({ ok: true, id, mode: getDeliveryMode(), retentionDays: getRetentionDays() });
+  }
 
   let vehicle: StoredEnquiry["vehicle"];
   if (kind === "vehicle") {

@@ -38,6 +38,7 @@ export const metadata: Metadata = {
   description:
     "An independent concept redesign for Vozilo Motors, Kilimani, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance guidance.",
   applicationName: "Vozilo Motors Concept",
+  alternates: { canonical: "./" },
   openGraph: {
     type: "website",
     locale: "en_KE",

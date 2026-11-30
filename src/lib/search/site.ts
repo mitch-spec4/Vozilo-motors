@@ -1,4 +1,5 @@
-import { posts, type Post } from "@/data/posts";
+import type { Post } from "@/data/posts";
+import { getAllPosts } from "@/lib/blog";
 import { getPublishedCards } from "@/lib/stock/queries";
 import type { VehicleCardData } from "@/lib/stock/types";
 import { parseQuery, searchCards } from "./match";
@@ -37,7 +38,7 @@ export async function searchSite(query: string, opts: { vehicleLimit?: number } 
   let postHits: PostHit[] = [];
   let pageHits: SitePage[] = [];
   if (textTokens.length > 0) {
-    postHits = posts
+    postHits = (await getAllPosts())
       .map((p) => ({
         p,
         s:

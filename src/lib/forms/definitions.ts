@@ -183,6 +183,36 @@ export const callbackFields: FieldConfig[] = [
   },
 ];
 
+export const reviewFields: FieldConfig[] = [
+  name,
+  { ...email, hint: "Not shown. Only used if the site owner needs to check your review." },
+  {
+    name: "rating",
+    label: "Your rating",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["5 – Excellent", "4 – Good", "3 – Average", "2 – Poor", "1 – Very poor"],
+  },
+  {
+    name: "about",
+    label: "Your review is about",
+    type: "select",
+    required: true,
+    half: true,
+    options: ["Buying a vehicle", "Importing a vehicle", "Selling through Vozilo Motors", "Bank finance", "Customer service"],
+  },
+  { name: "message", label: "Your review", type: "textarea", required: true, placeholder: "What was your experience like?" },
+  {
+    name: "consent",
+    label: "Publishing",
+    type: "select",
+    required: true,
+    options: ["You may publish my first name and review"],
+    hint: "Only your first name and last initial are shown, after the site owner approves your review.",
+  },
+];
+
 export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
   contact: { label: "Contact message", fields: contactFields },
   vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
@@ -192,4 +222,5 @@ export const formDefinitions: Record<FormKind, { label: string; fields: FieldCon
   careers: { label: "Careers enquiry", fields: careersFields },
   quick: { label: "Quick enquiry", fields: quickEnquiryFields() },
   callback: { label: "Call-back request", fields: callbackFields },
+  review: { label: "Customer review", fields: reviewFields },
 };
