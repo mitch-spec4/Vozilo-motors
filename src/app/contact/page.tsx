@@ -4,8 +4,8 @@ import { scenes } from "@/data/vehicles";
 import { business, whatsappUrl } from "@/lib/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
-import { DemoForm } from "@/components/forms/DemoForm";
-import { contactFields } from "@/components/forms/configs";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { contactFields } from "@/lib/forms/definitions";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 export const metadata: Metadata = {
@@ -108,7 +108,7 @@ export default function ContactPage() {
             <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-10">
               <h2 className="font-display text-4xl">Leave a message</h2>
               <p className="mt-2 text-sm text-mist">We will use your details only to respond to your enquiry.</p>
-              <DemoForm className="mt-8" subject="Website enquiry" fields={contactFields} submitLabel="Send message" />
+              <EnquiryForm kind="contact" className="mt-8" subject="Website enquiry" fields={contactFields} submitLabel="Send message" />
             </div>
           </div>
         </div>

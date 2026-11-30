@@ -32,6 +32,8 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/how-to-pay` | Pricing table (verified vs. needs confirmation) and M-Pesa Paybill steps |
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
 | `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
+| `/privacy` | Privacy notice that reflects the current delivery mode |
+| `/admin` | Owner-only inbox: view, filter, export (CSV) and delete enquiries |
 | `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
 
 ## Content sources and honesty rules
@@ -50,12 +52,47 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 - **About**: Mission, vision and "what we do" come from the existing About Us page, and the company history
   (formerly Kegeco International Limited, started 2013) from the blog. Unverifiable superlatives such as "best car
   dealers in Kenya" were left out.
-- **Forms**: validated client-side only. A successful submit says nothing has been sent and offers to continue
-  on WhatsApp or by email. To connect a backend, replace the submit handler in `src/components/forms/DemoForm.tsx`.
+- **Forms**: see "Backend" below. In the default demo mode, visitors are told plainly that their enquiry is
+  kept in the site owner's private inbox and was **not** sent to Vozilo Motors.
 - **Images**: every image comes from the existing Vozilo website: vehicle photos, logo, import and finance
   banners, About Us photos and blog images. None are AI-generated or stock photos. See
   `public/images/SOURCES.md`. Instagram photos are not included yet because the build environment could not
   reach Instagram; add exported images under `public/images/instagram/`.
+
+## Backend
+
+All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registration) post to `POST /api/enquiries`.
+
+- **Validation**: the same rules (`src/lib/forms/validate.ts`) run in the browser and again on the server. The server
+  accepts only the fields each form defines, enforces select options, number ranges and length limits, and checks a
+  vehicle enquiry points at a real vehicle.
+- **Abuse protection**: same-origin check, JSON-only, 32 KB body cap, hidden honeypot field, minimum fill time, and a
+  best-effort in-memory limit of 5 submissions per IP per 10 minutes. For strict limits add a Vercel Firewall rate rule.
+- **Storage**: a **private** Vercel Blob store (`BLOB_READ_WRITE_TOKEN`). Every record is deleted automatically after
+  `FORMS_RETENTION_DAYS` (default 90). IP addresses are never stored. In local development, with no token, records
+  go to `./.data` (git-ignored); production never falls back to disk.
+- **Delivery modes** (`FORMS_DELIVERY`):
+  - `demo` (default): enquiries stay in the owner's inbox. Visitors are told they were not sent to Vozilo.
+  - `live`: each enquiry is emailed through [Resend](https://resend.com) to `FORMS_TO_EMAIL`, and visitors are told it
+    was sent to Vozilo **only if sending succeeded**. If email is not configured, or the send fails, the visitor sees
+    an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
+  - Set `live` only after Vozilo Motors has authorised this site to receive enquiries on its behalf.
+- **Admin inbox**: `/admin`, protected by `ADMIN_PASSWORD` and a signed, HttpOnly, SameSite=Strict session cookie scoped
+  to `/admin` (8 hours). Login attempts are rate limited. CSV export neutralises spreadsheet formulas.
+
+| Variable | Purpose |
+| --- | --- |
+| `BLOB_READ_WRITE_TOKEN` | Set automatically when a private Blob store is connected to the project |
+| `ADMIN_PASSWORD` | Password for `/admin` |
+| `SESSION_SECRET` | 32+ random characters used to sign the admin cookie |
+| `FORMS_DELIVERY` | `demo` (default) or `live` |
+| `FORMS_RETENTION_DAYS` | Days before records are deleted (default 90, max 730) |
+| `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
+| `NEXT_PUBLIC_PRIVACY_CONTACT` | Email address shown on the privacy page for data requests |
+| `NEXT_PUBLIC_SITE_URL` | Public URL, for metadata and the sitemap |
+
+Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
+together with a redeploy.
 
 ## Structure
 

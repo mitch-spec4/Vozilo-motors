@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/car-loan-calculator",
     "/blog",
     "/contact",
+    "/privacy",
   ];
   return [
     ...pages.map((p) => ({ url: `${siteUrl}${p}` })),

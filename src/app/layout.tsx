@@ -3,6 +3,8 @@ import { Instrument_Serif, Manrope } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { MotionProvider } from "@/components/ui/MotionProvider";
+import { FormsConfigProvider } from "@/components/forms/FormsConfig";
+import { getDeliveryMode } from "@/lib/forms/config";
 import { business, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -61,11 +63,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionProvider>
+          <FormsConfigProvider mode={getDeliveryMode()}>
           <Header />
           <main id="main" className="flex-1">
             {children}
           </main>
           <Footer />
+          </FormsConfigProvider>
         </MotionProvider>
       </body>
     </html>

@@ -1,4 +1,4 @@
-import type { FieldConfig } from "./DemoForm";
+import type { FieldConfig, FormKind } from "./types";
 import { makes } from "@/data/vehicles";
 
 const name: FieldConfig = { name: "name", label: "Full name", required: true, half: true, autoComplete: "name" };
@@ -52,7 +52,7 @@ export function vehicleEnquiryFields(vehicleLabel: string): FieldConfig[] {
       label: "Message",
       type: "textarea",
       required: true,
-      defaultValue: `I'm interested in the ${vehicleLabel}. Please share more details.`,
+      defaultValue: vehicleLabel ? `I'm interested in the ${vehicleLabel}. Please share more details.` : undefined,
     },
   ];
 }
@@ -131,3 +131,11 @@ export const dealerFields: FieldConfig[] = [
   },
   { name: "comments", label: "Comments", type: "textarea", required: true },
 ];
+
+export const formDefinitions: Record<FormKind, { label: string; fields: FieldConfig[] }> = {
+  contact: { label: "Contact message", fields: contactFields },
+  vehicle: { label: "Vehicle enquiry", fields: vehicleEnquiryFields("") },
+  import: { label: "Import on behalf enquiry", fields: importFields },
+  sale: { label: "Sale on behalf submission", fields: saleFields },
+  dealer: { label: "Dealer registration", fields: dealerFields },
+};

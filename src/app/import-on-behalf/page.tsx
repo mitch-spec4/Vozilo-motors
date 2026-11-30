@@ -8,8 +8,8 @@ import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { DemoForm } from "@/components/forms/DemoForm";
-import { importFields } from "@/components/forms/configs";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { importFields } from "@/lib/forms/definitions";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 
 export const metadata: Metadata = {
@@ -176,7 +176,7 @@ export default function ImportPage() {
               </li>
             </ul>
           </div>
-          <DemoForm tone="light" subject="Import on behalf enquiry" fields={importFields} submitLabel="Request a quotation" />
+          <EnquiryForm kind="import" tone="light" subject="Import on behalf enquiry" fields={importFields} submitLabel="Request a quotation" />
         </div>
       </section>
     </>

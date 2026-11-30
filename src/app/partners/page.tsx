@@ -8,8 +8,8 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
-import { DemoForm } from "@/components/forms/DemoForm";
-import { dealerFields } from "@/components/forms/configs";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { dealerFields } from "@/lib/forms/definitions";
 
 export const metadata: Metadata = {
   title: "Partners — Dealers' Corner",
@@ -115,7 +115,7 @@ export default function PartnersPage() {
               {needsConfirmation.dealerAltPhones}
             </Notice>
           </div>
-          <DemoForm tone="light" subject="Dealer registration" fields={dealerFields} submitLabel="Register as a dealer" />
+          <EnquiryForm kind="dealer" tone="light" subject="Dealer registration" fields={dealerFields} submitLabel="Register as a dealer" />
         </div>
       </section>
     </>

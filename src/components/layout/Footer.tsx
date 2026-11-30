@@ -85,7 +85,12 @@ export function Footer() {
             </a>
             .
           </p>
-          <p className="shrink-0">Concept design · 2026</p>
+          <p className="shrink-0">
+            <Link href="/privacy" className="underline hover:text-white">
+              Privacy notice
+            </Link>{" "}
+            · Concept design · 2026
+          </p>
         </div>
       </div>
     </footer>

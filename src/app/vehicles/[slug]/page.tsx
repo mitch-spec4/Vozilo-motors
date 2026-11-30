@@ -7,8 +7,8 @@ import { business, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
-import { DemoForm } from "@/components/forms/DemoForm";
-import { vehicleEnquiryFields } from "@/components/forms/configs";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { vehicleEnquiryFields } from "@/lib/forms/definitions";
 import { Reveal } from "@/components/ui/Reveal";
 import { Tag } from "@/components/ui/Notice";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -194,7 +194,9 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-8 lg:sticky lg:top-28">
             <h2 className="font-display text-3xl">Enquire about this vehicle</h2>
             <p className="mt-2 text-sm text-mist">{title}</p>
-            <DemoForm
+            <EnquiryForm
+              kind="vehicle"
+              context={{ vehicle: v.slug }}
               className="mt-6"
               subject={`Enquiry: ${title} (${v.sourceUrl})`}
               fields={vehicleEnquiryFields(title)}

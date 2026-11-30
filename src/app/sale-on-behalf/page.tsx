@@ -8,8 +8,8 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
-import { DemoForm } from "@/components/forms/DemoForm";
-import { saleFields } from "@/components/forms/configs";
+import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { saleFields } from "@/lib/forms/definitions";
 
 export const metadata: Metadata = {
   title: "Sale on Behalf",
@@ -119,7 +119,7 @@ export default function SalePage() {
               .
             </p>
           </div>
-          <DemoForm tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" />
+          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" />
         </div>
       </section>
 
