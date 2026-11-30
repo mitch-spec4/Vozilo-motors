@@ -196,6 +196,14 @@ async function api(kind, fields, extra = {}) {
     check('recently viewed lists the earlier vehicle', /Land Cruiser/i.test(await p.locator('#recent-heading').locator('xpath=ancestor::section').innerText()));
   });
 
+  await step('stock search', async () => {
+    await O.p.goto(base + '/admin/stock?q=land%20cruiser', { waitUntil: 'networkidle' });
+    const n = await O.p.locator('main ul > li').count();
+    await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
+    const all = await O.p.locator('main ul > li').count();
+    check('admin stock search narrows the list', n > 0 && n < all, `${n} of ${all}`);
+  });
+
   // ---------- CSV import ----------
   await step('csv import', async () => {
     await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
@@ -256,6 +264,29 @@ async function api(kind, fields, extra = {}) {
     const exp = await M.c.request.get(base + '/account/export');
     const data = await exp.json();
     check('member can download their own data', exp.status() === 200 && data.profile.email === 'mary@test.local' && Array.isArray(data.requests) && !JSON.stringify(data).includes('passwordHash'));
+    // profile and password
+    await p.locator('input[name=name]').first().fill('Member Mary Updated');
+    await p.locator('input[name=phone]').first().fill('0733999888');
+    await p.getByRole('button', { name: 'Save details' }).click();
+    await p.getByText('Your details were saved.').waitFor();
+    const saved = JSON.parse(fs.readFileSync(path.join(DATA, 'users', user.id + '.json'), 'utf8'));
+    check('member can edit their details', saved.name === 'Member Mary Updated' && saved.phone === '0733999888');
+    await p.locator('input[name=current]').fill('wrong-password-here');
+    await p.locator('input[name=password]').fill('brand-new-pass-123');
+    await p.locator('input[name=confirm]').fill('brand-new-pass-123');
+    await p.getByRole('button', { name: 'Change password' }).click();
+    await p.getByText('Your current password is not correct.').waitFor();
+    await p.locator('input[name=current]').fill('member-pass-12345');
+    await p.getByRole('button', { name: 'Change password' }).click();
+    await p.getByText('Your password was changed.').waitFor();
+    check('member can change their password (current one required)', true);
+    const again = await mk();
+    await again.p.goto(base + '/account', { waitUntil: 'networkidle' });
+    await again.p.locator('#login-email').fill('mary@test.local');
+    await again.p.locator('#login-password').fill('brand-new-pass-123');
+    await again.p.getByRole('button', { name: 'Sign in' }).first().click();
+    await again.p.getByRole('heading', { name: /Hello, Member/ }).waitFor();
+    check('the new password signs in', true);
     // password reset without email configured
     await C.p.goto(base + '/account/forgot', { waitUntil: 'networkidle' });
     await C.p.locator('#forgot-email').fill('mary@test.local');

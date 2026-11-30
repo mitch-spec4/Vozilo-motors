@@ -5,7 +5,7 @@ import { AlreadyExistsError, backend, getJson, listPaths, putJson } from "@/lib/
  * Everything stored as JSON (listings, members, staff, leads, payments, articles, reviews, subscribers, audit log...).
  * Photographs are binary files kept in the same private store and are not part of the JSON backup.
  */
-const PREFIXES = ["stock/", "meta/", "users/", "user-emails/", "staff/", "enquiries/", "leads/", "payments/", "payment-index/", "payment-applied/", "products/", "posts/", "reviews/", "campaigns/", "subscribers/", "audit/", "notifications/"];
+const PREFIXES = ["stock/", "meta/", "users/", "user-emails/", "staff/", "enquiries/", "leads/", "payments/", "payment-index/", "payment-applied/", "payment-owner/", "lead-email/", "products/", "posts/", "reviews/", "campaigns/", "subscribers/", "audit/", "notifications/"];
 const PATH = /^[a-z0-9][a-z0-9/._-]*\.json$/i;
 
 export type BackupFile = { app: "vozilo-concept"; version: 1; createdAt: string; documents: Record<string, unknown> };

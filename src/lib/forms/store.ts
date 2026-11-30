@@ -4,6 +4,7 @@ import path from "node:path";
 import { del, get, list, put } from "@vercel/blob";
 import type { DeliveryMode, FormKind } from "./types";
 import { getRetentionDays } from "./config";
+import { backend as storageBackend } from "@/lib/storage";
 
 export type StoredEnquiry = {
   id: string;
@@ -29,9 +30,9 @@ const PATHNAME = /^enquiries\/\d{16}-[0-9A-F]{10}\.json$/;
  * falls back to JSON files in ./.data (git-ignored). Production never falls back to local disk.
  */
 function backend() {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return "blob" as const;
-  if (process.env.NODE_ENV !== "production") return "fs" as const;
-  throw new Error("No storage configured: BLOB_READ_WRITE_TOKEN is missing.");
+  const b = storageBackend();
+  if (b === "none") throw new Error("No storage configured: BLOB_READ_WRITE_TOKEN is missing.");
+  return b;
 }
 
 const dir = () => path.join(process.cwd(), ".data");

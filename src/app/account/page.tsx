@@ -5,10 +5,10 @@ import { Suspense } from "react";
 import { LogOut, Plus } from "lucide-react";
 import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { readAllStock } from "@/lib/stock/store";
-import { listLeads, statusLabel as leadStatusLabel } from "@/lib/leads";
+import { listLeadsForEmail, statusLabel as leadStatusLabel } from "@/lib/leads";
 import { listNotifications } from "@/lib/notify";
 import { mpesaMode } from "@/lib/payments/mpesa";
-import { listPayments, listProducts, paymentLabel } from "@/lib/payments/store";
+import { listPaymentsFor, listProducts, paymentLabel } from "@/lib/payments/store";
 import { PayPanel } from "@/components/payments/PayPanel";
 import { vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
@@ -16,6 +16,7 @@ import { Notice } from "@/components/ui/Notice";
 import { ButtonLink } from "@/components/ui/Button";
 import { AuthForms } from "./AuthForms";
 import { DeleteAccount } from "./DeleteAccount";
+import { PasswordForm, ProfileForm } from "./ProfileForms";
 import { deleteListingAction, logoutAction, markNotificationsReadAction, setOwnStatusAction } from "./actions";
 
 export const metadata: Metadata = {
@@ -81,15 +82,15 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     );
   }
 
-  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeads(), listProducts(), listPayments()]);
+  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeadsForEmail(user.email), listProducts(), listPaymentsFor(user.id)]);
   const mine = stock.filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const requests = leads.filter((l) => l.email === user.email).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+  const requests = leads.sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const unread = notes.filter((n) => !n.read).length;
   const mode = mpesaMode();
   const active = products.filter((p) => p.active);
   const featureItems = active.filter((p) => p.kind === "feature");
   const planItems = active.filter((p) => p.kind !== "feature");
-  const myPayments = payments.filter((p) => p.ownerId === user.id);
+  const myPayments = payments;
 
   return (
     <div>
@@ -220,6 +221,19 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           )}
         </section>
       )}
+
+      <section aria-labelledby="profile-heading" className="mt-16">
+        <h2 id="profile-heading" className="font-display text-3xl">
+          Your details
+        </h2>
+        <div className="mt-5 max-w-2xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+          <ProfileForm name={user.name} phone={user.phone} company={user.type === "dealer" ? (user.company ?? "") : undefined} />
+        </div>
+        <h3 className="mt-8 font-display text-2xl">Change password</h3>
+        <div className="mt-4 max-w-3xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+          <PasswordForm />
+        </div>
+      </section>
 
       <div className="mt-20 border-t border-white/10 pt-10">
         <h2 className="font-display text-2xl">Your data</h2>

@@ -1,5 +1,6 @@
 import "server-only";
-import { getJson, putJson, readAllJson, remove } from "@/lib/storage";
+import { createHash } from "node:crypto";
+import { getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { getRetentionDays } from "@/lib/forms/config";
 import type { StoredEnquiry } from "@/lib/forms/store";
 import type { FormKind } from "@/lib/forms/types";
@@ -83,12 +84,25 @@ export const leadFromEnquiry = (e: StoredEnquiry, photos?: string[]): Lead => ({
 export const getLead = async (id: string) => (ID.test(id) ? getJson<Lead>(path(id)) : null);
 export const listLeads = () => readAllJson<Lead>("leads/", 2000);
 
+/** A small pointer per lead under the customer's email hash, so a member's requests can be found without reading every lead. */
+const emailDir = (email: string) => `lead-email/${createHash("sha256").update(email.trim().toLowerCase()).digest("hex")}/`;
+
 export async function saveLead(lead: Lead) {
-  await putJson(path(lead.id), { ...lead, updatedAt: new Date().toISOString() }, { overwrite: true, ttlDays: getRetentionDays() });
+  const keep = { overwrite: true, ttlDays: getRetentionDays() };
+  await putJson(path(lead.id), { ...lead, updatedAt: new Date().toISOString() }, keep);
+  if (lead.email) await putJson(`${emailDir(lead.email)}${lead.id}.json`, { id: lead.id }, keep);
+}
+
+export async function listLeadsForEmail(email: string) {
+  const ids = (await listPaths(emailDir(email), 200)).map((p) => p.slice(-15, -5));
+  return (await Promise.all(ids.map(getLead))).filter((l): l is Lead => l !== null);
 }
 
 export async function deleteLead(id: string) {
-  if (ID.test(id)) await remove(path(id));
+  const lead = await getLead(id);
+  if (!ID.test(id)) return;
+  await remove(path(id));
+  if (lead?.email) await remove(`${emailDir(lead.email)}${id}.json`).catch(() => undefined);
 }
 
 export const event = (by: string, kind: TimelineEvent["kind"], text: string, visible = false): TimelineEvent => ({

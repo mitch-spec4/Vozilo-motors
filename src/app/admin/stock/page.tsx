@@ -39,9 +39,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
   await requirePerm("stock");
   const sp = await searchParams;
   const filter = statuses.find((s) => s === sp.status);
+  const q = (typeof sp.q === "string" ? sp.q : "").trim().toLowerCase().slice(0, 60);
   const [all, initialised] = await Promise.all([readAllStock(), isInitialised()]);
   const editable = stockEditable();
-  const items = (filter ? all.filter((v) => v.status === filter) : all).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const items = (filter ? all.filter((v) => v.status === filter) : all).filter((v) => !q || `${v.year} ${v.make} ${v.model} ${v.colour} ${v.slug} ${v.location ?? ""}`.toLowerCase().includes(q)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const count = (s: ListingStatus) => all.filter((v) => v.status === s).length;
 
   return (
@@ -91,7 +92,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
 
       {editable && initialised && <CsvImport />}
 
-      <nav aria-label="Filter by status" className="mt-10 flex flex-wrap gap-2">
+      <form className="mt-8 flex max-w-md gap-3">
+        <input name="q" defaultValue={q} placeholder="Find a vehicle by make, model, year or colour" aria-label="Search stock" className="h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none" />
+        <button className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink hover:bg-silver">Search</button>
+      </form>
+
+      <nav aria-label="Filter by status" className="mt-6 flex flex-wrap gap-2">
         <Chip href="/admin/stock" active={!filter} text={`All ${all.length}`} />
         {statuses.map((s) => (
           <Chip key={s} href={`/admin/stock?status=${s}`} active={filter === s} text={`${label[s]} ${count(s)}`} />

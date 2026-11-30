@@ -29,7 +29,7 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 - **Send quote** (import, sale and vehicle leads): amount and terms. The customer accepts or declines on the tracking page; accepting sets the lead to *Approved*.
 - **Photos** sent with a sale-on-behalf request are shown on the lead and deleted with it.
 - Customers follow their request at **`/track`** with the reference and the email they used. Members also see their requests on their account page.
-- Leads, their photos and their timeline are deleted automatically `FORMS_RETENTION_DAYS` (default 90) days after the last update.
+- Leads and their timeline are deleted automatically `FORMS_RETENTION_DAYS` (default 90) days after the last update; photos sent with a request are deleted that many days after they were uploaded.
 
 ## Stock
 

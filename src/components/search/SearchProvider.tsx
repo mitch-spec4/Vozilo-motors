@@ -22,6 +22,12 @@ export function SearchProvider({ children }: { children: React.ReactNode }) {
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
 
+  // Fetch the dialog's code shortly after the page settles, so the first open is instant.
+  useEffect(() => {
+    const t = window.setTimeout(() => void import("./SearchOverlay"), 3000);
+    return () => window.clearTimeout(t);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {

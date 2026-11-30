@@ -5,7 +5,7 @@ import { getUserById, saveUser } from "@/lib/accounts/store";
 import { audit } from "@/lib/audit";
 import { notify } from "@/lib/notify";
 import { business } from "@/lib/site";
-import { AlreadyExistsError, getJson, putJson, readAllJson } from "@/lib/storage";
+import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson } from "@/lib/storage";
 import { readStock, writeStock } from "@/lib/stock/store";
 import { stkQuery, type Mode } from "./mpesa";
 
@@ -57,11 +57,18 @@ export const isBuiltIn = (id: string) => builtIn.some((p) => p.id === id);
 
 export const getPayment = async (id: string) => (PAYMENT_ID.test(id) ? getJson<Payment>(`payments/${id}.json`) : null);
 export const savePayment = (p: Payment) => putJson(`payments/${p.id}.json`, p);
+
+/** One member's payments, newest first, found through a small pointer per payment instead of reading them all. */
+export async function listPaymentsFor(ownerId: string) {
+  const ids = (await listPaths(`payment-owner/${ownerId}/`, 200)).map((p) => p.slice(-15, -5));
+  const found = (await Promise.all(ids.map(getPayment))).filter((p): p is Payment => p !== null);
+  return found.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
 export const listPayments = async () => (await readAllJson<Payment>("payments/", 3000)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
 export async function createPayment(i: Pick<Payment, "productId" | "productName" | "kind" | "amount" | "days" | "ownerId" | "email" | "phone" | "listingSlug" | "listingTitle" | "mode">) {
   const p: Payment = { ...i, id: randomBytes(5).toString("hex").toUpperCase(), status: "pending", createdAt: new Date().toISOString(), refunds: [] };
-  await savePayment(p);
+  await Promise.all([savePayment(p), putJson(`payment-owner/${p.ownerId}/${p.id}.json`, {})]);
   return p;
 }
 

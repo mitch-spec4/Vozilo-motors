@@ -92,7 +92,7 @@ export default function PrivacyPage() {
             details are transferred outside Kenya.
           </p>
           <p>
-            Enquiries, and the request records and photos attached to them, are deleted automatically {days} days after their last update. Accounts, listings, photos and
+            Enquiries and request records are deleted automatically {days} days after their last update, and photos sent with a request {days} days after they were uploaded. Accounts, listings, photos and
             newsletter addresses are kept until you delete them (account page or unsubscribe link) or the site owner removes them. Payment records are kept for the
             owner&apos;s accounting needs. The back-office activity log is kept for a year, and a nightly safety copy of the site&apos;s records for 30 days. You can ask for
             earlier deletion at any time. Deleted photos can remain in a cache for up to five minutes. Signed-in members can download a copy of their own data from their account page.

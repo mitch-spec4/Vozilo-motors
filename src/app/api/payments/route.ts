@@ -3,7 +3,7 @@ import { currentUser } from "@/lib/accounts/session";
 import { audit } from "@/lib/audit";
 import { sameOrigin } from "@/lib/origin";
 import { mpesaMode, normalisePhone, stkPush } from "@/lib/payments/mpesa";
-import { createPayment, failPayment, getProduct, linkCheckout, listPayments } from "@/lib/payments/store";
+import { createPayment, failPayment, getProduct, linkCheckout, listPaymentsFor } from "@/lib/payments/store";
 import { rateLimit } from "@/lib/forms/ratelimit";
 import { readStock } from "@/lib/stock/store";
 import { vehicleTitle } from "@/lib/stock/types";
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Pressing the button twice must not charge twice: reuse a prompt sent in the last two minutes.
-  const recent = (await listPayments()).find((p) => p.ownerId === user.id && p.status === "pending" && p.productId === product.id && p.listingSlug === listing?.slug && Date.now() - Date.parse(p.createdAt) < 120_000);
+  const recent = (await listPaymentsFor(user.id)).find((p) => p.status === "pending" && p.productId === product.id && p.listingSlug === listing?.slug && Date.now() - Date.parse(p.createdAt) < 120_000);
   if (recent) return json({ id: recent.id, mode: recent.mode, status: recent.status });
 
   const mode = mpesaMode();
