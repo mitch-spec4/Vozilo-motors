@@ -89,7 +89,7 @@ export default function PrivacyPage() {
           <p>
             Enquiries are deleted automatically after {days} days. Accounts, listings, photos and newsletter addresses are
             kept until you delete them (account page or unsubscribe link) or the site owner removes them. You can ask for
-            earlier deletion at any time.
+            earlier deletion at any time. Deleted photos can remain in a cache for up to five minutes.
           </p>
         </>
       ),

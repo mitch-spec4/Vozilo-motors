@@ -14,8 +14,9 @@ export async function GET(_req: Request, ctx: RouteContext<"/media/[...path]">) 
   return new Response(file.body, {
     headers: {
       "Content-Type": file.contentType,
-      // File names are random and never reused, so they can be cached for a year.
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // Short on purpose: deleting a listing or account must make its photos disappear quickly, so a copy
+      // is never kept at the CDN for longer than five minutes.
+      "Cache-Control": "public, max-age=300, s-maxage=300",
       "X-Content-Type-Options": "nosniff",
     },
   });

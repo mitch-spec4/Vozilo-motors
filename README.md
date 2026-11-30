@@ -109,7 +109,7 @@ together with a redeploy.
   cookies, sign-up and sign-in are rate limited, and members can delete their account, listings and photos themselves.
   There is no email-based password reset, so the owner resets a password in `/admin/users` (a one-time temporary password).
 - **Photos**: resized to 1600 px in the browser, checked on the server (type, magic bytes, size), stored privately and served
-  through `/media/...` with random names and a one-year cache. They are deleted with their listing or account.
+  through `/media/...` with random names and a five-minute cache, so deleted photos vanish quickly. They are deleted with their listing or account.
 - **Newsletter**: footer sign-up, confirmation by signed link, one-click unsubscribe, suppression list, and a CSV export of
   **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns are not sent
   from this site; export the confirmed list to your email tool.
