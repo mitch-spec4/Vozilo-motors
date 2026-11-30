@@ -1,0 +1,557 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
+import {
+  bodyTypes,
+  fuelTypes,
+  makes,
+  modelsFor,
+  priceRanges,
+  transmissions,
+  vehicles,
+  years,
+  type Vehicle,
+} from "@/data/vehicles";
+import { cn } from "@/lib/format";
+import { VehicleCard } from "./VehicleCard";
+
+export const PAGE_SIZE = 9;
+
+const sortOptions = [
+  { value: "newest", label: "Newest listings" },
+  { value: "price-asc", label: "Price: low to high" },
+  { value: "price-desc", label: "Price: high to low" },
+  { value: "year-desc", label: "Year: newest first" },
+] as const;
+
+type Filters = {
+  q: string;
+  make: string;
+  model: string;
+  price: string;
+  year: string;
+  transmission: string;
+  fuel: string;
+  body: string;
+  sort: string;
+  page: number;
+};
+
+const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body"] as const;
+
+function readFilters(params: URLSearchParams): Filters {
+  const get = (k: string) => params.get(k) ?? "";
+  return {
+    q: get("q"),
+    make: get("make"),
+    model: get("model"),
+    price: get("price"),
+    year: get("year"),
+    transmission: get("transmission"),
+    fuel: get("fuel"),
+    body: get("body"),
+    sort: get("sort") || "newest",
+    page: Math.max(1, Number(get("page")) || 1),
+  };
+}
+
+export function applyFilters(list: Vehicle[], f: Filters) {
+  const q = f.q.trim().toLowerCase();
+  const [minP, maxP] = f.price ? f.price.split("-").map((n) => (n ? Number(n) : undefined)) : [];
+  const result = list.filter((v) => {
+    if (q) {
+      const hay = `${v.year} ${v.make} ${v.model} ${v.body} ${v.fuel} ${v.colour} ${v.transmission}`.toLowerCase();
+      if (!q.split(/\s+/).every((term) => hay.includes(term))) return false;
+    }
+    if (f.make && v.make !== f.make) return false;
+    if (f.model && v.model !== f.model) return false;
+    if ((minP !== undefined || maxP !== undefined) && v.price === null) return false;
+    if (minP !== undefined && v.price !== null && v.price < minP) return false;
+    if (maxP !== undefined && v.price !== null && v.price > maxP) return false;
+    if (f.year && v.year < Number(f.year)) return false;
+    if (f.transmission && v.transmission !== f.transmission) return false;
+    if (f.fuel && v.fuel !== f.fuel) return false;
+    if (f.body && v.body !== f.body) return false;
+    return true;
+  });
+  const sorted = [...result];
+  switch (f.sort) {
+    // Listings without a price always sort last.
+    case "price-asc":
+      sorted.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+      break;
+    case "price-desc":
+      sorted.sort((a, b) => (b.price ?? -Infinity) - (a.price ?? -Infinity));
+      break;
+    case "year-desc":
+      sorted.sort((a, b) => b.year - a.year || a.rank - b.rank);
+      break;
+    default:
+      sorted.sort((a, b) => a.rank - b.rank);
+  }
+  return sorted;
+}
+
+export function InventoryBrowser() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [isPending, startTransition] = useTransition();
+  const [panelOpen, setPanelOpen] = useState(false);
+
+  const filters = readFilters(new URLSearchParams(searchParams.toString()));
+  const [query, setQuery] = useState(filters.q);
+  const [lastQ, setLastQ] = useState(filters.q);
+  if (filters.q !== lastQ) {
+    // Keep the search box in sync with back/forward navigation.
+    setLastQ(filters.q);
+    setQuery(filters.q);
+  }
+
+  const results = useMemo(() => applyFilters(vehicles, filters), [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const page = Math.min(filters.page, totalPages);
+  const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const models = modelsFor(filters.make);
+  const activeCount = filterKeys.filter((k) => filters[k]).length;
+
+  function update(changes: Partial<Record<keyof Filters, string | number>>, opts: { resetPage?: boolean } = {}) {
+    const next = new URLSearchParams(searchParams.toString());
+    for (const [k, val] of Object.entries(changes)) {
+      if (val === "" || val === undefined || (k === "sort" && val === "newest") || (k === "page" && val === 1)) {
+        next.delete(k);
+      } else {
+        next.set(k, String(val));
+      }
+    }
+    if (opts.resetPage !== false && !("page" in changes)) next.delete("page");
+    const qs = next.toString();
+    startTransition(() => {
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    });
+  }
+
+  function goToPage(p: number) {
+    update({ page: p });
+    document.getElementById("inventory-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function clearAll() {
+    setQuery("");
+    startTransition(() => router.replace(pathname, { scroll: false }));
+  }
+
+  const filterControls = (
+    <div className="grid gap-5">
+      <Select
+        label="Manufacturer"
+        value={filters.make}
+        onChange={(make) => update({ make, model: "" })}
+        options={makes.map((m) => ({ value: m, label: m }))}
+        placeholder="All manufacturers"
+      />
+      <Select
+        label="Model"
+        value={filters.model}
+        onChange={(model) => update({ model })}
+        options={models.map((m) => ({ value: m, label: m }))}
+        placeholder={filters.make ? `All ${filters.make} models` : "All models"}
+      />
+      <Select
+        label="Price range"
+        value={filters.price}
+        onChange={(price) => update({ price })}
+        options={priceRanges.map((p) => ({ value: p.value, label: p.label }))}
+        placeholder="Any price"
+      />
+      <Select
+        label="Year (from)"
+        value={filters.year}
+        onChange={(year) => update({ year })}
+        options={years.map((y) => ({ value: String(y), label: `${y} or newer` }))}
+        placeholder="Any year"
+      />
+      <Select
+        label="Body style"
+        value={filters.body}
+        onChange={(body) => update({ body })}
+        options={bodyTypes.map((b) => ({ value: b.value, label: b.label }))}
+        placeholder="All body styles"
+      />
+      <Chips
+        label="Transmission"
+        value={filters.transmission}
+        options={transmissions}
+        onChange={(transmission) => update({ transmission })}
+      />
+      <Chips label="Fuel type" value={filters.fuel} options={fuelTypes} onChange={(fuel) => update({ fuel })} />
+      {activeCount > 0 && (
+        <button
+          type="button"
+          onClick={clearAll}
+          className="justify-self-start text-sm font-semibold text-silver underline-offset-4 hover:text-white hover:underline"
+        >
+          Clear all filters
+        </button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-[18rem_1fr] xl:gap-14">
+      {/* Desktop filters */}
+      <aside aria-label="Filter vehicles" className="hidden lg:block">
+        <div className="sticky top-28 rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
+          <h2 className="eyebrow mb-6 flex items-center gap-2 text-silver">
+            <SlidersHorizontal aria-hidden className="size-3.5" /> Refine
+          </h2>
+          {filterControls}
+        </div>
+      </aside>
+
+      <div id="inventory-results" className="scroll-mt-28">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <form
+            role="search"
+            className="relative flex-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              update({ q: query.trim() });
+            }}
+          >
+            <label htmlFor="inventory-search" className="sr-only">
+              Search vehicles
+            </label>
+            <Search aria-hidden className="pointer-events-none absolute left-5 top-1/2 size-4 -translate-y-1/2 text-mist" />
+            <input
+              id="inventory-search"
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (e.target.value === "" && filters.q) update({ q: "" });
+              }}
+              placeholder="Search make, model or keyword"
+              className="h-13 w-full rounded-full border border-white/15 bg-charcoal pl-12 pr-28 text-sm text-white placeholder:text-mist focus:border-white/40 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-full bg-white px-5 text-xs font-semibold text-ink transition-colors hover:bg-silver"
+            >
+              Search
+            </button>
+          </form>
+          <div className="flex gap-3">
+            <button
+              type="button"
+              onClick={() => setPanelOpen(true)}
+              className="inline-flex h-13 items-center gap-2 rounded-full border border-white/15 px-5 text-sm font-semibold lg:hidden"
+              aria-controls="filter-panel"
+              aria-expanded={panelOpen}
+            >
+              <SlidersHorizontal aria-hidden className="size-4" /> Filters
+              {activeCount > 0 && (
+                <span className="grid size-5 place-items-center rounded-full bg-white text-[0.625rem] text-ink">
+                  {activeCount}
+                </span>
+              )}
+            </button>
+            <label className="relative">
+              <span className="sr-only">Sort by</span>
+              <select
+                value={filters.sort}
+                onChange={(e) => update({ sort: e.target.value })}
+                className="h-13 appearance-none rounded-full border border-white/15 bg-charcoal pl-5 pr-10 text-sm font-semibold text-white focus:border-white/40 focus:outline-none"
+              >
+                {sortOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronRight aria-hidden className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 rotate-90 text-mist" />
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+          <p className="text-sm text-silver" aria-live="polite">
+            <span className="font-semibold text-white">{results.length}</span>{" "}
+            {results.length === 1 ? "listing" : "listings"}
+            {results.length > 0 && (
+              <span className="text-mist">
+                {" "}
+                · showing {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, results.length)}
+              </span>
+            )}
+          </p>
+          <ActiveFilters filters={filters} onRemove={(k) => (k === "q" ? (setQuery(""), update({ q: "" })) : update({ [k]: "", ...(k === "make" ? { model: "" } : {}) }))} />
+        </div>
+
+        <div className={cn("mt-8 transition-opacity duration-300", isPending && "opacity-60")}>
+          {pageItems.length > 0 ? (
+            <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+              <AnimatePresence mode="popLayout">
+                {pageItems.map((v, i) => (
+                  <motion.li
+                    key={v.slug}
+                    layout
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04 }}
+                  >
+                    <VehicleCard vehicle={v} priority={i < 3} />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          ) : (
+            <div className="rounded-[1.25rem] border border-dashed border-white/15 px-6 py-20 text-center">
+              <p className="font-display text-3xl">No vehicles match those filters</p>
+              <p className="mx-auto mt-3 max-w-md text-sm text-mist">
+                Try widening the price range or removing a filter. You can also ask us to source a specific vehicle
+                through our import on behalf service.
+              </p>
+              <button
+                type="button"
+                onClick={clearAll}
+                className="mt-8 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-silver"
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
+        </div>
+
+        {totalPages > 1 && <Pagination page={page} totalPages={totalPages} onChange={goToPage} />}
+      </div>
+
+      {/* Mobile filter panel */}
+      <AnimatePresence>
+        {panelOpen && (
+          <motion.div
+            className="fixed inset-0 z-[70] lg:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              aria-label="Close filters"
+              className="absolute inset-0 bg-black/70"
+              onClick={() => setPanelOpen(false)}
+            />
+            <motion.div
+              id="filter-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Filters"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-[1.5rem] border-t border-white/10 bg-charcoal p-6"
+            >
+              <div className="mb-6 flex items-center justify-between">
+                <h2 className="font-display text-3xl">Refine</h2>
+                <button
+                  type="button"
+                  onClick={() => setPanelOpen(false)}
+                  aria-label="Close filters"
+                  className="grid size-11 place-items-center rounded-full border border-white/15"
+                >
+                  <X aria-hidden className="size-5" />
+                </button>
+              </div>
+              {filterControls}
+              <button
+                type="button"
+                onClick={() => setPanelOpen(false)}
+                className="mt-8 w-full rounded-full bg-white py-4 text-sm font-semibold text-ink"
+              >
+                Show {results.length} {results.length === 1 ? "vehicle" : "vehicles"}
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Select({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  placeholder: string;
+}) {
+  const id = `filter-${label.toLowerCase().replace(/\W+/g, "-")}`;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-xs font-semibold text-silver">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="h-12 w-full appearance-none rounded-xl border border-white/10 bg-ink px-4 pr-10 text-sm text-white focus:border-white/40 focus:outline-none"
+        >
+          <option value="">{placeholder}</option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronRight aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 rotate-90 text-mist" />
+      </div>
+    </div>
+  );
+}
+
+function Chips({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: readonly string[];
+  onChange: (v: string) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="mb-2 text-xs font-semibold text-silver">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => {
+          const active = value === o;
+          return (
+            <button
+              key={o}
+              type="button"
+              aria-pressed={active}
+              onClick={() => onChange(active ? "" : o)}
+              className={cn(
+                "rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
+                active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white/40 hover:text-white",
+              )}
+            >
+              {o}
+            </button>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}
+
+const filterLabels: Record<(typeof filterKeys)[number], string> = {
+  q: "Search",
+  make: "Make",
+  model: "Model",
+  price: "Price",
+  year: "From",
+  transmission: "Transmission",
+  fuel: "Fuel",
+  body: "Body",
+};
+
+function ActiveFilters({
+  filters,
+  onRemove,
+}: {
+  filters: Filters;
+  onRemove: (k: (typeof filterKeys)[number]) => void;
+}) {
+  const active = filterKeys.filter((k) => filters[k]);
+  if (!active.length) return null;
+  const display = (k: (typeof filterKeys)[number]) =>
+    k === "price" ? priceRanges.find((p) => p.value === filters.price)?.label ?? filters.price : filters[k];
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label="Active filters">
+      {active.map((k) => (
+        <li key={k}>
+          <button
+            type="button"
+            onClick={() => onRemove(k)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs text-silver transition-colors hover:border-white hover:text-white"
+            aria-label={`Remove filter ${filterLabels[k]}: ${display(k)}`}
+          >
+            <span className="text-mist">{filterLabels[k]}:</span> {display(k)}
+            <X aria-hidden className="size-3" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Pagination({
+  page,
+  totalPages,
+  onChange,
+}: {
+  page: number;
+  totalPages: number;
+  onChange: (p: number) => void;
+}) {
+  return (
+    <nav aria-label="Pagination" className="mt-14 flex items-center justify-center gap-2">
+      <PageButton disabled={page === 1} onClick={() => onChange(page - 1)} label="Previous page">
+        <ChevronLeft aria-hidden className="size-4" />
+      </PageButton>
+      {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+        <PageButton key={p} onClick={() => onChange(p)} active={p === page} label={`Page ${p}`}>
+          {p}
+        </PageButton>
+      ))}
+      <PageButton disabled={page === totalPages} onClick={() => onChange(page + 1)} label="Next page">
+        <ChevronRight aria-hidden className="size-4" />
+      </PageButton>
+    </nav>
+  );
+}
+
+function PageButton({
+  children,
+  onClick,
+  active,
+  disabled,
+  label,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  active?: boolean;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "grid size-11 place-items-center rounded-full border text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-30",
+        active ? "border-white bg-white text-ink" : "border-white/15 text-silver hover:border-white hover:text-white",
+      )}
+    >
+      {children}
+    </button>
+  );
+}

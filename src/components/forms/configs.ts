@@ -1,0 +1,125 @@
+import type { FieldConfig } from "./DemoForm";
+import { makes } from "@/data/vehicles";
+
+const name: FieldConfig = { name: "name", label: "Full name", required: true, half: true, autoComplete: "name" };
+const phone: FieldConfig = {
+  name: "phone",
+  label: "Phone number",
+  type: "tel",
+  required: true,
+  half: true,
+  autoComplete: "tel",
+  placeholder: "07XX XXX XXX",
+};
+const email: FieldConfig = {
+  name: "email",
+  label: "Email address",
+  type: "email",
+  required: true,
+  half: true,
+  autoComplete: "email",
+};
+
+export const contactFields: FieldConfig[] = [
+  name,
+  email,
+  { ...phone, required: false },
+  {
+    name: "subject",
+    label: "Subject",
+    type: "select",
+    half: true,
+    options: ["Vehicle enquiry", "Import on behalf", "Sale on behalf", "Bank asset finance", "Dealer partnership", "Other"],
+  },
+  { name: "message", label: "Message", type: "textarea", required: true },
+];
+
+export function vehicleEnquiryFields(vehicleLabel: string): FieldConfig[] {
+  return [
+    name,
+    phone,
+    { ...email, half: false },
+    {
+      name: "message",
+      label: "Message",
+      type: "textarea",
+      required: true,
+      defaultValue: `I'm interested in the ${vehicleLabel}. Please share more details.`,
+    },
+  ];
+}
+
+export const importFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "make", label: "Preferred make", type: "select", options: [...makes, "Other"], required: true, half: true },
+  { name: "model", label: "Model", required: true, half: true, placeholder: "e.g. Land Cruiser Prado" },
+  { name: "yearFrom", label: "Year of manufacture (from)", type: "year", half: true, min: 2000, max: 2027 },
+  {
+    name: "budget",
+    label: "Budget (KES)",
+    type: "number",
+    half: true,
+    min: 100000,
+    placeholder: "e.g. 4500000",
+    hint: "Approximate total budget delivered to Nairobi.",
+  },
+  {
+    name: "source",
+    label: "Preferred source market",
+    type: "select",
+    options: ["Japan", "Singapore", "Thailand", "United Kingdom", "No preference"],
+    half: true,
+  },
+  { name: "fuel", label: "Fuel type", type: "select", options: ["Petrol", "Diesel", "Hybrid", "Electric", "No preference"], half: true },
+  {
+    name: "notes",
+    label: "Specification and notes",
+    type: "textarea",
+    placeholder: "Colour, trim level, mileage limit, must-have features…",
+  },
+];
+
+export const saleFields: FieldConfig[] = [
+  name,
+  phone,
+  { ...email, half: false },
+  { name: "make", label: "Make", type: "select", options: [...makes, "Other"], required: true, half: true },
+  { name: "model", label: "Model", required: true, half: true },
+  { name: "year", label: "Year of manufacture", type: "year", required: true, half: true, min: 1990, max: 2027 },
+  { name: "mileage", label: "Mileage (km)", type: "number", required: true, half: true, min: 0, max: 1000000 },
+  { name: "transmission", label: "Transmission", type: "select", options: ["Automatic", "Manual"], half: true },
+  { name: "fuel", label: "Fuel type", type: "select", options: ["Petrol", "Diesel", "Hybrid", "Electric"], half: true },
+  {
+    name: "price",
+    label: "Asking price (KES)",
+    type: "number",
+    half: true,
+    min: 50000,
+    hint: "Leave blank if you would like guidance on pricing.",
+  },
+  { name: "location", label: "Vehicle location", half: true, placeholder: "e.g. Westlands, Nairobi" },
+  {
+    name: "condition",
+    label: "Condition and history",
+    type: "textarea",
+    required: true,
+    placeholder: "Service history, ownership, any known issues…",
+  },
+];
+
+export const dealerFields: FieldConfig[] = [
+  { ...name, label: "Full name" },
+  { ...email, half: true },
+  phone,
+  { name: "dealer", label: "Dealer name", required: true, half: true },
+  {
+    name: "dealerType",
+    label: "Dealer type",
+    type: "select",
+    required: true,
+    options: ["Premium dealer (partner)", "Kenyan dealer", "Overseas dealer", "Importer on behalf"],
+  },
+  { name: "comments", label: "Comments", type: "textarea", required: true },
+];
