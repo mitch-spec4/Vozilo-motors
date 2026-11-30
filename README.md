@@ -18,6 +18,11 @@ npm run lint
 
 Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use absolute links.
 
+## Documentation
+
+- [`docs/ADMIN.md`](docs/ADMIN.md): running the back office: roles, leads and requests, stock and CSV, payments, content, reports, backups.
+- [`docs/OPERATIONS.md`](docs/OPERATIONS.md): configuration, email and M-Pesa integrations, deployment, backups and restore, security and data protection, launch checklist, tests.
+
 ## Pages
 
 | Route | Purpose |
@@ -38,7 +43,9 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/careers` | The old Careers posting (closed) and an expression-of-interest form |
 | `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode |
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
-| `/admin` | Owner-only area: **Enquiries** inbox, **Stock** (import, add, edit, approve/reject, mark sold, feature, delete), **Members** (reset password, delete) and **Newsletter** subscribers (export confirmed) |
+| `/admin` | Back office (owner + staff roles): **Leads** CRM, **Stock** (CSV import/export, statuses incl. reserved, featured), **Members**, **Payments**, **Blog**, **Reviews**, **Newsletter** campaigns, **Reports**, **Staff**, **Activity** log, **Backup**. See `docs/ADMIN.md` |
+| `/track` | Customers follow an import, sale or vehicle request with their reference and email, answer quotes and send messages |
+| `/compare`, `/reviews`, `/receipt/[id]` | Side-by-side comparison (browser-only list), moderated customer reviews, private payment receipts |
 | `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
 
 ## Content sources and honesty rules
@@ -68,7 +75,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 
 ## Backend
 
-All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registration) post to `POST /api/enquiries`.
+All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer registration, careers, quick enquiry, call-back, review) post to `POST /api/enquiries`. Each enquiry also becomes a lead in the CRM.
 
 - **Validation**: the same rules (`src/lib/forms/validate.ts`) run in the browser and again on the server. The server
   accepts only the fields each form defines, enforces select options, number ranges and length limits, and checks a
@@ -84,8 +91,9 @@ All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registr
     was sent to Vozilo **only if sending succeeded**. If email is not configured, or the send fails, the visitor sees
     an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
   - Set `live` only after Vozilo Motors has authorised this site to receive enquiries on its behalf.
-- **Admin inbox**: `/admin`, protected by `ADMIN_PASSWORD` and a signed, HttpOnly, SameSite=Strict session cookie scoped
-  to `/admin` (8 hours). Login attempts are rate limited. CSV export neutralises spreadsheet formulas.
+- **Back office**: `/admin`. The owner signs in with `ADMIN_PASSWORD`; staff sign in with email and password and see only what their role allows
+  (signed, HttpOnly, SameSite=Strict cookie, 8 hours). Sign-in attempts are rate limited and every sign-in and change is written to the activity log.
+  CSV exports neutralise spreadsheet formulas.
 
 | Variable | Purpose |
 | --- | --- |
@@ -96,7 +104,11 @@ All five forms (contact, vehicle enquiry, import, sale on behalf, dealer registr
 | `FORMS_RETENTION_DAYS` | Days before records are deleted (default 90, max 730) |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
 | `NEXT_PUBLIC_PRIVACY_CONTACT` | Email address shown on the privacy page for data requests |
-| `NEXT_PUBLIC_SITE_URL` | Public URL, for metadata and the sitemap |
+| `NEXT_PUBLIC_SITE_URL` | Public https URL, for metadata, the sitemap and M-Pesa callbacks |
+| `ALLOW_INDEXING` | `true` lets search engines index the site. Leave unset until Vozilo Motors has approved it |
+| `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Daraja credentials. Without them payments run in simulation; with them, in the Safaricom sandbox |
+| `MPESA_ENV` | `production` switches to live payments (the business's own credentials and Safaricom approval required) |
+| `CRON_SECRET` | Enables the nightly backup (`vercel.json`) |
 
 Changing any variable needs a redeploy. Forms wording is decided at build time, so `FORMS_DELIVERY` must be changed
 together with a redeploy.
@@ -123,12 +135,12 @@ together with a redeploy.
   and edited listings stay **pending** until the owner approves them; nothing a member posts is public before that. Names,
   emails and phone numbers are never shown on listings. Passwords are hashed with scrypt, sessions are signed HttpOnly
   cookies, sign-up and sign-in are rate limited, and members can delete their account, listings and photos themselves.
-  There is no email-based password reset, so the owner resets a password in `/admin/users` (a one-time temporary password).
+  Members can reset a forgotten password by email link when an email provider is configured; otherwise the owner resets it in `/admin/users`.
 - **Photos**: resized to 1600 px in the browser, checked on the server (type, magic bytes, size), stored privately and served
   through `/media/...` with random names and a five-minute cache, so deleted photos vanish quickly. They are deleted with their listing or account.
 - **Newsletter**: footer sign-up, confirmation by signed link, one-click unsubscribe, suppression list, and a CSV export of
-  **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns are not sent
-  from this site; export the confirmed list to your email tool.
+  **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns (draft, test, send once to confirmed
+  subscribers, with each person's unsubscribe link) are sent from `/admin/subscribers` when an email provider is configured.
 - **Careers / Terms**: Careers reproduces the old posting (now closed) with an interest form. The terms of use were written for
   this concept site (the old site publishes none) and must be reviewed by a lawyer before real use.
 
@@ -136,7 +148,7 @@ together with a redeploy.
 
 ```
 src/
-  app/                 routes: public pages, /account, /admin, /api (enquiries, newsletter, uploads), /media,
+  app/                 routes: public pages, /account, /admin, /track, /receipt, /api (enquiries, newsletter, uploads, payments, mpesa, cron), /media,
                        /newsletter, sitemap, robots, page transition template
   components/
     layout/            header (desktop dropdown + mobile menu), footer, newsletter form, wordmark
