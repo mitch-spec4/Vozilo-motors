@@ -12,6 +12,8 @@ export type User = {
   phone: string;
   type: AccountType;
   company?: string;
+  /** Set when a paid subscription is active. */
+  plan?: { name: string; until: string };
   passwordHash: string;
   createdAt: string;
 };
@@ -44,6 +46,10 @@ export async function getUserByEmail(email: string): Promise<User | null> {
 
 export async function listUsers(): Promise<User[]> {
   return (await readAllJson<User>("users/", 2000)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function saveUser(u: User) {
+  await putJson(`users/${u.id}.json`, u, { overwrite: true });
 }
 
 export async function setPasswordHash(id: string, passwordHash: string) {

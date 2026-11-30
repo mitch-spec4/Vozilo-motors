@@ -10,6 +10,7 @@ import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
 import { markAllRead } from "@/lib/notify";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { readStock } from "@/lib/stock/store";
+import { isFeatured } from "@/lib/stock/types";
 import { createListing, eraseListing, setStatus, updateListing } from "@/lib/stock/service";
 import { echoValues, parseListing } from "@/lib/stock/validate";
 import type { ListingState } from "@/components/stock/ListingForm";
@@ -84,7 +85,7 @@ export async function saveListingAction(slug: string | null, _prev: ListingState
     const existing = await readStock(slug);
     if (!existing || existing.ownerId !== user.id) return { message: "That listing could not be found." };
     if (existing.status === "sold") return { message: "Sold listings cannot be edited." };
-    await updateListing(existing, fields, { status: "pending", featured: false });
+    await updateListing(existing, fields, { status: "pending", ...(isFeatured(existing) && existing.featuredUntil ? {} : { featured: false }) });
   } else {
     await createListing(fields, { source, ownerId: user.id, status: "pending" });
   }

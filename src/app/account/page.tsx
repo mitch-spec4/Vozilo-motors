@@ -7,6 +7,9 @@ import { accountsEnabled, currentUser } from "@/lib/accounts/session";
 import { readAllStock } from "@/lib/stock/store";
 import { listLeads, statusLabel as leadStatusLabel } from "@/lib/leads";
 import { listNotifications } from "@/lib/notify";
+import { mpesaMode } from "@/lib/payments/mpesa";
+import { listPayments, listProducts, paymentLabel } from "@/lib/payments/store";
+import { PayPanel } from "@/components/payments/PayPanel";
 import { vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { Notice } from "@/components/ui/Notice";
@@ -78,10 +81,15 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
     );
   }
 
-  const [stock, notes, leads] = await Promise.all([readAllStock(), listNotifications(user.id), listLeads()]);
+  const [stock, notes, leads, products, payments] = await Promise.all([readAllStock(), listNotifications(user.id), listLeads(), listProducts(), listPayments()]);
   const mine = stock.filter((v) => v.ownerId === user.id).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   const requests = leads.filter((l) => l.email === user.email).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
   const unread = notes.filter((n) => !n.read).length;
+  const mode = mpesaMode();
+  const active = products.filter((p) => p.active);
+  const featureItems = active.filter((p) => p.kind === "feature");
+  const planItems = active.filter((p) => p.kind !== "feature");
+  const myPayments = payments.filter((p) => p.ownerId === user.id);
 
   return (
     <div>
@@ -171,9 +179,46 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
       ) : (
         <ul className="mt-6 space-y-3">
           {mine.map((v) => (
-            <ListingRow key={v.slug} v={v} />
+            <ListingRow key={v.slug} v={v} pay={featureItems.length > 0 && (v.status === "published" || v.status === "reserved") ? { items: featureItems, phone: user.phone, mode } : undefined} />
           ))}
         </ul>
+      )}
+
+      {(planItems.length > 0 || myPayments.length > 0 || user.plan) && (
+        <section aria-labelledby="plans-heading" className="mt-16">
+          <h2 id="plans-heading" className="font-display text-3xl">
+            Plans &amp; payments
+          </h2>
+          {user.plan && (
+            <p className="mt-3 text-sm text-silver">
+              Current plan: <strong className="text-white">{user.plan.name}</strong> until {formatDate(user.plan.until)}.
+            </p>
+          )}
+          {planItems.length > 0 && (
+            <div className="mt-5 max-w-2xl rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
+              <PayPanel items={planItems} phone={user.phone} mode={mode} cta="Pay with M-Pesa" />
+            </div>
+          )}
+          {myPayments.length > 0 && (
+            <ul className="mt-6 space-y-2">
+              {myPayments.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm">
+                  <span>
+                    {p.productName}
+                    {p.listingTitle ? ` · ${p.listingTitle}` : ""}
+                    <span className="block text-xs text-mist">
+                      {formatDate(p.createdAt)} · {formatKES(p.amount)} · {p.mode === "live" ? "" : `${p.mode} · `}
+                      {paymentLabel(p)}
+                    </span>
+                  </span>
+                  <Link href={`/receipt/${p.id}`} className="underline underline-offset-4 hover:text-white">
+                    Receipt
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
 
       <div className="mt-20 border-t border-white/10 pt-10">
@@ -192,7 +237,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   );
 }
 
-function ListingRow({ v }: { v: Vehicle }) {
+function ListingRow({ v, pay }: { v: Vehicle; pay?: { items: React.ComponentProps<typeof PayPanel>["items"]; phone: string; mode: React.ComponentProps<typeof PayPanel>["mode"] } }) {
   const s = statusLabel[v.status];
   return (
     <li className="rounded-[1.25rem] border border-white/10 bg-charcoal p-4 sm:p-5">
@@ -239,6 +284,16 @@ function ListingRow({ v }: { v: Vehicle }) {
           </form>
         </div>
       </div>
+      {pay && (
+        <details className="mt-4 border-t border-white/10 pt-4">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-silver hover:text-white">
+            {v.featured && v.featuredUntil && v.featuredUntil > new Date().toISOString() ? `Featured until ${formatDate(v.featuredUntil)} · extend` : "Feature this listing"}
+          </summary>
+          <div className="mt-4">
+            <PayPanel items={pay.items} phone={pay.phone} slug={v.slug} mode={pay.mode} cta="Pay with M-Pesa" />
+          </div>
+        </details>
+      )}
     </li>
   );
 }
