@@ -8,7 +8,7 @@ const DATA = path.join(process.cwd(), '.data');
 const OWNER = process.env.VZ_ADMIN_PASSWORD || 'test-password-for-local-run';
 const results = [];
 const check = (n, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'} ${n} ${extra}`);
-const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, String(e.message).split('\n')[0]); } };
+const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, String(e.message).split('\n').slice(0, 4).join(' | ') + ' @ ' + (String(e.stack).split('\n').find((l) => l.includes('platform.js')) || '')); } };
 
 async function api(kind, fields, extra = {}) {
   const r = await fetch(base + '/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind, fields, startedAt: Date.now() - 5000, ...extra }) });
@@ -286,12 +286,15 @@ async function api(kind, fields, extra = {}) {
     await p.getByText('Your details were saved.').waitFor();
     const saved = JSON.parse(fs.readFileSync(path.join(DATA, 'users', user.id + '.json'), 'utf8'));
     check('member can edit their details', saved.name === 'Member Mary Updated' && saved.phone === '0733999888');
-    await p.locator('input[name=current]').fill('wrong-password-here');
-    await p.locator('input[name=password]').fill('brand-new-pass-123');
-    await p.locator('input[name=confirm]').fill('brand-new-pass-123');
+    const pw = p.locator('form', { has: p.locator('input[name=current]') });
+    await pw.locator('input[name=current]').fill('wrong-password-here');
+    await pw.locator('input[name=password]').fill('brand-new-pass-123');
+    await pw.locator('input[name=confirm]').fill('brand-new-pass-123');
     await p.getByRole('button', { name: 'Change password' }).click();
     await p.getByText('Your current password is not correct.').waitFor();
-    await p.locator('input[name=current]').fill('member-pass-12345');
+    await pw.locator('input[name=current]').fill('member-pass-12345');
+    await pw.locator('input[name=password]').fill('brand-new-pass-123'); // the form clears itself after a failed attempt
+    await pw.locator('input[name=confirm]').fill('brand-new-pass-123');
     await p.getByRole('button', { name: 'Change password' }).click();
     await p.getByText('Your password was changed.').waitFor();
     check('member can change their password (current one required)', true);

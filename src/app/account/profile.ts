@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { hashPassword, passwordError, verifyPassword } from "@/lib/accounts/password";
 import { currentUser, startUserSession } from "@/lib/accounts/session";
 import { saveUser } from "@/lib/accounts/store";
@@ -37,5 +38,5 @@ export async function changePasswordAction(_prev: ProfileState, fd: FormData): P
   const next = { ...user, passwordHash: await hashPassword(password) };
   await saveUser(next);
   await startUserSession(next); // this device stays signed in; every other session ends
-  return { ok: "Your password was changed. Other devices have been signed out." };
+  redirect("/account?password=changed"); // the new cookie refreshes the page, so the confirmation is shown after the redirect
 }

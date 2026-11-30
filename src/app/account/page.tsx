@@ -111,6 +111,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
         </div>
       </div>
 
+      {sp.password === "changed" && (
+        <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
+          Your password was changed. Other devices have been signed out.
+        </p>
+      )}
       {sp.saved && (
         <p role="status" className="mt-8 rounded-xl border border-emerald-300/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
           {sp.saved === "created" ? "Thanks — your listing was submitted and is waiting for review." : "Your changes were saved and the listing is waiting for review again."}
