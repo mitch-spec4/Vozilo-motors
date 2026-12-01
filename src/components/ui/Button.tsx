@@ -8,7 +8,7 @@ const base =
   "group inline-flex items-center justify-center gap-3 rounded-full px-6 py-3.5 text-[0.8125rem] font-semibold tracking-wide transition-all duration-500 ease-luxe disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-white text-ink hover:bg-silver",
+  primary: "bg-brand-orange text-ink hover:bg-brand-orange-light",
   outline: "border border-white/25 text-white hover:border-white hover:bg-white hover:text-ink",
   outlineLight: "border border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-white",
   ghost: "px-0 py-2 text-white hover:text-silver",

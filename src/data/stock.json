@@ -1,6 +1,7 @@
 [
  {
   "id": "nissan-sylphy-43218657",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-sylphy-43218657",
   "order": 0,
   "year": 2018,
@@ -43,6 +44,7 @@
  },
  {
   "id": "nissan-note-21509846",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-note-21509846",
   "order": 1,
   "year": 2019,
@@ -83,6 +85,7 @@
  },
  {
   "id": "nissan-dayz-21374650",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-dayz-21374650",
   "order": 2,
   "year": 2019,
@@ -125,6 +128,7 @@
  },
  {
   "id": "toyota-passo-76934108",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-passo-76934108",
   "order": 3,
   "year": 2019,
@@ -162,6 +166,7 @@
  },
  {
   "id": "nissan-note-medalist-19352860",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-note-medalist-19352860",
   "order": 4,
   "year": 2019,
@@ -202,6 +207,7 @@
  },
  {
   "id": "nissan-note-79156832",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-note-79156832",
   "order": 5,
   "year": 2019,
@@ -241,6 +247,7 @@
  },
  {
   "id": "toyota-fielder-43502716",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-fielder-43502716",
   "order": 6,
   "year": 2019,
@@ -282,6 +289,7 @@
  },
  {
   "id": "suzuki-wagon-r-48130976",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/suzuki-wagon-r-48130976",
   "order": 7,
   "year": 2019,
@@ -321,6 +329,7 @@
  },
  {
   "id": "nissan-dayz-75913084",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-dayz-75913084",
   "order": 8,
   "year": 2019,
@@ -360,6 +369,7 @@
  },
  {
   "id": "nissan-dayz-54301269",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-dayz-54301269",
   "order": 9,
   "year": 2019,
@@ -401,6 +411,7 @@
  },
  {
   "id": "toyota-landcruiser-gx-v8-19653204",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-landcruiser-gx-v8-19653204",
   "order": 10,
   "year": 2019,
@@ -453,6 +464,7 @@
  },
  {
   "id": "toyota-landcruiser-zx-v8-63297058",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-landcruiser-zx-v8-63297058",
   "order": 11,
   "year": 2020,
@@ -504,6 +516,7 @@
  },
  {
   "id": "nissan-ad-van-38572614",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/nissan-ad-van-38572614",
   "order": 12,
   "year": 2017,
@@ -539,6 +552,7 @@
  },
  {
   "id": "toyota-axio-31805624",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-axio-31805624",
   "order": 13,
   "year": 2018,
@@ -578,6 +592,7 @@
  },
  {
   "id": "suzuki-alto-20914367",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/suzuki-alto-20914367",
   "order": 14,
   "year": 2018,
@@ -615,6 +630,7 @@
  },
  {
   "id": "mitsubishi-pajero-20683519",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/mitsubishi-pajero-20683519",
   "order": 15,
   "year": 2020,
@@ -665,6 +681,7 @@
  },
  {
   "id": "mitsubishi-pajero-96327158",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/mitsubishi-pajero-96327158",
   "order": 16,
   "year": 2020,
@@ -717,6 +734,7 @@
  },
  {
   "id": "toyota-harrier-75216348",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-harrier-75216348",
   "order": 17,
   "year": 2018,
@@ -766,6 +784,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-97543162",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-97543162",
   "order": 18,
   "year": 2018,
@@ -815,6 +834,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-96185324",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-96185324",
   "order": 19,
   "year": 2018,
@@ -864,6 +884,7 @@
  },
  {
   "id": "subaru-xv-24175096",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/subaru-xv-24175096",
   "order": 20,
   "year": 2019,
@@ -913,6 +934,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-17398602",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-17398602",
   "order": 21,
   "year": 2019,
@@ -962,6 +984,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-87640925",
+  "location": "Imports",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-87640925",
   "order": 22,
   "year": 2019,
@@ -1011,6 +1034,7 @@
  },
  {
   "id": "mazda-cx-5-40972561",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/mazda-cx-5-40972561",
   "order": 23,
   "year": 2017,
@@ -1056,6 +1080,7 @@
  },
  {
   "id": "ford-ranger-69853402",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/ford-ranger-69853402",
   "order": 24,
   "year": 2018,
@@ -1140,6 +1165,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-51724930",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-51724930",
   "order": 25,
   "year": 2014,
@@ -1201,6 +1227,7 @@
  },
  {
   "id": "toyota-land-cruiser-prado-36290754",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/toyota-land-cruiser-prado-36290754",
   "order": 26,
   "year": 2010,
@@ -1269,6 +1296,7 @@
  },
  {
   "id": "mitsubishi-pajero-39047862",
+  "location": "Nairobi",
   "sourceUrl": "https://vozilo.co.ke/vehicles/mitsubishi-pajero-39047862",
   "order": 27,
   "year": 2006,

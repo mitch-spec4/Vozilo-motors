@@ -1,4 +1,4 @@
-// Sell guide, seller progress, availability filter, email setup page, terms notice.
+// Sell guide, seller progress, location and availability filters, header, email setup page, terms notice.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -26,6 +26,13 @@ const text = async (u) => (await fetch(base + u)).text();
     check('sell guide is found by site search and is in the sitemap', s.pages.some((p) => p.href === '/sell') && (await text('/sitemap.xml')).includes('/sell'));
   });
 
+  await step('location filter', async () => {
+    const view = async (q) => { const p = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await p.goto(base + '/vehicles' + q, { waitUntil: 'networkidle' }); await p.locator('#inventory-results').waitFor(); await p.waitForFunction(() => !document.body.innerText.includes('Loading recently sold')); const t = await p.locator('#inventory-results').innerText(); await p.close(); return t; };
+    const nairobi = await view('?location=Nairobi'), imports = await view('?location=Imports'), ship = await view('?location=On%20Ship');
+    check('Location filter: Nairobi lists 18 cars and Imports 10, as on the original site', /18 listings/.test(nairobi) && /10 listings/.test(imports));
+    check('Location filter: On Ship has none right now', /0 listings/.test(ship));
+  });
+
   await step('availability filter', async () => {
     const act = async (slug, name) => { await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' }); await O.p.locator('main ul > li', { hasText: slug }).first().getByRole('button', { name, exact: true }).click(); await O.p.waitForURL(/\/admin\/stock$/); await O.p.waitForTimeout(600); };
     await act('Nissan Note', 'Reserve'); await act('Nissan Sylphy', 'Mark sold');
@@ -45,6 +52,8 @@ const text = async (u) => (await fetch(base + u)).text();
     await reg.locator('input[name=password]').fill('member-pass-12345'); await reg.locator('input[name=confirm]').fill('member-pass-12345'); await reg.locator('input[name=terms]').check();
     await reg.getByRole('button', { name: 'Create account' }).click(); await M.p.getByRole('heading', { name: /Hello, Seller/ }).waitFor();
     check('a new seller sees a get-started checklist', /Let.s list your first car/.test(await M.p.locator('main').innerText()) && (await M.p.getByRole('link', { name: 'How selling works' }).count()) === 1);
+    const bar = M.p.getByRole('banner');
+    check('once signed in the header says Account instead of Log in and Sign up', (await bar.getByRole('link', { name: 'Account', exact: true }).count()) === 1 && (await bar.getByRole('link', { name: 'Sign up' }).count()) === 0 && (await bar.getByRole('link', { name: 'Log in' }).count()) === 0);
     const user = fs.readdirSync(path.join(DATA, 'users')).map((f) => JSON.parse(fs.readFileSync(path.join(DATA, 'users', f), 'utf8'))).find((u) => u.email === 'sue@test.local');
     const src = JSON.parse(fs.readFileSync(path.join(DATA, 'stock', 'toyota-harrier-75216348.json'), 'utf8'));
     const slug = 'sue-listing-abc123'; const put = (status, extra = {}) => fs.writeFileSync(path.join(DATA, 'stock', slug + '.json'), JSON.stringify({ ...src, slug, ownerId: user.id, source: 'seller', status, featured: false, ...extra }));
@@ -78,6 +87,25 @@ const text = async (u) => (await fetch(base + u)).text();
   });
 
   await step('terms notice', async () => { check('terms page says the original site has no published terms', /not published its own terms/.test((await text('/terms')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '))); });
+
+  await step('header', async () => {
+    const p = (await mk()).p;
+    await p.goto(base + '/', { waitUntil: 'networkidle' });
+    const bar = p.getByRole('banner');
+    check('Log in, Sign up and Enquire are always in the header, and there is no WhatsApp button', await bar.getByRole('link', { name: 'Log in' }).isVisible() && await bar.getByRole('link', { name: 'Sign up' }).isVisible() && await bar.getByRole('button', { name: 'Enquire' }).isVisible() && !(await bar.getByText('WhatsApp').count()));
+    await bar.getByRole('button', { name: 'Services' }).click();
+    check('Services menu holds Import on Behalf and Sale on Behalf', await bar.getByRole('link', { name: /Import on Behalf/ }).isVisible() && await bar.getByRole('link', { name: /Sale on Behalf/ }).isVisible());
+    for (const w of [360, 1536]) {
+      await p.setViewportSize({ width: w, height: 800 }); await p.goto(base + '/', { waitUntil: 'networkidle' });
+      const over = await p.evaluate(() => Math.round(document.querySelectorAll('header .container-luxe')[1].lastElementChild.getBoundingClientRect().right - innerWidth));
+      check(`Header buttons fit at ${w}px wide`, over <= 0, String(over));
+    }
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.goto(base + '/vehicles', { waitUntil: 'networkidle' });
+    const top = () => p.evaluate(() => Math.round(document.querySelector('header').getBoundingClientRect().top));
+    await p.mouse.wheel(0, 900); await p.waitForTimeout(900); const hidden = await top();
+    await p.mouse.wheel(0, -150); await p.waitForTimeout(900);
+    check('Header hides when scrolling down and returns when scrolling up', hidden < -50 && (await top()) === 0);
+  });
 
   console.log(results.join('\n'));
   console.log(`\nPASS ${results.filter((r) => r.startsWith('PASS')).length}  FAIL ${results.filter((r) => r.startsWith('FAIL')).length}`);

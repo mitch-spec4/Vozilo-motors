@@ -43,9 +43,10 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 - First visit: **Import** the 28-listing snapshot once. After that every vehicle is editable.
 - **Statuses**: Pending review, Available (shown as *Live*), Reserved, Sold, Rejected. Reserved vehicles stay visible with a badge; sold ones keep their page with a notice but leave the catalogue.
 - **Featured**: tick *Feature on the homepage*, optionally with a *Featured until* date. Paid features set the date themselves and stop automatically.
-- **Catalogue filter**: visitors can pick *Availability*: available now, reserved, or recently sold (the latest 60 sold cars).
+- **Catalogue filters**: visitors can filter by *Location* (Nairobi, On Ship, At Port Clearing, Imports, the same choices as the original site) and *Availability* (available now, reserved, or recently sold: the latest 60 sold cars). Set a car's location when you add or edit it; cars without one still appear under *Anywhere*.
 - **Member listings** arrive as *Pending*. Approve, or reject with a reason; the member is notified on their account page.
 - **CSV**: *Export CSV* downloads all stock and doubles as the template. *Import vehicles from a CSV file* needs at least `make, model, year, transmission, fuel, body, condition` (price, mileage, colour, engineCc, seats, duty, interior, location, description, features separated by `;`, status and featured are optional). Every row is checked first and nothing is saved unless all rows are valid. Imported vehicles get a "photos coming soon" placeholder: open each one to add photographs before publishing.
+- **Keeping stock live**: the site shows exactly what is in Stock. Add a car with **New vehicle** (or a CSV), change its price or status as things happen, and use **Reserve** / **Mark sold** the day a car is taken. There is no automatic link to Vozilo's own website or system: copying it would need Vozilo's written permission, and its website offers no data feed. If Vozilo wants one, ask them for an export or feed and it can be connected.
 - Photos are resized in the browser, checked on the server (type, magic bytes, size) and stored privately.
 
 ## Members and dealers

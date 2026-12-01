@@ -31,6 +31,7 @@ function normalise(r: Raw): Vehicle {
     fuel: cap(r.fuel ?? "petrol") as FuelType,
     body: bodyMap[r.body ?? ""] ?? "SUV",
     colour: r.colour,
+    location: r.location,
     engineCc: r.engineCc,
     seats: r.seats,
     condition: r.condition,

@@ -16,7 +16,6 @@ import { Tag } from "@/components/ui/Notice";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ShareButtons } from "@/components/vehicles/ShareButtons";
 import { SaveButton } from "@/components/vehicles/SaveButton";
-import { CompareButton } from "@/components/vehicles/CompareButton";
 import { RecentTracker, RecentlyViewed } from "@/components/vehicles/RecentlyViewed";
 import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -143,7 +142,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 href={whatsappUrl(waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-silver"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>
@@ -166,7 +165,6 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <ShareButtons url={pageUrl} title={title} />
             <div className="flex flex-wrap gap-2">
-              <CompareButton slug={v.slug} title={title} variant="detail" />
               <SaveButton slug={v.slug} title={title} variant="detail" />
             </div>
           </div>

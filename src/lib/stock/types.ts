@@ -98,7 +98,10 @@ export type VehicleCardData = Pick<
   | "importOffer"
   | "listedAt"
   | "source"
-> & { image: string; image2?: string; featured: boolean; status: "published" | "reserved" | "sold" };
+> & { image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
+
+/** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
+export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
 
@@ -126,6 +129,7 @@ export function toCard(v: Vehicle): VehicleCardData {
     image: v.images[0] ?? "",
     image2: v.images[1],
     featured: isFeatured(v),
+    location: v.location ?? null,
     status: v.status === "reserved" ? "reserved" : v.status === "sold" ? "sold" : "published",
   };
 }

@@ -53,11 +53,14 @@ export type NavItem = { label: string; href: string; description?: string };
 export const primaryNav: NavItem[] = [
   { label: "Vehicles", href: "/vehicles" },
   { label: "About", href: "/about" },
-  { label: "Import on Behalf", href: "/import-on-behalf" },
-  { label: "Sale on Behalf", href: "/sale-on-behalf" },
   { label: "Finance", href: "/car-loan-calculator" },
   { label: "Journal", href: "/blog" },
   { label: "Contact", href: "/contact" },
+];
+
+export const serviceNav: NavItem[] = [
+  { label: "Import on Behalf", href: "/import-on-behalf", description: "Have a car imported for you" },
+  { label: "Sale on Behalf", href: "/sale-on-behalf", description: "Have your car sold for you" },
 ];
 
 export const dealerNav: NavItem[] = [
@@ -65,11 +68,6 @@ export const dealerNav: NavItem[] = [
     label: "Partners",
     href: "/partners",
     description: "Partner benefits and dealer registration",
-  },
-  {
-    label: "How to Pay for Postings",
-    href: "/how-to-pay",
-    description: "Featured listing costs and M-Pesa steps",
   },
 ];
 

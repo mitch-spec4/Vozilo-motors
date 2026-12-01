@@ -12,6 +12,8 @@ import { getUserById, type User } from "./store";
  */
 const COOKIE = "vz_user";
 const TTL = 14 * 24 * 60 * 60;
+/** Readable by the page so the header can say "Account" instead of "Log in". Carries no identity and grants nothing. */
+const MARK = "vz_in";
 
 const secret = () => process.env.SESSION_SECRET ?? "";
 /** The signature also covers part of the password hash, so changing or resetting a password signs out every other device. */
@@ -25,17 +27,16 @@ export function accountsEnabled() {
 
 export async function startUserSession(u: Pick<User, "id" | "passwordHash">) {
   const exp = String(Math.floor(Date.now() / 1000) + TTL);
-  (await cookies()).set(COOKIE, `${u.id}.${exp}.${mac(u.id, exp, fingerprint(u))}`, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: TTL,
-  });
+  const jar = await cookies();
+  const opts = { secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/", maxAge: TTL };
+  jar.set(COOKIE, `${u.id}.${exp}.${mac(u.id, exp, fingerprint(u))}`, { ...opts, httpOnly: true });
+  jar.set(MARK, "1", opts);
 }
 
 export async function endUserSession() {
-  (await cookies()).delete({ name: COOKIE, path: "/" });
+  const jar = await cookies();
+  jar.delete({ name: COOKIE, path: "/" });
+  jar.delete({ name: MARK, path: "/" });
 }
 
 /** The signed-in member (loaded fresh, so a deleted account or a changed password ends the session at once). */

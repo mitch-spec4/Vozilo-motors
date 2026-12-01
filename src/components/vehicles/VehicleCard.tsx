@@ -4,7 +4,6 @@ import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { formatKES, formatKm, cn } from "@/lib/format";
 import { CardMedia } from "./CardMedia";
 import { SaveButton } from "./SaveButton";
-import { CompareButton } from "./CompareButton";
 
 type Props = {
   vehicle: VehicleCardData;
@@ -32,7 +31,6 @@ export function VehicleCard({
         <CardMedia src={v.image} src2={v.image2} alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`} priority={priority} sizes={sizes} />
         <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
           <SaveButton slug={v.slug} title={name} />
-          <CompareButton slug={v.slug} title={name} />
         </div>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-2">
