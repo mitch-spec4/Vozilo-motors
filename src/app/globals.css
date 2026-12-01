@@ -19,7 +19,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -47,11 +46,6 @@
     margin: 0;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-  }
 }
 
 @utility eyebrow {
@@ -124,12 +118,12 @@
   to { transform: none; }
 }
 @utility rise {
-  animation: rise 0.9s var(--ease-luxe) both;
-  animation-delay: var(--d, 0s);
+  animation: rise 0.4s var(--ease-luxe) both;
+  animation-delay: min(var(--d, 0s), 0.12s);
 }
 @utility slide {
-  animation: slide 0.9s var(--ease-luxe) both;
-  animation-delay: var(--d, 0s);
+  animation: slide 0.4s var(--ease-luxe) both;
+  animation-delay: min(var(--d, 0s), 0.12s);
 }
 @media (prefers-reduced-motion: reduce) {
   .rise, .slide { animation: none; }

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { categories, type Post } from "@/data/posts";
 import { cn } from "@/lib/format";
 import { PostCard } from "./PostCard";
@@ -33,15 +32,7 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
         })}
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={active}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.45 }}
-          className="mt-12"
-        >
+      <div className="mt-12">
           {lead && (
             <div className="border-b border-white/10 pb-16">
               <PostCard post={lead} large />
@@ -56,8 +47,7 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
               ))}
             </ul>
           )}
-        </motion.div>
-      </AnimatePresence>
+      </div>
     </>
   );
 }
