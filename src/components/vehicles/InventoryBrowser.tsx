@@ -131,10 +131,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     });
   }
 
-  function goToPage(p: number) {
-    update({ page: p });
-    document.getElementById("inventory-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  const goToPage = (p: number) => update({ page: p });
 
   function clearAll() {
     setQuery("");
@@ -288,23 +285,14 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
           <ActiveFilters filters={filters} onRemove={(k) => (k === "q" ? (setQuery(""), update({ q: "" })) : update({ [k]: "", ...(k === "make" ? { model: "" } : {}) }))} />
         </div>
 
-        <div className={cn("mt-8 transition-opacity duration-300", isPending && "opacity-60")}>
+        <div className={cn("mt-8 transition-opacity duration-150", isPending && "opacity-60")}>
           {pageItems.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              <AnimatePresence mode="popLayout">
-                {pageItems.map((v, i) => (
-                  <motion.li
-                    key={v.slug}
-                    layout
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.04 }}
-                  >
-                    <VehicleCard vehicle={v} priority={i < 3} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
+              {pageItems.map((v, i) => (
+                <li key={v.slug}>
+                  <VehicleCard vehicle={v} priority={i < 3} />
+                </li>
+              ))}
             </ul>
           ) : (
             <div className="rounded-[1.25rem] border border-dashed border-white/15 px-6 py-20 text-center">
