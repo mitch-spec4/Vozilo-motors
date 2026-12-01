@@ -46,7 +46,7 @@ export async function sendCampaignAction(fd: FormData) {
   const retry = str(fd, "retry") === "failed";
   if (!c || (retry ? !c.failedTo?.length : Boolean(c.sentAt))) back("That campaign was already sent or could not be found.");
   if (!retry && fd.get("confirm") !== "on") back("Tick the box to confirm before sending.");
-  if (!getSenderConfig()) back("Email sending is not configured (RESEND_API_KEY and FORMS_FROM_EMAIL), so nothing was sent.");
+  if (!(await getSenderConfig())) back("Email sending is not configured (RESEND_API_KEY and FORMS_FROM_EMAIL), so nothing was sent.");
   const done = await withSendLock(c!.id, () => sendCampaign(c!, retry ? c!.failedTo : undefined));
   if (done === "busy") back("This campaign is being sent right now. Wait a minute and check the list.");
   const result = done as Awaited<ReturnType<typeof sendCampaign>>;

@@ -98,7 +98,7 @@ export type VehicleCardData = Pick<
   | "importOffer"
   | "listedAt"
   | "source"
-> & { image: string; image2?: string; featured: boolean; status: "published" | "reserved" };
+> & { image: string; image2?: string; featured: boolean; status: "published" | "reserved" | "sold" };
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;
 
@@ -126,6 +126,6 @@ export function toCard(v: Vehicle): VehicleCardData {
     image: v.images[0] ?? "",
     image2: v.images[1],
     featured: isFeatured(v),
-    status: v.status === "reserved" ? "reserved" : "published",
+    status: v.status === "reserved" ? "reserved" : v.status === "sold" ? "sold" : "published",
   };
 }

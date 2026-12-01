@@ -28,11 +28,12 @@ type Filters = {
   transmission: string;
   fuel: string;
   body: string;
+  status: string;
   sort: string;
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body", "status"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -45,6 +46,7 @@ function readFilters(params: URLSearchParams): Filters {
     transmission: get("transmission"),
     fuel: get("fuel"),
     body: get("body"),
+    status: get("status"),
     sort: get("sort") || "newest",
     page: Math.max(1, Number(get("page")) || 1),
   };
@@ -64,6 +66,8 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
+    if (f.status === "available" && v.status !== "published") return false;
+    if (f.status === "reserved" && v.status !== "reserved") return false;
     return true;
   });
   const sorted = [...result];
@@ -84,7 +88,8 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
   return sorted;
 }
 
-export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) {
+/** `sold` is only shown when the visitor picks Availability: Sold. */
+export function InventoryBrowser({ vehicles, sold = [] }: { vehicles: VehicleCardData[]; sold?: VehicleCardData[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -100,7 +105,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     setQuery(filters.q);
   }
 
-  const results = useMemo(() => applyFilters(vehicles, filters), [searchParams, vehicles]); // eslint-disable-line react-hooks/exhaustive-deps
+  const results = useMemo(() => applyFilters(filters.status === "sold" ? sold : vehicles, filters), [searchParams, vehicles, sold]); // eslint-disable-line react-hooks/exhaustive-deps
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(filters.page, totalPages);
   const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -167,6 +172,17 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         onChange={(year) => update({ year })}
         options={years.map((y) => ({ value: String(y), label: `${y} or newer` }))}
         placeholder="Any year"
+      />
+      <Select
+        label="Availability"
+        value={filters.status}
+        onChange={(status) => update({ status })}
+        options={[
+          { value: "available", label: "Available now" },
+          { value: "reserved", label: "Reserved" },
+          { value: "sold", label: "Recently sold" },
+        ]}
+        placeholder="Available and reserved"
       />
       <Select
         label="Body style"
@@ -453,6 +469,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   transmission: "Transmission",
   fuel: "Fuel",
   body: "Body",
+  status: "Availability",
 };
 
 function ActiveFilters({

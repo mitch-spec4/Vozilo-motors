@@ -25,6 +25,7 @@ Without a storage token (for example a local `next build`) the site serves the b
 ## 2. Integrations
 
 ### Email (Resend)
+Set it up from **Admin → Email** (guide, form and test send), or with the variables below.
 Create a Resend account, verify the sending domain, and set `RESEND_API_KEY` and `FORMS_FROM_EMAIL`. This enables: messages and quotes emailed to customers, newsletter confirmation links and campaigns, password-reset links, and (with `FORMS_TO_EMAIL`) enquiry notifications. Without it the site says so wherever it matters (for example *"Resetting by email is not switched on"*) and never claims an email was sent.
 
 ### M-Pesa (Safaricom Daraja) STK Push

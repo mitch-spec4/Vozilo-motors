@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { scenes } from "@/data/vehicles";
-import { getPublishedCards } from "@/lib/stock/queries";
+import { getPublishedCards, getSoldCards } from "@/lib/stock/queries";
 import type { VehicleCardData } from "@/lib/stock/types";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function VehiclesPage() {
-  const cards = await getPublishedCards();
+  const [cards, sold] = await Promise.all([getPublishedCards(), getSoldCards()]);
   return (
     <>
       <PageHero
@@ -37,7 +37,7 @@ export default async function VehiclesPage() {
           by their owners and reviewed by the owner of this concept site.
         </Notice>
         <Suspense fallback={<StaticFallback cards={cards} />}>
-          <InventoryBrowser vehicles={cards} />
+          <InventoryBrowser vehicles={cards} sold={sold} />
         </Suspense>
       </section>
     </>

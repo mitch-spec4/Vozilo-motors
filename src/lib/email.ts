@@ -9,7 +9,7 @@ export async function sendEmail(opts: {
   html?: string;
   replyTo?: string;
 }): Promise<"sent" | "failed" | "not-configured"> {
-  const cfg = getSenderConfig();
+  const cfg = await getSenderConfig();
   if (!cfg) return "not-configured";
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -38,7 +38,7 @@ export async function sendEmail(opts: {
 
 /** Sends up to 100 separate emails in one call (newsletter campaigns). Never throws. */
 export async function sendBatch(messages: { to: string; subject: string; text: string; headers?: Record<string, string> }[]): Promise<"sent" | "failed" | "not-configured"> {
-  const cfg = getSenderConfig();
+  const cfg = await getSenderConfig();
   if (!cfg) return "not-configured";
   try {
     const res = await fetch("https://api.resend.com/emails/batch", {

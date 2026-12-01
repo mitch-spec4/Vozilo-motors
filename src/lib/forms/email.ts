@@ -7,7 +7,7 @@ const escapeHtml = (s: string) =>
 
 /** Sends the enquiry through Resend. Never throws: returns the outcome so the caller can record it. */
 export async function sendEnquiryEmail(e: StoredEnquiry): Promise<"sent" | "failed" | "not-configured"> {
-  const cfg = getEmailConfig();
+  const cfg = await getEmailConfig();
   if (!cfg) return "not-configured";
 
   const replyTo = e.fields.find((f) => f.name === "email")?.value;

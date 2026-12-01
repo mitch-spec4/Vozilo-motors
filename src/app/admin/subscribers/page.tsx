@@ -27,7 +27,7 @@ const tone = { confirmed: "border-emerald-300/40 text-emerald-200", pending: "bo
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/subscribers">["searchParams"] }) {
   await requirePerm("content");
-  const [subs, campaigns, sp] = await Promise.all([listSubscribers(), listCampaigns(), searchParams]);
+  const [subs, campaigns, sp, sender] = await Promise.all([listSubscribers(), listCampaigns(), searchParams, getSenderConfig()]);
   const n = (s: string) => subs.filter((x) => x.status === s).length;
   return (
     <div>
@@ -50,7 +50,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
         </p>
       )}
       {!newsletterEnabled() && <p className="mt-6 text-sm text-amber-200">Sign-up is switched off (storage or SESSION_SECRET missing).</p>}
-      {newsletterEnabled() && !getSenderConfig() && (
+      {newsletterEnabled() && !sender && (
         <p className="mt-6 max-w-2xl text-sm text-amber-100">
           Confirmation emails are not switched on (no email provider is configured), so new sign-ups stay <strong>pending</strong>. Set RESEND_API_KEY and
           FORMS_FROM_EMAIL to send confirmation links. Only confirmed addresses should be emailed.
@@ -81,7 +81,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/subsc
       <h2 className="mt-16 font-display text-3xl">Campaigns</h2>
       <p className="mt-2 max-w-2xl text-sm text-silver">
         Plain-text emails to confirmed subscribers only. Every message carries the subscriber&apos;s own unsubscribe link, and a campaign can be sent once.
-        {!getSenderConfig() && " Sending is switched off until an email provider is configured, but you can still write and save drafts."}
+        {!sender && " Sending is switched off until an email provider is configured, but you can still write and save drafts."}
       </p>
       <form action={saveCampaignAction} className="mt-5 space-y-3 rounded-[1.25rem] border border-white/10 bg-charcoal p-5">
         <input name="subject" required minLength={5} maxLength={120} placeholder="Subject" aria-label="Subject" className="h-11 w-full rounded-xl border border-white/10 bg-ink px-3 text-sm text-white" />

@@ -36,6 +36,9 @@ export function VehicleCard({
         </div>
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-2">
+          {v.status === "sold" && (
+            <span className="rounded-full bg-white px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink">Sold</span>
+          )}
           {v.status === "reserved" && (
             <span className="rounded-full bg-amber-300 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-ink">Reserved</span>
           )}
