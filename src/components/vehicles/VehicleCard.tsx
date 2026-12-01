@@ -24,7 +24,7 @@ export function VehicleCard({
   return (
     <article
       className={cn(
-        "group @container relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border transition-colors duration-500",
+        "group @container relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border transition-[transform,box-shadow,border-color] duration-500 ease-luxe hover:-translate-y-1 hover:shadow-[0_28px_48px_-28px_rgba(0,0,0,0.9)]",
         light ? "border-ink/10 bg-white hover:border-ink/25" : "border-white/10 bg-charcoal hover:border-white/25",
       )}
     >

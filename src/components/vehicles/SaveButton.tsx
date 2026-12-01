@@ -3,6 +3,7 @@
 import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/format";
+import { toast } from "@/components/ui/Toaster";
 import { useSaved } from "./SavedProvider";
 
 type Props = { slug: string; title: string; variant?: "card" | "detail" };
@@ -11,13 +12,17 @@ type Props = { slug: string; title: string; variant?: "card" | "detail" };
 export function SaveButton({ slug, title, variant = "card" }: Props) {
   const { isSaved, toggle, ready } = useSaved();
   const on = ready && isSaved(slug);
+  const flip = () => {
+    toggle(slug);
+    toast(on ? "Removed from saved vehicles" : "Saved to your shortlist");
+  };
   const label = on ? `Remove ${title} from saved vehicles` : `Save ${title}`;
 
   if (variant === "detail") {
     return (
       <button
         type="button"
-        onClick={() => toggle(slug)}
+        onClick={flip}
         aria-pressed={on}
         aria-label={label}
         className={cn(
@@ -33,7 +38,7 @@ export function SaveButton({ slug, title, variant = "card" }: Props) {
   return (
     <button
       type="button"
-      onClick={() => toggle(slug)}
+      onClick={flip}
       aria-pressed={on}
       aria-label={label}
       className="relative z-20 grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/80"

@@ -2,6 +2,7 @@
 
 import { Scale } from "lucide-react";
 import { cn } from "@/lib/format";
+import { toast } from "@/components/ui/Toaster";
 import { useSlugList } from "@/lib/slugStore";
 
 export const COMPARE_KEY = "vz-compare";
@@ -12,13 +13,17 @@ export function CompareButton({ slug, title, variant = "card" }: { slug: string;
   const { list, ready, full, toggle } = useSlugList(COMPARE_KEY, COMPARE_MAX);
   const on = ready && list.includes(slug);
   const blocked = ready && full && !on;
+  const flip = () => {
+    toggle(slug);
+    toast(on ? "Removed from comparison" : `Added to comparison (${list.length + 1} of ${COMPARE_MAX})`);
+  };
   const label = on ? `Remove ${title} from comparison` : blocked ? `Comparison is full (${COMPARE_MAX} vehicles)` : `Compare ${title}`;
 
   if (variant === "detail") {
     return (
       <button
         type="button"
-        onClick={() => toggle(slug)}
+        onClick={flip}
         aria-pressed={on}
         aria-label={label}
         disabled={blocked}
@@ -35,7 +40,7 @@ export function CompareButton({ slug, title, variant = "card" }: { slug: string;
   return (
     <button
       type="button"
-      onClick={() => toggle(slug)}
+      onClick={flip}
       aria-pressed={on}
       aria-label={label}
       disabled={blocked}

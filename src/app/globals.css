@@ -22,6 +22,16 @@
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Taps register at once on phones (no double-tap-to-zoom wait). */
+  a,
+  button,
+  summary,
+  label,
+  select,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
   body {
     background: var(--color-ink);
     color: var(--color-white);
@@ -127,6 +137,16 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rise, .slide { animation: none; }
+}
+
+/* Thin loading bar shown while a tapped link is on its way. */
+@keyframes nav-load {
+  from { transform: scaleX(0.05); }
+  to { transform: scaleX(0.85); }
+}
+@utility nav-load {
+  animation: nav-load 8s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+  transform-origin: left;
 }
 
 /* Sections far below the fold are not laid out until they are near the screen. */
