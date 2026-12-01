@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
@@ -88,13 +88,14 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
   return sorted;
 }
 
-/** `sold` is only shown when the visitor picks Availability: Sold. */
-export function InventoryBrowser({ vehicles, sold = [] }: { vehicles: VehicleCardData[]; sold?: VehicleCardData[] }) {
+export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [panelOpen, setPanelOpen] = useState(false);
+  // Recently sold vehicles are fetched only when the visitor asks for them, so they are not sent with every catalogue page.
+  const [sold, setSold] = useState<VehicleCardData[] | null>(null);
 
   const filters = readFilters(new URLSearchParams(searchParams.toString()));
   const [query, setQuery] = useState(filters.q);
@@ -105,7 +106,16 @@ export function InventoryBrowser({ vehicles, sold = [] }: { vehicles: VehicleCar
     setQuery(filters.q);
   }
 
-  const results = useMemo(() => applyFilters(filters.status === "sold" ? sold : vehicles, filters), [searchParams, vehicles, sold]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wantsSold = filters.status === "sold";
+  useEffect(() => {
+    if (!wantsSold || sold) return;
+    fetch("/api/sold")
+      .then((r) => r.json())
+      .then((d: { vehicles: VehicleCardData[] }) => setSold(d.vehicles))
+      .catch(() => setSold([]));
+  }, [wantsSold, sold]);
+  const waitingSold = wantsSold && sold === null;
+  const results = useMemo(() => applyFilters(wantsSold ? (sold ?? []) : vehicles, filters), [searchParams, vehicles, sold]); // eslint-disable-line react-hooks/exhaustive-deps
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(filters.page, totalPages);
   const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -302,7 +312,9 @@ export function InventoryBrowser({ vehicles, sold = [] }: { vehicles: VehicleCar
         </div>
 
         <div className={cn("mt-8 transition-opacity duration-150", isPending && "opacity-60")}>
-          {pageItems.length > 0 ? (
+          {waitingSold ? (
+            <p className="py-16 text-center text-silver">Loading recently sold vehicles…</p>
+          ) : pageItems.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {pageItems.map((v, i) => (
                 <li key={v.slug}>
