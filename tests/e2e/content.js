@@ -91,6 +91,7 @@ const text = async (url) => (await fetch(base + url)).text();
     await m.getByLabel(/Your review is about/).selectOption('Buying a vehicle');
     await m.getByLabel(/^Your review/).last().fill('The team answered quickly and the car was as described.');
     await m.getByLabel(/Publishing/).selectOption({ index: 1 });
+    await P.p.waitForTimeout(1700); // the form refuses submissions faster than a person could type
     await m.getByRole('button', { name: 'Submit review' }).click();
     await m.getByText('your review is waiting for approval').waitFor();
     check('review is held for approval, not published', /No reviews yet/.test(await text('/reviews')) || !(await text('/reviews')).includes('answered quickly'));
