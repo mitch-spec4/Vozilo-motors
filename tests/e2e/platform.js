@@ -1,4 +1,4 @@
-// End-to-end checks for the back office: roles, audit log, CRM, tracking, uploads, CSV, reserved, compare, notifications.
+// End-to-end checks for the back office: roles, audit log, CRM, tracking, uploads, CSV, reserved, recently viewed, notifications.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -164,7 +164,7 @@ async function api(kind, fields, extra = {}) {
     check('fake image refused for request scope', (await fetch(base + '/api/uploads?scope=request', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: fs.readFileSync(path.join(IMG, 'fake.jpg')) })).status === 415);
   });
 
-  // ---------- reserved, compare, recently viewed ----------
+  // ---------- reserved, recently viewed ----------
   await step('reserved status', async () => {
     await O.p.goto(base + '/admin/stock', { waitUntil: 'networkidle' });
     const row = O.p.locator('li', { hasText: 'Nissan Note' }).first();
@@ -179,17 +179,8 @@ async function api(kind, fields, extra = {}) {
     await O.p.locator('li', { hasText: 'Nissan Note' }).first().getByRole('button', { name: 'Make available' }).click();
     await O.p.waitForURL(/\/admin\/stock$/);
   });
-  await step('compare and recently viewed', async () => {
+  await step('recently viewed', async () => {
     const p = C.p;
-    await p.goto(base + '/vehicles', { waitUntil: 'networkidle' });
-    const buttons = p.locator('main article:visible button[aria-label^="Compare "]');
-    await buttons.nth(0).click();
-    await buttons.nth(1).click();
-    await p.getByRole('link', { name: /Compare \(2\)/ }).waitFor();
-    await p.getByRole('link', { name: /Compare \(2\)/ }).click();
-    await p.getByRole('heading', { name: 'Compare vehicles' }).waitFor();
-    await p.locator('main table').waitFor();
-    check('compare table shows two vehicles with spec rows', (await p.locator('main thead th').count()) === 3 && /Transmission/.test(await p.locator('main table').innerText()));
     await p.goto(base + '/vehicles/toyota-landcruiser-gx-v8-19653204', { waitUntil: 'networkidle' });
     await p.goto(base + '/vehicles/nissan-note-21509846', { waitUntil: 'networkidle' });
     await p.getByRole('heading', { name: 'Recently viewed' }).waitFor();

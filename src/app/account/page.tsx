@@ -82,7 +82,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
           </Notice>
         </div>
         <div className="mt-12">
-          <AuthForms />
+          <AuthForms initialTab={sp.tab === "register" ? "register" : "login"} />
         </div>
       </div>
     );

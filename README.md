@@ -34,7 +34,6 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
 | `/sale-on-behalf` | Service explanation, benefits, proposed process and a vehicle submission form |
 | `/partners` | Partner benefits, posting information and dealer registration |
-| `/how-to-pay` | Pricing table (verified vs. needs confirmation) and M-Pesa Paybill steps |
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
 | `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
 | `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
@@ -45,7 +44,7 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
 | `/admin` | Back office (owner + staff roles): **Leads** CRM, **Stock** (CSV import/export, statuses incl. reserved, featured), **Members**, **Payments**, **Blog**, **Reviews**, **Newsletter** campaigns, **Reports**, **Staff**, **Activity** log, **Backup**. See `docs/ADMIN.md` |
 | `/track` | Customers follow an import, sale or vehicle request with their reference and email, answer quotes and send messages |
-| `/compare`, `/reviews`, `/receipt/[id]` | Side-by-side comparison (browser-only list), moderated customer reviews, private payment receipts |
+| `/reviews`, `/receipt/[id]` | Moderated customer reviews, private payment receipts |
 | `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
 
 ## Content sources and honesty rules

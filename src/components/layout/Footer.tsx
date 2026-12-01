@@ -12,7 +12,6 @@ const services = [
   { label: "Sell your car", href: "/sell" },
   { label: "Car Loan Calculator", href: "/car-loan-calculator" },
   { label: "Saved vehicles", href: "/saved" },
-  { label: "Compare vehicles", href: "/compare" },
   { label: "Track a request", href: "/track" },
   { label: "Customer reviews", href: "/reviews" },
 ];
@@ -32,7 +31,7 @@ export function Footer() {
                 href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-silver"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
               >
                 <WhatsAppIcon className="size-4" /> WhatsApp
               </a>

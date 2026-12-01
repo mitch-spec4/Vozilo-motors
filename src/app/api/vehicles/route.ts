@@ -3,7 +3,7 @@ import { getPublicVehicle } from "@/lib/stock/queries";
 import { slugPattern } from "@/lib/stock/store";
 import { toCard, vehicleTitle } from "@/lib/stock/types";
 
-/** Public details for a few listings by slug: powers the compare table and the recently viewed strip. */
+/** Public details for a few listings by slug: powers the recently viewed strip. */
 export async function GET(req: NextRequest) {
   const slugs = [...new Set((req.nextUrl.searchParams.get("slugs") ?? "").split(",").filter((s) => slugPattern.test(s)))].slice(0, 8);
   const found = (await Promise.all(slugs.map((s) => getPublicVehicle(s)))).filter((v) => v !== null);

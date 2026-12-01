@@ -48,9 +48,6 @@ export default function PartnersPage() {
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="#register">Register as a dealer</ButtonLink>
-          <ButtonLink href="/how-to-pay" variant="outline">
-            How to pay for postings
-          </ButtonLink>
         </div>
       </PageHero>
 
@@ -83,9 +80,6 @@ export default function PartnersPage() {
                 <dd className="text-right text-sm text-mist">Price not published — confirm with Vozilo</dd>
               </div>
             </dl>
-            <ButtonLink href="/how-to-pay" variant="outline" className="mt-8">
-              Payment steps via M-Pesa
-            </ButtonLink>
           </Reveal>
         </div>
       </section>

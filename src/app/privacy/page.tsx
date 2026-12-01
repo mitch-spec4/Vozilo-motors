@@ -40,8 +40,9 @@ export default function PrivacyPage() {
             newsletter: your email address.
           </p>
           <p>
-            We do not use analytics, advertising or tracking cookies. A single strictly necessary sign-in cookie is set only
-            if you sign in to an account.
+            We do not use analytics, advertising or tracking cookies. Two strictly necessary cookies are set only
+            if you sign in to an account: the sign-in cookie itself, and a marker (with no personal information in it) that lets the
+            page show &ldquo;Account&rdquo; instead of &ldquo;Log in&rdquo;.
           </p>
           <p>
             If you make a request (import, sale or vehicle enquiry) we also keep a record of how it is progressing: its status, the team&apos;s notes and the messages

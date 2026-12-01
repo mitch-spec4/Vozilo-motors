@@ -105,7 +105,7 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
         {(uploadError || e.image) && <p className="mt-2 text-xs text-red-300">{uploadError || e.image}</p>}
       </div>
 
-      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-ink hover:bg-silver disabled:opacity-60">
+      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save article
       </button>
     </form>

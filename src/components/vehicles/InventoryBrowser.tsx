@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { bodyTypes, priceRanges } from "@/data/vehicles";
-import { fuelOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
+import { fuelOptions, locationOptions, transmissionOptions, type VehicleCardData } from "@/lib/stock/types";
 import { parseQuery, scoreCard } from "@/lib/search/match";
 import { cn } from "@/lib/format";
 import { VehicleCard } from "./VehicleCard";
@@ -29,11 +29,12 @@ type Filters = {
   fuel: string;
   body: string;
   status: string;
+  location: string;
   sort: string;
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body", "status"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body", "status", "location"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -47,6 +48,7 @@ function readFilters(params: URLSearchParams): Filters {
     fuel: get("fuel"),
     body: get("body"),
     status: get("status"),
+    location: get("location"),
     sort: get("sort") || "newest",
     page: Math.max(1, Number(get("page")) || 1),
   };
@@ -66,6 +68,7 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
+    if (f.location && !v.location?.toLowerCase().includes(f.location.toLowerCase())) return false;
     if (f.status === "available" && v.status !== "published") return false;
     if (f.status === "reserved" && v.status !== "reserved") return false;
     return true;
@@ -184,6 +187,13 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         placeholder="Any year"
       />
       <Select
+        label="Location"
+        value={filters.location}
+        onChange={(location) => update({ location })}
+        options={locationOptions.map((l) => ({ value: l, label: l }))}
+        placeholder="Anywhere"
+      />
+      <Select
         label="Availability"
         value={filters.status}
         onChange={(status) => update({ status })}
@@ -259,7 +269,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
             />
             <button
               type="submit"
-              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-full bg-white px-5 text-xs font-semibold text-ink transition-colors hover:bg-silver"
+              className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-full bg-brand-orange px-5 text-xs font-semibold text-ink transition-colors hover:bg-brand-orange-light"
             >
               Search
             </button>
@@ -332,7 +342,7 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
               <button
                 type="button"
                 onClick={clearAll}
-                className="mt-8 rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-silver"
+                className="mt-8 rounded-full bg-brand-orange px-6 py-3 text-sm font-semibold text-ink hover:bg-brand-orange-light"
               >
                 Clear all filters
               </button>
@@ -482,6 +492,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   fuel: "Fuel",
   body: "Body",
   status: "Availability",
+  location: "Location",
 };
 
 function ActiveFilters({

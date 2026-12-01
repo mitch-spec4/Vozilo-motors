@@ -2,41 +2,54 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, Menu, Phone, Search, User, X } from "lucide-react";
-import { business, dealerNav, primaryNav, whatsappUrl } from "@/lib/site";
+import { ChevronDown, Menu, MessageSquareText, Phone, Search, X } from "lucide-react";
+import { business, dealerNav, primaryNav, serviceNav, type NavItem } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
-import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useSearch } from "@/components/search/SearchProvider";
+import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
 import { SavedLink } from "./SavedLink";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Signed-in members carry a readable marker cookie (no identity in it), so the header can say "Account" instead of "Log in".
+const noSubscription = () => () => {};
+const hasMarker = () => /(?:^|; )vz_in=1/.test(document.cookie);
+
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [dealersOpen, setDealersOpen] = useState(false);
-  const dealersRef = useRef<HTMLDivElement>(null);
   const { open: openSearch } = useSearch();
+  const { openEnquiry } = useEnquiry();
+  const member = useSyncExternalStore(noSubscription, hasMarker, () => false);
 
+  // Slides away while reading down the page and returns as soon as someone scrolls up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      if (Math.abs(y - last) < 8) return;
+      setHidden(y > 160 && y > last);
+      last = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menus on navigation.
+  // Close the menu and show the header on navigation.
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setMenuOpen(false);
-    setDealersOpen(false);
+    setHidden(false);
   }
 
   useEffect(() => {
@@ -47,28 +60,26 @@ export function Header() {
   }, [menuOpen]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-        setDealersOpen(false);
-      }
-    };
-    const onClick = (e: MouseEvent) => {
-      if (dealersRef.current && !dealersRef.current.contains(e.target as Node)) setDealersOpen(false);
-    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("mousedown", onClick);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("mousedown", onClick);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const dealersActive = dealerNav.some((d) => isActive(pathname, d.href));
   const solid = scrolled || menuOpen;
+  const enquire = () => {
+    setMenuOpen(false);
+    openEnquiry();
+  };
+  const accountLabel = member ? "Account" : "Log in";
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50">
+    <header
+      onFocusCapture={() => setHidden(false)}
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 transition-transform duration-500 ease-luxe",
+        hidden && !menuOpen && "-translate-y-full",
+      )}
+    >
       {/* Subtle concept disclosure */}
       <div
         className={cn(
@@ -87,14 +98,14 @@ export function Header() {
           solid ? "border-b border-white/10 bg-ink/90 backdrop-blur-xl" : "bg-transparent",
         )}
       >
-        <div className="container-luxe flex h-[4.5rem] items-center justify-between gap-6 lg:h-20">
+        <div className="container-luxe flex h-[4.5rem] items-center justify-between gap-3 lg:h-20 lg:gap-6">
           <Link href="/" aria-label="Vozilo Motors — home" className="shrink-0">
-            <Logo />
+            <Logo compact />
           </Link>
 
           <nav aria-label="Main" className="hidden min-[1320px]:block">
             <ul className="flex items-center gap-1">
-              {primaryNav.slice(0, 5).map((item) => (
+              {primaryNav.slice(0, 2).map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} active={isActive(pathname, item.href)}>
                     {item.label}
@@ -102,52 +113,16 @@ export function Header() {
                 </li>
               ))}
               <li>
-                <div ref={dealersRef} className="relative">
-                  <button
-                    type="button"
-                    aria-expanded={dealersOpen}
-                    aria-controls="dealers-menu"
-                    onClick={() => setDealersOpen((o) => !o)}
-                    className={cn(
-                      "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors 2xl:px-3.5",
-                      dealersActive ? "text-white" : "text-silver hover:text-white",
-                    )}
-                  >
-                    Dealers
-                    <ChevronDown
-                      aria-hidden
-                      className={cn("size-3.5 transition-transform duration-300", dealersOpen && "rotate-180")}
-                    />
-                  </button>
-                  <AnimatePresence>
-                    {dealersOpen && (
-                      <motion.div
-                        id="dealers-menu"
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 8 }}
-                        transition={{ duration: 0.3 }}
-                        className="absolute left-1/2 top-full mt-3 w-80 -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
-                      >
-                        <ul>
-                          {dealerNav.map((d) => (
-                            <li key={d.href}>
-                              <Link
-                                href={d.href}
-                                className="block rounded-xl px-4 py-3 transition-colors hover:bg-white/5"
-                              >
-                                <span className="block text-sm font-semibold text-white">{d.label}</span>
-                                <span className="mt-0.5 block text-xs text-mist">{d.description}</span>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                <NavMenu label="Services" items={serviceNav} pathname={pathname} />
               </li>
-              {primaryNav.slice(5).map((item) => (
+              {dealerNav.map((item) => (
+                <li key={item.href}>
+                  <NavLink href={item.href} active={isActive(pathname, item.href)}>
+                    {item.label}
+                  </NavLink>
+                </li>
+              ))}
+              {primaryNav.slice(2).map((item) => (
                 <li key={item.href}>
                   <NavLink href={item.href} active={isActive(pathname, item.href)}>
                     {item.label}
@@ -170,33 +145,36 @@ export function Header() {
               onClick={openSearch}
               aria-label="Search vehicles, articles and pages"
               aria-keyshortcuts="/ Control+K Meta+K"
-              className="group flex h-11 items-center gap-2 rounded-full border border-white/15 px-3.5 text-[0.8125rem] font-medium text-silver transition-colors hover:border-white/40 hover:text-white sm:px-4"
+              className="hidden size-11 place-items-center rounded-full border border-white/15 text-silver transition-colors hover:border-white/40 hover:text-white sm:grid"
             >
               <Search aria-hidden className="size-4" />
-              <span className="hidden 2xl:inline">Search</span>
-              <kbd aria-hidden className="ml-1 hidden rounded border border-white/15 px-1.5 py-0.5 text-[0.625rem] text-mist group-hover:text-silver 2xl:block">/</kbd>
             </button>
-            <SavedLink />
+            <span className="hidden sm:contents">
+              <SavedLink />
+            </span>
             <Link
               href="/account"
-              aria-label="Account"
               aria-current={isActive(pathname, "/account") ? "page" : undefined}
-              className="hidden size-11 place-items-center rounded-full border border-white/15 text-silver transition-colors hover:border-white/40 hover:text-white md:grid 2xl:size-auto 2xl:gap-2 2xl:border-transparent 2xl:px-3 2xl:py-2 2xl:text-[0.8125rem] 2xl:font-medium"
+              className="flex h-11 items-center whitespace-nowrap rounded-full px-2 text-[0.8125rem] font-medium text-silver transition-colors hover:text-white sm:px-3"
             >
-              <span className="flex items-center gap-2">
-                <User aria-hidden className="size-4" />
-                <span className="hidden 2xl:inline">Account</span>
-              </span>
+              {accountLabel}
             </Link>
-            <a
-              href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-full bg-white px-4 py-2.5 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-silver sm:flex"
+            {!member && (
+              <Link
+                href="/account?tab=register"
+                className="hidden h-11 items-center whitespace-nowrap rounded-full border border-brand-green px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-brand-green hover:text-ink md:flex"
+              >
+                Sign up
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => openEnquiry()}
+              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-orange px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-5"
             >
-              <WhatsAppIcon className="size-4" />
-              WhatsApp
-            </a>
+              <MessageSquareText aria-hidden className="hidden size-4 sm:block" />
+              Enquire
+            </button>
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
@@ -228,12 +206,28 @@ export function Header() {
                   setMenuOpen(false);
                   openSearch();
                 }}
-                className="mb-6 flex h-14 items-center gap-3 rounded-full border border-white/15 px-5 text-left text-silver"
+                className="mb-4 flex h-14 items-center gap-3 rounded-full border border-white/15 px-5 text-left text-silver"
               >
                 <Search aria-hidden className="size-5" /> Search vehicles, articles…
               </button>
+              <div className={cn("mb-6 grid gap-3", !member && "grid-cols-2")}>
+                <Link
+                  href="/account"
+                  className="flex items-center justify-center rounded-full border border-white/25 px-5 py-3.5 text-sm font-semibold"
+                >
+                  {accountLabel}
+                </Link>
+                {!member && (
+                  <Link
+                    href="/account?tab=register"
+                    className="flex items-center justify-center rounded-full border border-brand-green px-5 py-3.5 text-sm font-semibold"
+                  >
+                    Sign up
+                  </Link>
+                )}
+              </div>
               <ul className="divide-y divide-white/10 border-y border-white/10">
-                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 5), ...dealerNav, ...primaryNav.slice(5), { label: "Account", href: "/account" }].map(
+                {[{ label: "Home", href: "/" }, ...primaryNav.slice(0, 2), ...serviceNav, ...dealerNav, ...primaryNav.slice(2), { label: "Saved vehicles", href: "/saved" }].map(
                   (item, i) => (
                     <motion.li
                       key={item.href}
@@ -265,14 +259,13 @@ export function Header() {
                 >
                   <Phone aria-hidden className="size-4" /> Call {business.phoneDisplay}
                 </a>
-                <a
-                  href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3.5 text-sm font-semibold text-ink"
+                <button
+                  type="button"
+                  onClick={enquire}
+                  className="flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-semibold text-ink"
                 >
-                  <WhatsAppIcon className="size-4" /> WhatsApp us
-                </a>
+                  <MessageSquareText aria-hidden className="size-4" /> Enquire
+                </button>
               </div>
             </nav>
           </motion.div>
@@ -282,23 +275,88 @@ export function Header() {
   );
 }
 
+/** A dropdown of related pages (Services, Dealers). Closes on Escape, an outside click, scrolling or navigation. */
+function NavMenu({ label, items, pathname }: { label: string; items: NavItem[]; pathname: string }) {
+  const [open, setOpen] = useState(false);
+  const [lastPath, setLastPath] = useState(pathname);
+  const ref = useRef<HTMLDivElement>(null);
+  const id = `${label.toLowerCase()}-menu`;
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setOpen(false);
+    const away = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && close();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    window.addEventListener("mousedown", away);
+    window.addEventListener("keydown", esc);
+    window.addEventListener("scroll", close, { passive: true });
+    return () => {
+      window.removeEventListener("mousedown", away);
+      window.removeEventListener("keydown", esc);
+      window.removeEventListener("scroll", close);
+    };
+  }, [open]);
+
+  const active = items.some((d) => isActive(pathname, d.href));
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((o) => !o)}
+        className={cn(
+          "flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors",
+          active || open ? "text-white" : "text-silver hover:text-white",
+        )}
+      >
+        {label}
+        <ChevronDown aria-hidden className={cn("size-3.5 transition-transform duration-300", open && "rotate-180")} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            id={id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.3 }}
+            className="absolute left-1/2 top-full mt-3 w-80 -translate-x-1/2 rounded-2xl border border-white/10 bg-charcoal/95 p-2 shadow-2xl shadow-black/50 backdrop-blur-xl"
+          >
+            <ul>
+              {items.map((d) => (
+                <li key={d.href}>
+                  <Link href={d.href} className="block rounded-xl px-4 py-3 transition-colors hover:bg-white/5">
+                    <span className="block text-sm font-semibold text-white">{d.label}</span>
+                    <span className="mt-0.5 block text-xs text-mist">{d.description}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 function NavLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "relative whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors 2xl:px-3.5",
+        "relative whitespace-nowrap rounded-full px-3 py-2 text-[0.8125rem] font-medium transition-colors",
         active ? "text-white" : "text-silver hover:text-white",
       )}
     >
       {children}
       {active && (
-        <motion.span
-          layoutId="nav-underline"
-          aria-hidden
-          className="absolute inset-x-3 -bottom-0.5 h-px bg-white"
-        />
+        <motion.span layoutId="nav-underline" aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-brand-orange" />
       )}
     </Link>
   );

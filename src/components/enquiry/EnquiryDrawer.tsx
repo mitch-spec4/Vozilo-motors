@@ -55,7 +55,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
 
             <div className="overflow-y-auto overscroll-contain p-6">
               <div className="grid grid-cols-2 gap-3">
-                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3.5 text-sm font-semibold text-ink hover:bg-silver">
+                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
                   <WhatsAppIcon className="size-4" /> WhatsApp
                 </a>
                 <a href={business.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">

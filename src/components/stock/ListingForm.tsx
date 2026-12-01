@@ -10,6 +10,7 @@ import {
   featureOptions,
   fuelOptions,
   interiorOptions,
+  locationOptions,
   transmissionOptions,
   type Vehicle,
 } from "@/lib/stock/types";
@@ -179,6 +180,11 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
         <h2 id="sec-details" className="font-display text-3xl">
           Vehicle details
         </h2>
+        <datalist id="locations">
+          {locationOptions.map((l) => (
+            <option key={l} value={l} />
+          ))}
+        </datalist>
         <datalist id="makes">
           {allMakes.map((m) => (
             <option key={m} value={m} />
@@ -199,7 +205,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
           {select("interior", "Interior", interiorOptions, false, initial?.interior)}
           {field("colour", "Colour", false, {}, initial?.colour)}
           {field("seats", "Seats", false, { inputMode: "numeric" }, initial?.seats)}
-          {field("location", "Location", false, { placeholder: "e.g. Westlands, Nairobi" }, initial?.location)}
+          {field("location", "Location", false, { placeholder: "e.g. Nairobi, On Ship", list: "locations" }, initial?.location)}
         </div>
         <div className="mt-5">
           {label("Description", "description")}
@@ -274,7 +280,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
       <button
         type="submit"
         disabled={pending || uploading > 0}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-silver disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
       >
         {(pending || uploading > 0) && <Loader2 aria-hidden className="size-4 animate-spin" />}
         {uploading > 0 ? "Waiting for photos…" : pending ? "Saving…" : submitLabel}

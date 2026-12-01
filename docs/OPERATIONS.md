@@ -95,7 +95,7 @@ Owner responsibilities (not something code can do):
 ```bash
 rm -rf .data
 ADMIN_PASSWORD='test-password-for-local-run' SESSION_SECRET='local-test-secret-0123456789abcdef0123456789' npx next dev -p 3101
-node tests/e2e/platform.js   # roles, audit log, CRM, tracking, uploads, CSV, reserved, compare, notifications
+node tests/e2e/platform.js   # roles, audit log, CRM, tracking, uploads, CSV, reserved, recently viewed, notifications
 node tests/e2e/payments.js   # simulated M-Pesa, receipts, refunds, callback safety, products, plans
 node tests/e2e/content.js    # blog CMS, reviews, campaigns, reports, backup/restore, SEO
 ```
