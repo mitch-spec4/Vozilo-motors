@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
   }
 
   const mode = getDeliveryMode();
-  if (mode === "live" && !getEmailConfig()) {
+  if (mode === "live" && !(await getEmailConfig())) {
     // Never silently downgrade: a visitor must not be told their enquiry went to Vozilo when it did not.
     console.error("FORMS_DELIVERY=live but email settings are incomplete");
     return fail(503, "not_configured", "Enquiries are temporarily unavailable. Please contact Vozilo Motors directly.");

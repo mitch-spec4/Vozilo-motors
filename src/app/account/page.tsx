@@ -10,6 +10,7 @@ import { listNotifications } from "@/lib/notify";
 import { mpesaMode } from "@/lib/payments/mpesa";
 import { listPaymentsFor, listProducts, paymentLabel } from "@/lib/payments/store";
 import { PayPanel } from "@/components/payments/PayPanel";
+import { ListingProgress } from "@/components/vehicles/ListingProgress";
 import { vehicleTitle, type ListingStatus, type Vehicle } from "@/lib/stock/types";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { Notice } from "@/components/ui/Notice";
@@ -70,6 +71,11 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
               Your password was changed. Sign in with the new one.
             </p>
           )}
+          <p className="mt-4 text-sm">
+            <Link href="/sell" className="underline underline-offset-4 hover:text-white">
+              See how selling works, step by step
+            </Link>
+          </p>
           <Notice className="mt-8 text-left" title="How this works on the concept site">
             This is an independent concept site, not Vozilo Motors. Listings are reviewed by the site owner before they
             appear here, and enquiries go to the owner&apos;s inbox. They are not posted on vozilo.co.ke.
@@ -179,9 +185,20 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
 
       <h2 className="mt-14 font-display text-3xl">Your listings</h2>
       {mine.length === 0 ? (
-        <p className="mt-6 rounded-[1.25rem] border border-dashed border-white/15 px-6 py-16 text-center text-silver">
-          You have not posted anything yet.
-        </p>
+        <div className="mt-6 rounded-[1.25rem] border border-dashed border-white/15 px-6 py-10">
+          <p className="font-display text-3xl">Let&apos;s list your first car</p>
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-silver">
+            <li>Post your vehicle: its details and 3 to 12 photos.</li>
+            <li>The site owner reviews it. You are notified here.</li>
+            <li>It goes live for buyers, and you can follow it to a sale.</li>
+          </ol>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <ButtonLink href="/account/listings/new">Post a vehicle</ButtonLink>
+            <Link href="/sell" className="text-sm underline underline-offset-4 hover:text-white">
+              How selling works
+            </Link>
+          </div>
+        </div>
       ) : (
         <ul className="mt-6 space-y-3">
           {mine.map((v) => (
@@ -270,7 +287,7 @@ function ListingRow({ v, pay }: { v: Vehicle; pay?: { items: React.ComponentProp
             {v.price ? formatKES(v.price) : "No price"} · updated {formatDate(v.updatedAt)}
           </p>
           <span className={cn("mt-2 inline-block rounded-full border px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.15em]", s.tone)}>{s.text}</span>
-          {v.status === "rejected" && v.rejectionReason && <p className="mt-2 text-sm text-red-200">Reason: {v.rejectionReason}</p>}
+          <ListingProgress status={v.status} reason={v.rejectionReason} />
         </div>
         <div className="flex flex-wrap items-center gap-3 text-sm">
           {(v.status === "published" || v.status === "reserved") && (

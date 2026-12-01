@@ -12,6 +12,7 @@ export const sitePages: SitePage[] = [
   { title: "About Vozilo Motors", href: "/about", description: "Who we are, mission and vision", keywords: "about company history kegeco mission vision values" },
   { title: "Contact", href: "/contact", description: "Phone, WhatsApp, email and directions", keywords: "contact phone whatsapp email address location map directions kilimani ralph bunche nairobi hospital" },
   { title: "Careers", href: "/careers", description: "Vacancies and how to express interest", keywords: "jobs careers vacancy work employment" },
+  { title: "Sell your car", href: "/sell", description: "How to list your car: account, details, photos, review, live", keywords: "sell selling list my car seller steps how to post listing" },
   { title: "Post a vehicle", href: "/account", description: "Create an account to list a car for sale", keywords: "account sign in login register sell dealer seller post listing" },
   { title: "Compare vehicles", href: "/compare", description: "Up to three vehicles side by side", keywords: "compare comparison side by side versus" },
   { title: "Track a request", href: "/track", description: "Follow an import, sale or vehicle request", keywords: "track tracking status request reference quote progress" },

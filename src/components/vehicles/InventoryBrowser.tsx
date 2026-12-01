@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
@@ -28,11 +28,12 @@ type Filters = {
   transmission: string;
   fuel: string;
   body: string;
+  status: string;
   sort: string;
   page: number;
 };
 
-const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body"] as const;
+const filterKeys = ["q", "make", "model", "price", "year", "transmission", "fuel", "body", "status"] as const;
 
 function readFilters(params: URLSearchParams): Filters {
   const get = (k: string) => params.get(k) ?? "";
@@ -45,6 +46,7 @@ function readFilters(params: URLSearchParams): Filters {
     transmission: get("transmission"),
     fuel: get("fuel"),
     body: get("body"),
+    status: get("status"),
     sort: get("sort") || "newest",
     page: Math.max(1, Number(get("page")) || 1),
   };
@@ -64,6 +66,8 @@ export function applyFilters(list: VehicleCardData[], f: Filters) {
     if (f.transmission && v.transmission !== f.transmission) return false;
     if (f.fuel && v.fuel !== f.fuel) return false;
     if (f.body && v.body !== f.body) return false;
+    if (f.status === "available" && v.status !== "published") return false;
+    if (f.status === "reserved" && v.status !== "reserved") return false;
     return true;
   });
   const sorted = [...result];
@@ -90,6 +94,8 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
   const [panelOpen, setPanelOpen] = useState(false);
+  // Recently sold vehicles are fetched only when the visitor asks for them, so they are not sent with every catalogue page.
+  const [sold, setSold] = useState<VehicleCardData[] | null>(null);
 
   const filters = readFilters(new URLSearchParams(searchParams.toString()));
   const [query, setQuery] = useState(filters.q);
@@ -100,7 +106,16 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
     setQuery(filters.q);
   }
 
-  const results = useMemo(() => applyFilters(vehicles, filters), [searchParams, vehicles]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wantsSold = filters.status === "sold";
+  useEffect(() => {
+    if (!wantsSold || sold) return;
+    fetch("/api/sold")
+      .then((r) => r.json())
+      .then((d: { vehicles: VehicleCardData[] }) => setSold(d.vehicles))
+      .catch(() => setSold([]));
+  }, [wantsSold, sold]);
+  const waitingSold = wantsSold && sold === null;
+  const results = useMemo(() => applyFilters(wantsSold ? (sold ?? []) : vehicles, filters), [searchParams, vehicles, sold]); // eslint-disable-line react-hooks/exhaustive-deps
   const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
   const page = Math.min(filters.page, totalPages);
   const pageItems = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
@@ -167,6 +182,17 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         onChange={(year) => update({ year })}
         options={years.map((y) => ({ value: String(y), label: `${y} or newer` }))}
         placeholder="Any year"
+      />
+      <Select
+        label="Availability"
+        value={filters.status}
+        onChange={(status) => update({ status })}
+        options={[
+          { value: "available", label: "Available now" },
+          { value: "reserved", label: "Reserved" },
+          { value: "sold", label: "Recently sold" },
+        ]}
+        placeholder="Available and reserved"
       />
       <Select
         label="Body style"
@@ -286,7 +312,9 @@ export function InventoryBrowser({ vehicles }: { vehicles: VehicleCardData[] }) 
         </div>
 
         <div className={cn("mt-8 transition-opacity duration-150", isPending && "opacity-60")}>
-          {pageItems.length > 0 ? (
+          {waitingSold ? (
+            <p className="py-16 text-center text-silver">Loading recently sold vehicles…</p>
+          ) : pageItems.length > 0 ? (
             <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {pageItems.map((v, i) => (
                 <li key={v.slug}>
@@ -453,6 +481,7 @@ const filterLabels: Record<(typeof filterKeys)[number], string> = {
   transmission: "Transmission",
   fuel: "Fuel",
   body: "Body",
+  status: "Availability",
 };
 
 function ActiveFilters({

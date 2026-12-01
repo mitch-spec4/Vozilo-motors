@@ -22,6 +22,14 @@ export async function getPublishedCards(): Promise<VehicleCardData[]> {
   return (await getPublishedVehicles()).map(toCard);
 }
 
+/** Recently sold vehicles, newest first, for the catalogue's "Sold" filter. */
+export async function getSoldCards(): Promise<VehicleCardData[]> {
+  "use cache";
+  cacheTag("stock");
+  cacheLife("hours");
+  return (await readAllStock()).filter((v) => v.status === "sold").sort(byNewest).slice(0, 60).map(toCard);
+}
+
 /** A listing that is live, reserved or marked sold (each shows its own notice). Anything else is not public. */
 export async function getPublicVehicle(slug: string): Promise<Vehicle | null> {
   "use cache";

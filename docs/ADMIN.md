@@ -4,6 +4,13 @@ This guide is for the owner and staff of the site. Everything is under **`/admin
 
 ## Signing in and roles
 
+**How to sign in as admin (step by step)**
+1. Open `https://<your-site>/admin` (for example `https://vozilo-motors-concept.vercel.app/admin`).
+2. Owner: leave **Staff email** empty and type the owner password (the `ADMIN_PASSWORD` value in Vercel → your project → Settings → Environment Variables; to change it, edit that value and redeploy).
+3. Staff: type your **email** and the password an administrator set for you in **Staff**.
+4. Click **Sign in**. You land on **Leads** (or on the first section your role can open). **Sign out** is at the top right of Leads.
+
+
 - **Owner**: leave the email empty and enter `ADMIN_PASSWORD`. The owner can open everything.
 - **Staff**: email + password. Create accounts in **Staff** (owner or administrators only). Deactivating an account signs that person out immediately.
 - A role decides which sections appear in the menu and which pages and downloads work:
@@ -36,6 +43,7 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 - First visit: **Import** the 28-listing snapshot once. After that every vehicle is editable.
 - **Statuses**: Pending review, Available (shown as *Live*), Reserved, Sold, Rejected. Reserved vehicles stay visible with a badge; sold ones keep their page with a notice but leave the catalogue.
 - **Featured**: tick *Feature on the homepage*, optionally with a *Featured until* date. Paid features set the date themselves and stop automatically.
+- **Catalogue filter**: visitors can pick *Availability*: available now, reserved, or recently sold (the latest 60 sold cars).
 - **Member listings** arrive as *Pending*. Approve, or reject with a reason; the member is notified on their account page.
 - **CSV**: *Export CSV* downloads all stock and doubles as the template. *Import vehicles from a CSV file* needs at least `make, model, year, transmission, fuel, body, condition` (price, mileage, colour, engineCc, seats, duty, interior, location, description, features separated by `;`, status and featured are optional). Every row is checked first and nothing is saved unless all rows are valid. Imported vehicles get a "photos coming soon" placeholder: open each one to add photographs before publishing.
 - Photos are resized in the browser, checked on the server (type, magic bytes, size) and stored privately.
@@ -59,6 +67,14 @@ Open **Payments** for transactions, filters, CSV export, products and refunds.
 - **Blog**: write articles with a cover photo. Format: blank line between paragraphs, `## ` heading, `- ` list item, `> ` quote. Drafts are private. The six reproduced vozilo.co.ke articles are read-only.
 - **Reviews**: visitors submit; nothing shows until you approve it, and only as first name + last initial. Approve only reviews you believe are genuine. There are no pre-written reviews.
 - **Newsletter**: confirmed subscribers only. Compose, save a draft, send yourself a test, then send once. Every email carries the subscriber's own unsubscribe link. Sending needs an email provider (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`). A campaign cannot be sent twice at once; if the provider refuses a batch, **Retry those** re-sends only to the people who did not receive it.
+
+## Selling flow for members
+
+`/sell` explains the steps to anyone (create an account, details, 3–12 photos, review, go live, keep it up to date). In **their account**, each listing shows a progress strip (Submitted → In review → Live → Sold) and the one thing to do next, including the reason when a listing needs changes. New sellers see a get-started checklist.
+
+## Email setup
+
+**Admin → Email** (administrators and the owner) shows whether email is on, what address it sends from, where enquiries are emailed, and a step-by-step guide to set up Resend. You can paste the API key, From address and recipient inboxes there; the key is stored encrypted and is never shown again or included in backups. Send a test email from the same page. Variables set in Vercel (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`) take priority over what is saved there. Making enquiries go to Vozilo (`FORMS_DELIVERY=live`) stays a Vercel setting and should wait for the dealership's approval.
 
 ## Reports
 

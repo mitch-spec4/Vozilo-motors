@@ -1,4 +1,5 @@
 import "server-only";
+import { loadEmailSettings } from "@/lib/email-settings";
 import type { DeliveryMode } from "./types";
 
 /**
@@ -20,21 +21,23 @@ export function getRetentionDays() {
 
 export type EmailConfig = { apiKey: string; to: string[]; from: string };
 
-/** Email is sent through Resend. Returns null unless every setting is present. */
-export function getEmailConfig(): EmailConfig | null {
+/** Just the sender settings, for emails that are not addressed to the enquiry recipients (e.g. newsletter confirmations). Environment variables win; otherwise what was saved in the back office. */
+export async function getSenderConfig(): Promise<{ apiKey: string; from: string } | null> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.FORMS_FROM_EMAIL;
-  const to = (process.env.FORMS_TO_EMAIL ?? "")
+  if (apiKey && from) return { apiKey, from };
+  const saved = await loadEmailSettings();
+  return saved ? { apiKey: saved.apiKey, from: saved.from } : null;
+}
+
+/** Email is sent through Resend. Returns null unless the sender and at least one recipient are set. */
+export async function getEmailConfig(): Promise<EmailConfig | null> {
+  const sender = await getSenderConfig();
+  if (!sender) return null;
+  const fromEnv = (process.env.FORMS_TO_EMAIL ?? "")
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  if (!apiKey || !from || to.length === 0) return null;
-  return { apiKey, from, to };
-}
-
-/** Just the sender settings, for emails that are not addressed to the enquiry recipients (e.g. newsletter confirmations). */
-export function getSenderConfig(): { apiKey: string; from: string } | null {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.FORMS_FROM_EMAIL;
-  return apiKey && from ? { apiKey, from } : null;
+  const to = fromEnv.length ? fromEnv : ((await loadEmailSettings())?.to ?? []);
+  return to.length ? { ...sender, to } : null;
 }
