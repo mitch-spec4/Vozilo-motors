@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Banknote, Globe2, Handshake, MapPin, Search, ShieldCheck, Timer } from "lucide-react";
 import { bodyTypes, priceRanges, scenes } from "@/data/vehicles";
 import { getFeaturedCards, getPublishedCards, getRecentCards } from "@/lib/stock/queries";
-import { posts } from "@/data/posts";
+import { getAllPosts } from "@/lib/blog";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { dealerLd, websiteLd } from "@/lib/seo";
 import { business, whatsappUrl } from "@/lib/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -18,10 +20,13 @@ export default async function HomePage() {
   const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
   const makes = [...new Set(all.map((v) => v.make))].sort();
   const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
-  const latest = posts.slice(0, 3);
+  const latest = (await getAllPosts()).slice(0, 3);
 
+  const dealer = dealerLd();
   return (
     <>
+      <JsonLd data={websiteLd()} />
+      {dealer && <JsonLd data={dealer} />}
       {/* HERO */}
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
         <HeroMedia src={scenes.hero} alt="White Toyota Land Cruiser ZX from Vozilo Motors' listings" />

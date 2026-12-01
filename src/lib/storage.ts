@@ -14,7 +14,8 @@ export type Backend = "blob" | "fs" | "none";
 
 export function backend(): Backend {
   if (process.env.BLOB_READ_WRITE_TOKEN) return "blob";
-  return process.env.NODE_ENV !== "production" ? "fs" : "none";
+  // STORAGE_DRIVER=fs lets a production build keep its data in ./.data (local tests, one self-hosted server). Not for Vercel.
+  return process.env.NODE_ENV !== "production" || process.env.STORAGE_DRIVER === "fs" ? "fs" : "none";
 }
 
 export class StorageUnavailableError extends Error {
@@ -129,12 +130,12 @@ export async function remove(pathname: string) {
   else await fs.rm(path.join(root(), pathname), { force: true });
 }
 
-export async function putBytes(pathname: string, bytes: Uint8Array, contentType: string) {
+export async function putBytes(pathname: string, bytes: Uint8Array, contentType: string, ttlDays?: number) {
   safe(pathname);
   const b = backend();
   if (b === "none") throw new StorageUnavailableError();
   if (b === "blob") {
-    await put(pathname, Buffer.from(bytes), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false });
+    await put(pathname, Buffer.from(bytes), { access: "private", contentType, addRandomSuffix: false, allowOverwrite: false, ...(ttlDays ? { ttlDays } : {}) });
     return;
   }
   const file = path.join(root(), pathname);

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { isAdmin } from "@/lib/admin/session";
+import { requirePerm } from "@/lib/admin/session";
 import { isInitialised, readStock } from "@/lib/stock/store";
 import { vehicleTitle } from "@/lib/stock/types";
 import { ListingForm } from "@/components/stock/ListingForm";
@@ -25,7 +25,7 @@ export default function EditStockPage({ params }: PageProps<"/admin/stock/[slug]
 }
 
 async function Editor({ params }: { params: PageProps<"/admin/stock/[slug]">["params"] }) {
-  if (!(await isAdmin())) redirect("/admin");
+  await requirePerm("stock");
   const { slug } = await params;
   const v = await readStock(slug);
   if (!v || !(await isInitialised())) notFound();

@@ -10,6 +10,9 @@ const R = 8;
 const P = 1;
 const KEYLEN = 64;
 
+// A fixed hash so unknown emails cost the same time as wrong passwords (no account enumeration by timing).
+export const DUMMY_HASH = "scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$" + "A".repeat(86) + "==";
+
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 128;
 

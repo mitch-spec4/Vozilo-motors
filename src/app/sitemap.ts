@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { getPublishedVehicles } from "@/lib/stock/queries";
-import { posts } from "@/data/posts";
+import { getAllPosts } from "@/lib/blog";
 import { siteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const vehicles = await getPublishedVehicles();
+  const [vehicles, posts] = await Promise.all([getPublishedVehicles(), getAllPosts()]);
   const pages = [
     "",
     "/vehicles",
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/careers",
-    "/saved",
+    "/reviews",
   ];
   return [
     ...pages.map((p) => ({ url: `${siteUrl}${p}` })),

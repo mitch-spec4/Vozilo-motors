@@ -43,6 +43,11 @@ export default function PrivacyPage() {
             We do not use analytics, advertising or tracking cookies. A single strictly necessary sign-in cookie is set only
             if you sign in to an account.
           </p>
+          <p>
+            If you make a request (import, sale or vehicle enquiry) we also keep a record of how it is progressing: its status, the team&apos;s notes and the messages
+            exchanged with you, so you can follow it on the Track page. If you pay for a featured listing or plan, we keep the payment record: amount, product, your M-Pesa number,
+            the M-Pesa receipt and any refund. Reviews you write are kept with your email (never shown) until you ask for them to be removed.
+          </p>
           <p>We also use your IP address briefly in memory to limit repeated submissions. It is not stored with your enquiry.</p>
         </>
       ),
@@ -87,9 +92,10 @@ export default function PrivacyPage() {
             details are transferred outside Kenya.
           </p>
           <p>
-            Enquiries are deleted automatically after {days} days. Accounts, listings, photos and newsletter addresses are
-            kept until you delete them (account page or unsubscribe link) or the site owner removes them. You can ask for
-            earlier deletion at any time. Deleted photos can remain in a cache for up to five minutes.
+            Enquiries and request records are deleted automatically {days} days after their last update, and photos sent with a request {days} days after they were uploaded. Accounts, listings, photos and
+            newsletter addresses are kept until you delete them (account page or unsubscribe link) or the site owner removes them. Payment records are kept for the
+            owner&apos;s accounting needs. The back-office activity log is kept for a year, and a nightly safety copy of the site&apos;s records for 30 days. You can ask for
+            earlier deletion at any time. Deleted photos can remain in a cache for up to five minutes. Signed-in members can download a copy of their own data from their account page.
           </p>
         </>
       ),
@@ -152,7 +158,7 @@ export default function PrivacyPage() {
                 </div>
               ))}
             </div>
-            <p className="mt-14 text-xs text-mist">Last updated 30 November 2026.</p>
+            <p className="mt-14 text-xs text-mist">Last updated 1 December 2026.</p>
           </div>
         </div>
       </section>

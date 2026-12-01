@@ -85,7 +85,11 @@ function LoginForm() {
         <input {...a11y("login-password")} name="password" type="password" autoComplete="current-password" required className={input} />
       </Field>
       <Submit pending={pending}>Sign in</Submit>
-      <p className="text-center text-xs text-mist">Forgotten your password? Contact the site owner to have it reset.</p>
+      <p className="text-center text-xs text-mist">
+        <Link href="/account/forgot" className="underline underline-offset-4 hover:text-white">
+          Forgotten your password?
+        </Link>
+      </p>
     </form>
   );
 }

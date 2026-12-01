@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 
 // The panel (and its forms) are only downloaded the first time someone opens it.
@@ -24,6 +24,11 @@ export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   const openEnquiry = useCallback((opts: EnquiryOptions = {}) => setState((s) => ({ open: true, opts, n: s.n + 1 })), []);
   const close = useCallback(() => setState((s) => ({ ...s, open: false })), []);
   const value = useMemo(() => ({ openEnquiry }), [openEnquiry]);
+  // Fetch the panel's code shortly after the page settles, so the first open is instant.
+  useEffect(() => {
+    const t = window.setTimeout(() => void import("./EnquiryDrawer"), 3000);
+    return () => window.clearTimeout(t);
+  }, []);
   return (
     <Ctx.Provider value={value}>
       {children}

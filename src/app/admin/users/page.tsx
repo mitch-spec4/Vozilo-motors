@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
-import { isAdmin } from "@/lib/admin/session";
+import { requirePerm } from "@/lib/admin/session";
 import { listUsers } from "@/lib/accounts/store";
 import { readAllStock } from "@/lib/stock/store";
 import { accountsEnabled } from "@/lib/accounts/session";
@@ -23,7 +22,7 @@ export default function UsersPage() {
 }
 
 async function Content() {
-  if (!(await isAdmin())) redirect("/admin");
+  await requirePerm("members");
   const [users, stock] = await Promise.all([listUsers(), readAllStock()]);
   return (
     <div>

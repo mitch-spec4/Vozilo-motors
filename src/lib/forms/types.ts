@@ -15,7 +15,7 @@ export type FieldConfig = {
   hint?: string;
 };
 
-export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback";
+export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review";
 
 /**
  * - `demo`: submissions are kept in the site owner's private inbox and are NOT sent to Vozilo Motors.
@@ -29,6 +29,8 @@ export type EnquiryRequest = {
   kind: FormKind;
   fields: Record<string, string>;
   context?: EnquiryContext;
+  /** Up to six photographs already uploaded through /api/uploads?scope=request. */
+  photos?: string[];
   /** Honeypot: real visitors never see or fill this. */
   website?: string;
   /** Epoch ms when the form was opened, used to reject instant bot submissions. */

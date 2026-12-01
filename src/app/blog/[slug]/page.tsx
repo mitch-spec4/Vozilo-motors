@@ -3,19 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getPost, posts } from "@/data/posts";
+import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { formatDate } from "@/lib/format";
 import { Notice } from "@/components/ui/Notice";
 import { PostCard } from "@/components/blog/PostCard";
 import { ButtonLink } from "@/components/ui/Button";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { articleLd, breadcrumbLd } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPostBySlug(slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -26,12 +28,15 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
-  const post = getPost(slug);
+  const post = await getPostBySlug(slug);
   if (!post) notFound();
+  const posts = await getAllPosts();
   const related = posts.filter((p) => p.slug !== post.slug && p.category === post.category).concat(posts.filter((p) => p.slug !== post.slug && p.category !== post.category)).slice(0, 3);
 
   return (
     <article>
+      <JsonLd data={articleLd(post)} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Journal", "/blog"], [post.title, `/blog/${post.slug}`]])} />
       <header className="container-luxe pt-32 sm:pt-40">
         <Link href="/blog" className="inline-flex items-center gap-2 text-xs text-silver hover:text-white">
           <ArrowLeft aria-hidden className="size-3.5" /> All articles
@@ -57,13 +62,21 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
       <div className="container-luxe py-16 sm:py-24">
         <div className="mx-auto max-w-2xl">
           <Notice title={`Published ${formatDate(post.date)}`}>
-            This article is reproduced from the Vozilo Motors blog. Regulations, rates and requirements may have
-            changed since it was written—confirm current details with Vozilo Motors or official sources such as KEBS,
-            KRA and NTSA.{" "}
-            <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-              Read the original
-            </a>
-            .
+            {post.sourceUrl ? (
+              <>
+                This article is reproduced from the Vozilo Motors blog. Regulations, rates and requirements may have changed since it was
+                written—confirm current details with Vozilo Motors or official sources such as KEBS, KRA and NTSA.{" "}
+                <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
+                  Read the original
+                </a>
+                .
+              </>
+            ) : (
+              <>
+                Written by the team running this independent concept site, not by Vozilo Motors. Confirm current details with Vozilo Motors or official sources such
+                as KEBS, KRA and NTSA.
+              </>
+            )}
           </Notice>
           <div className="mt-12 space-y-6 text-lg leading-[1.8] text-silver">
             {post.body.map((b, i) => {

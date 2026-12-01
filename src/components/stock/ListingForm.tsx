@@ -14,6 +14,7 @@ import {
   type Vehicle,
 } from "@/lib/stock/types";
 import { cn } from "@/lib/format";
+import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 
 export type ListingState = { message?: string; errors?: Record<string, string>; values?: Record<string, string | string[]>; nonce?: number };
 
@@ -26,20 +27,6 @@ type Props = {
 
 const input =
   "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white placeholder:text-mist focus:border-white/50 focus:outline-none aria-[invalid=true]:border-red-400";
-
-/** Shrinks a photo to at most 1600px and re-encodes it as JPEG, so uploads are small and fast. */
-async function prepare(file: File): Promise<Blob> {
-  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bmp.width * scale);
-  canvas.height = Math.round(bmp.height * scale);
-  canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  bmp.close();
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.82));
-  if (!blob) throw new Error("Could not process that photo.");
-  return blob;
-}
 
 export function ListingForm({ mode, action, initial, submitLabel }: Props) {
   const admin = mode === "admin";
@@ -67,11 +54,8 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
     setUploading((n) => n + picked.length);
     for (const file of picked) {
       try {
-        const blob = await prepare(file);
-        const res = await fetch("/api/uploads", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
-        const data = (await res.json().catch(() => null)) as { url?: string; error?: string } | null;
-        if (!res.ok || !data?.url) throw new Error(data?.error ?? "Upload failed.");
-        setImages((cur) => [...cur, data.url!]);
+        const url = await uploadPhoto(await resizeImage(file));
+        setImages((cur) => [...cur, url]);
       } catch (err) {
         setUploadError(err instanceof Error ? err.message : "Upload failed.");
       } finally {
@@ -261,6 +245,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
               {label("Status", "status", true)}
               <select id="f-status" name="status" defaultValue={v("status", initial?.status ?? "published")} className={cn(input, "appearance-none")}>
                 <option value="published">Published (live)</option>
+                <option value="reserved">Reserved</option>
                 <option value="pending">Pending review</option>
                 <option value="rejected">Rejected</option>
                 <option value="sold">Sold</option>
@@ -273,6 +258,10 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
             <label className="flex items-center gap-3 text-sm text-silver">
               <input type="checkbox" name="featured" defaultChecked={initial?.featured ?? false} className="size-4 accent-white" /> Feature on the homepage
             </label>
+            <div>
+              {label("Featured until", "featuredUntil")}
+              <input id="f-featuredUntil" name="featuredUntil" type="date" defaultValue={v("featuredUntil", initial?.featuredUntil?.slice(0, 10))} className={input} />
+            </div>
             <label className="flex items-center gap-3 text-sm text-silver">
               <input type="checkbox" name="importOffer" defaultChecked={initial?.importOffer ?? false} className="size-4 accent-white" /> Import on behalf offer (price is a total landing cost)
             </label>

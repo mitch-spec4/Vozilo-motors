@@ -1,40 +1,54 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { adminConfigured, endSession, isAdmin, startSession, verifyPassword } from "@/lib/admin/session";
+import { DUMMY_HASH, verifyPassword as verifyHash } from "@/lib/accounts/password";
+import { adminConfigured, endSession, getAdmin, ownerFingerprint, staffFingerprint, startSession, verifyPassword } from "@/lib/admin/session";
+import { getStaffByEmail } from "@/lib/admin/staff";
+import { audit } from "@/lib/audit";
 import { clientIp, rateLimit } from "@/lib/forms/ratelimit";
-import { deleteEnquiry, isValidPathname } from "@/lib/forms/store";
 
 export type LoginState = { error?: string };
 
-export async function loginAction(_prev: LoginState, formData: FormData): Promise<LoginState> {
-  if (!adminConfigured()) return { error: "The admin inbox has not been configured yet." };
+const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string).trim() : "");
+
+export async function loginAction(_prev: LoginState, fd: FormData): Promise<LoginState> {
+  if (!adminConfigured()) return { error: "The admin area has not been configured yet." };
 
   const ip = clientIp(await headers());
-  const limit = rateLimit(`login:${ip}`, 5, 15 * 60 * 1000);
-  if (!limit.ok) return { error: "Too many attempts. Please wait a few minutes and try again." };
+  if (!rateLimit(`login:${ip}`, 8, 15 * 60 * 1000).ok) return { error: "Too many attempts. Please wait a few minutes and try again." };
 
-  const password = formData.get("password");
-  if (typeof password !== "string" || !verifyPassword(password)) {
-    await new Promise((r) => setTimeout(r, 600)); // slow down guessing
-    return { error: "That password is not correct." };
+  const email = str(fd, "email").toLowerCase();
+  const password = typeof fd.get("password") === "string" ? (fd.get("password") as string) : "";
+
+  let who: string | null = null;
+  let fp = "";
+  if (!email) {
+    if (verifyPassword(password)) {
+      who = "owner";
+      fp = ownerFingerprint();
+    }
+  } else {
+    const staff = await getStaffByEmail(email);
+    const ok = await verifyHash(password, staff?.passwordHash ?? DUMMY_HASH);
+    if (staff?.active && ok) {
+      who = staff.id;
+      fp = staffFingerprint(staff);
+    }
   }
-  await startSession();
+
+  if (!who) {
+    await new Promise((r) => setTimeout(r, 600)); // slow down guessing
+    await audit("Anonymous", "Failed sign-in", email || "owner password");
+    return { error: email ? "That email and password do not match." : "That password is not correct." };
+  }
+  await startSession(who, fp);
+  await audit(who === "owner" ? "Owner" : `Staff ${email}`, "Signed in");
   redirect("/admin");
 }
 
 export async function logoutAction() {
+  await audit(await getAdmin(), "Signed out");
   await endSession();
   redirect("/admin");
-}
-
-export async function deleteEnquiryAction(formData: FormData) {
-  if (!(await isAdmin())) redirect("/admin");
-  const pathname = formData.get("pathname");
-  if (typeof pathname === "string" && isValidPathname(pathname)) {
-    await deleteEnquiry(pathname);
-    revalidatePath("/admin");
-  }
 }

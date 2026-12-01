@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, ExternalLink, Phone } from "lucide-react";
 import { SNAPSHOT_DATE } from "@/data/vehicles";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
-import { vehicleTitle } from "@/lib/stock/types";
+import { isFeatured, vehicleTitle } from "@/lib/stock/types";
 import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
@@ -16,7 +16,11 @@ import { Tag } from "@/components/ui/Notice";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { ShareButtons } from "@/components/vehicles/ShareButtons";
 import { SaveButton } from "@/components/vehicles/SaveButton";
+import { CompareButton } from "@/components/vehicles/CompareButton";
+import { RecentTracker, RecentlyViewed } from "@/components/vehicles/RecentlyViewed";
 import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
 import { formatDate } from "@/lib/format";
 
@@ -46,6 +50,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
   const title = vehicleTitle(v);
   const similar = await getSimilarCards(v.slug, 3);
   const sold = v.status === "sold";
+  const reserved = v.status === "reserved";
   const pageUrl = `${siteUrl}/vehicles/${v.slug}`;
   const specs: [string, string][] = [
     ["Year", String(v.year)],
@@ -66,6 +71,8 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
 
   return (
     <>
+      <JsonLd data={vehicleLd(v)} />
+      <JsonLd data={breadcrumbLd([["Home", "/"], ["Vehicles", "/vehicles"], [title, `/vehicles/${v.slug}`]])} />
       <div className="container-luxe pt-32 sm:pt-36 lg:pt-40">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-4 text-xs text-silver">
           <Link href="/vehicles" className="inline-flex items-center gap-2 hover:text-white">
@@ -89,7 +96,14 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               It is no longer available. See similar vehicles below or ask the team to source a match.
             </Notice>
           )}
+          {reserved && (
+            <Notice title="This vehicle is reserved" className="mb-6">
+              A buyer has reserved it. You can still enquire in case the sale does not go through, or ask the team about similar vehicles.
+            </Notice>
+          )}
           <div className="flex flex-wrap gap-2">
+            {reserved && <Tag className="border-amber-300 text-amber-200">Reserved</Tag>}
+            {isFeatured(v) && <Tag className="border-white text-white">Featured</Tag>}
             {v.source !== "vozilo" && <Tag className="border-white text-white">{v.source === "dealer" ? "Dealer listing" : "Private seller"}</Tag>}
             <Tag>{v.condition}</Tag>
             {v.duty && <Tag>{v.duty}</Tag>}
@@ -151,7 +165,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           )}
           <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
             <ShareButtons url={pageUrl} title={title} />
-            <SaveButton slug={v.slug} title={title} variant="detail" />
+            <div className="flex flex-wrap gap-2">
+              <CompareButton slug={v.slug} title={title} variant="detail" />
+              <SaveButton slug={v.slug} title={title} variant="detail" />
+            </div>
           </div>
         </div>
       </section>
@@ -256,6 +273,10 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           </ul>
         </div>
       </section>
+      <RecentTracker slug={v.slug} />
+      <div className="pt-20">
+        <RecentlyViewed exclude={v.slug} />
+      </div>
       {!sold && (
         <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
       )}

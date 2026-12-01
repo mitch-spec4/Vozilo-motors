@@ -12,7 +12,7 @@ export async function getPublishedVehicles(): Promise<Vehicle[]> {
   "use cache";
   cacheTag("stock");
   cacheLife("hours");
-  return (await readAllStock()).filter((v) => v.status === "published").sort(byNewest);
+  return (await readAllStock()).filter((v) => v.status === "published" || v.status === "reserved").sort(byNewest);
 }
 
 export async function getPublishedCards(): Promise<VehicleCardData[]> {
@@ -22,13 +22,13 @@ export async function getPublishedCards(): Promise<VehicleCardData[]> {
   return (await getPublishedVehicles()).map(toCard);
 }
 
-/** A listing that is live or marked sold (sold shows a notice). Anything else is not public. */
+/** A listing that is live, reserved or marked sold (each shows its own notice). Anything else is not public. */
 export async function getPublicVehicle(slug: string): Promise<Vehicle | null> {
   "use cache";
   cacheTag("stock");
   cacheLife("hours");
   const v = await readStock(slug);
-  return v && (v.status === "published" || v.status === "sold") ? v : null;
+  return v && (v.status === "published" || v.status === "reserved" || v.status === "sold") ? v : null;
 }
 
 /** Flagged listings first, topped up with the highest-priced ones. */

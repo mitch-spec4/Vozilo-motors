@@ -4,10 +4,18 @@ import { useActionState } from "react";
 import { Loader2 } from "lucide-react";
 import { loginAction, type LoginState } from "./actions";
 
+const field = "h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none";
+
 export function LoginForm() {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {});
   return (
-    <form action={action} className="mx-auto mt-10 max-w-sm space-y-5">
+    <form action={action} className="mx-auto mt-10 max-w-sm space-y-5 text-left">
+      <div>
+        <label htmlFor="admin-email" className="mb-2 block text-xs font-semibold text-silver">
+          Staff email <span className="font-normal text-mist">(leave empty for the owner password)</span>
+        </label>
+        <input id="admin-email" name="email" type="email" autoComplete="username" className={field} />
+      </div>
       <div>
         <label htmlFor="admin-password" className="mb-2 block text-xs font-semibold text-silver">
           Password
@@ -20,7 +28,7 @@ export function LoginForm() {
           autoComplete="current-password"
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "admin-password-error" : undefined}
-          className="h-12 w-full rounded-xl border border-white/10 bg-ink px-4 text-sm text-white focus:border-white/50 focus:outline-none"
+          className={field}
         />
         {state.error && (
           <p id="admin-password-error" role="alert" className="mt-2 text-xs text-red-300">
