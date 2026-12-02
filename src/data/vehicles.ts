@@ -8,10 +8,16 @@ export { vehicleTitle } from "@/lib/stock/types";
 
 const img = (id: string, i = 0) => `gen:${id}-${i}`;
 
+/**
+ * Category tiles only ever illustrate a body style in general, never a specific listing, so real photography
+ * is safe to use here (unlike a numbered vehicle listing, which must not show a photo of a different real
+ * car). The three real photos are public-domain/CC0 from Wikimedia Commons — see public/images/scenes/SOURCES.md.
+ * Wagon and Pickup keep generated art: the only CC0 options found were a stylistic mismatch for the brand.
+ */
 export const bodyTypes: { value: BodyType; label: string; image: string; blurb: string }[] = [
-  { value: "SUV", label: "SUVs & 4x4", image: img("toyota-land-cruiser-prado-97543162"), blurb: "Land Cruiser, Prado, Pajero and more" },
-  { value: "Hatchback", label: "Hatchbacks", image: img("nissan-note-79156832"), blurb: "Efficient city companions" },
-  { value: "Saloon", label: "Saloons", image: img("nissan-sylphy-43218657"), blurb: "Comfortable everyday saloons" },
+  { value: "SUV", label: "SUVs & 4x4", image: "/images/scenes/suv-landcruiser.jpg", blurb: "Land Cruiser, Prado, Pajero and more" },
+  { value: "Hatchback", label: "Hatchbacks", image: "/images/scenes/hatchback.jpg", blurb: "Efficient city companions" },
+  { value: "Saloon", label: "Saloons", image: "/images/scenes/saloon-sedan.jpg", blurb: "Comfortable everyday saloons" },
   { value: "Wagon", label: "Wagons", image: img("toyota-fielder-43502716"), blurb: "Space for family and business" },
   { value: "Pickup", label: "Pickups", image: img("ford-ranger-69853402"), blurb: "Built for work" },
 ];

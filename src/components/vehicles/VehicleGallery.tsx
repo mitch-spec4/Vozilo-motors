@@ -5,8 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
 import { SceneImage } from "@/components/ui/PlaceholderPhoto";
+import type { BodyType } from "@/lib/stock/types";
 
-export function VehicleGallery({ images, name }: { images: string[]; name: string }) {
+export function VehicleGallery({ images, name, body, colour }: { images: string[]; name: string; body?: BodyType; colour?: string }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const count = images.length;
@@ -70,6 +71,9 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
               priority={index === 0}
               sizes="(min-width: 1024px) 60vw, 100vw"
               className="select-none object-cover"
+              variant="vehicle"
+              body={body}
+              colour={colour}
             />
           </motion.div>
         </AnimatePresence>
@@ -108,7 +112,7 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
                   i === index ? "border-white opacity-100" : "border-transparent opacity-50 hover:opacity-90",
                 )}
               >
-                <SceneImage src={src} alt="" fill sizes="160px" className="object-cover" />
+                <SceneImage src={src} alt="" fill sizes="160px" className="object-cover" variant="vehicle" body={body} colour={colour} />
               </button>
             </li>
           ))}
@@ -155,6 +159,9 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
                   fill
                   sizes="100vw"
                   className="select-none object-contain"
+                  variant="vehicle"
+                  body={body}
+                  colour={colour}
                 />
               </motion.div>
               {count > 1 && (
