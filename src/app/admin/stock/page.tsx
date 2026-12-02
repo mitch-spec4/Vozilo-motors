@@ -110,7 +110,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/stock
           <li key={v.slug} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-4 sm:p-5">
             <div className="flex flex-wrap items-center gap-4 sm:flex-nowrap">
               <div className="relative aspect-[4/3] w-28 shrink-0 overflow-hidden rounded-lg bg-carbon">
-                <SceneImage src={v.images[0]} alt="" fill sizes="112px" className="object-cover" />
+                <SceneImage src={v.images[0]} alt="" fill sizes="112px" className="object-cover" variant="vehicle" body={v.body} colour={v.colour} />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{vehicleTitle(v)}</p>
