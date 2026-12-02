@@ -1,47 +1,48 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { scenes } from "@/data/vehicles";
 import { business } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description:
-    "Vozilo Motors Ltd imports and sells vehicles from Japan, the UK, Germany, Dubai, South Africa and Thailand, and imports and sells on behalf of clients. Based in Kilimani, Nairobi.",
+  description: `${business.name} sources, imports and sells vehicles, and imports and sells on behalf of clients, from Nairobi.`,
 };
 
 const sources = ["Japan", "UK", "Germany", "Dubai", "South Africa", "Thailand"];
 
 const values = [
   { title: "We listen", body: "Understanding what you need before recommending a vehicle." },
-  { title: "Competitive prices", body: "Pricing that the team aims to keep competitive for buyers." },
-  { title: "Customer service", body: "A team of experienced professionals committed to customer satisfaction." },
-  { title: "Ethical business", body: "Ethical practice, with continued support for each other and teamwork." },
+  { title: "Fair pricing", body: "Pricing the team works to keep competitive for buyers." },
+  { title: "Customer service", body: "A team committed to customer satisfaction, start to finish." },
+  { title: "Ethical business", body: "Ethical practice, with honest dealing and clear communication." },
 ];
 
 const photos = [
-  { src: "/images/site/about-1.jpg", alt: "Front of a dark BMW sports saloon" },
-  { src: "/images/site/about-2.jpg", alt: "Driver at the wheel of a car" },
-  { src: "/images/site/about-3.jpg", alt: "Smiling woman holding a card from a convertible" },
-  { src: "/images/site/about-4.jpg", alt: "Close-up of a car speedometer" },
+  { src: "gen:about-1", alt: "" },
+  { src: "gen:about-2", alt: "" },
+  { src: "gen:about-3", alt: "" },
+  { src: "gen:about-4", alt: "" },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const settings = await getSiteSettings();
   return (
     <>
       <PageHero
         eyebrow="About us"
         title={
           <>
-            Welcome to <em className="text-silver">Vozilo Motors</em>
+            Welcome to <em className="text-silver">{business.name}</em>
           </>
         }
-        intro="Vozilo Motors welcomes you as a buyer. Your satisfaction is the dealership's stated priority."
+        intro={`${business.name} welcomes you as a buyer. Your satisfaction is our priority.`}
         image={scenes.cx5}
-        imageAlt="Black Mazda CX-5 from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "About us" }]}
       />
 
@@ -51,25 +52,17 @@ export default function AboutPage() {
             <SectionHeading
               eyebrow="Who we are"
               title="A Nairobi dealership that imports, sells and sells on behalf"
-              intro={
-                <>
-                  Vozilo Motors Limited, formerly known as Kegeco International Limited, was started in 2013 under the
-                  laws of Kenya. It deals in importation on behalf, importation and sales, and sales on behalf, among
-                  other services.
-                </>
-              }
+              intro={settings.about.intro}
             />
             <p className="mt-8 max-w-2xl leading-relaxed text-silver">
-              The dealership is on Ralph Bunche Road, a few metres from Nairobi Hospital in Kilimani. Its listings
-              include vehicles from overseas sellers as well as in-country sellers.
+              Our listings include vehicles from overseas sellers as well as in-country sellers.
             </p>
-            <p className="mt-4 text-xs text-mist">Company history as published in the Vozilo Motors blog.</p>
           </div>
           <Reveal>
             <ul className="mx-auto grid max-w-[28rem] grid-cols-2 gap-3 sm:gap-4">
               {photos.map((p, i) => (
                 <li key={p.src} className={i % 2 === 1 ? "mt-8" : ""}>
-                  <Image
+                  <SceneImage
                     src={p.src}
                     alt={p.alt}
                     width={228}
@@ -119,11 +112,7 @@ export default function AboutPage() {
 
       <section className="py-24 sm:py-32">
         <div className="container-luxe">
-          <SectionHeading
-            eyebrow="Why choose us"
-            title="What the team says it stands for"
-            intro="Values taken from the About Us page of the existing Vozilo Motors website."
-          />
+          <SectionHeading eyebrow="Why choose us" title="What the team stands for" />
           <ul className="mt-14 grid gap-px overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
             {values.map((v, i) => (
               <Reveal as="li" key={v.title} delay={i * 0.06} className="bg-ink p-8">
@@ -138,7 +127,7 @@ export default function AboutPage() {
 
       <section className="border-t hairline py-24 text-center sm:py-28">
         <div className="container-luxe">
-          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us in Kilimani" intro={business.addressShort} />
+          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us" intro={business.addressShort} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/contact">Contact us</ButtonLink>
             <ButtonLink href="/vehicles" variant="outline">

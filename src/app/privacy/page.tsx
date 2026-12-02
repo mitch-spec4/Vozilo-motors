@@ -138,9 +138,9 @@ export default function PrivacyPage() {
             Privacy <em className="text-silver">notice</em>
           </>
         }
-        intro="How this concept website handles the details you enter into its forms."
+        intro="How this website handles the details you enter into its forms."
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Privacy" }]}
       />
       <section className="py-20 sm:py-28">
@@ -148,8 +148,8 @@ export default function PrivacyPage() {
           <div className="mx-auto max-w-2xl">
             <Notice title="Plain-language summary">
               {live
-                ? "Enquiries are emailed to Vozilo Motors and kept privately for a limited time."
-                : "This is a demo. What you submit stays in the site owner's private inbox and is not sent to Vozilo Motors."}
+                ? `Enquiries are emailed to ${business.name} and kept privately for a limited time.`
+                : "This is a demo. What you submit stays in the site owner's private inbox and is not emailed to the team."}
             </Notice>
             <div className="mt-12 space-y-12">
               {sections.map((s) => (

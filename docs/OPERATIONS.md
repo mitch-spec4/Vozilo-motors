@@ -10,17 +10,21 @@ Set these in the Vercel project (Settings → Environment Variables). Mark secre
 | `ADMIN_PASSWORD` | owner sign-in to `/admin` | Long and random. Staff use their own accounts |
 | `SESSION_SECRET` | sessions, newsletter links, password-reset links, M-Pesa callback address | 32+ random characters. Changing it signs everyone out and changes the M-Pesa callback address |
 | `NEXT_PUBLIC_SITE_URL` | absolute links, sitemap, M-Pesa callbacks | The public **https** address |
-| `FORMS_DELIVERY` | enquiry wording | `demo` (default) or `live`. Use `live` only once Vozilo Motors has authorised this site to receive enquiries |
+| `FORMS_DELIVERY` | enquiry wording | `demo` (default) or `live`. Use `live` only once the business is ready to receive enquiries through the live inbox |
 | `FORMS_RETENTION_DAYS` | leads and enquiries | Default 90, maximum 730 |
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL` | any email: customer messages, newsletter, password reset | From address must belong to a domain verified in Resend |
 | `FORMS_TO_EMAIL` | emailing enquiries to the team | Comma-separated. Required for `live` delivery |
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | M-Pesa STK Push | All four together switch from *simulation* to *sandbox* |
 | `MPESA_ENV` | real payments | `production` switches from sandbox to **live**. See section 2 |
 | `CRON_SECRET` | nightly backup | Any long random string. Vercel sends it to the cron endpoint |
-| `ALLOW_INDEXING` | search engines | `true` only after Vozilo Motors has approved this site. Until then every page is `noindex` and `robots.txt` blocks everything |
+| `ALLOW_INDEXING` | search engines | `true` once the site is ready to launch. Until then every page is `noindex` and `robots.txt` blocks everything |
 | `NEXT_PUBLIC_PRIVACY_CONTACT` | privacy page | Optional address for data-protection requests; without it the page points to the contact form |
 
-Without a storage token (for example a local `next build`) the site serves the built-in listing snapshot read-only and forms report that they cannot save.
+Without a storage token (for example a local `next build`) the site serves the built-in sample catalogue read-only and forms report that they cannot save.
+
+Business name, phone, email, address, opening hours, social links, logo, homepage text, page copy, FAQs and an
+announcement banner are set from **Admin → Settings** (`src/lib/settings/site.ts`), not environment variables; they
+apply within the hour, or immediately after the next deployment.
 
 ## 2. Integrations
 
@@ -41,7 +45,7 @@ The code supports three modes and always shows which one is active (Payments pag
 
 **How a payment is protected**: the callback address contains a secret; the amount in the callback must equal the amount requested; a success is confirmed with Safaricom's status query before anything is marked paid; the effect (feature a listing, start a plan) happens exactly once however many confirmations arrive; a pending payment is also re-checked every few seconds while the member waits.
 
-**Going live is the business's decision.** It needs the business's own Paybill or Till, its own passkey and credentials, and Safaricom's go-live approval. Do not enable it with anyone else's credentials, and do not point it at Paybill 7047459 (published by Vozilo Motors) unless Vozilo Motors has authorised this site to take payments.
+**Going live is the business's decision.** It needs the business's own Paybill or Till, its own passkey and credentials, and Safaricom's go-live approval. Do not enable it with anyone else's credentials.
 
 ### Vercel Cron
 `vercel.json` calls `/api/cron/backup` nightly at 02:00 UTC. It refuses to run unless `CRON_SECRET` is set and sent.
@@ -72,16 +76,16 @@ Implemented: signed HttpOnly session cookies (SameSite Strict for staff, Lax for
 
 Owner responsibilities (not something code can do):
 
-- Register with the Office of the Data Protection Commissioner if the business requires it, appoint a privacy contact, and have the Terms and Privacy notice reviewed by a lawyer (both are drafts written for this concept site).
+- Register with the Office of the Data Protection Commissioner if the business requires it, appoint a privacy contact, and have the Terms and Privacy notice reviewed by a lawyer (both are starter drafts).
 - Personal data is stored on Vercel's infrastructure outside Kenya (the Blob store is in `iad1`). Decide, with legal advice, whether that is acceptable and how to document it; choose a different region if needed.
 - Answer data requests (access, correction, deletion): Members can download and delete their own data; for others use Leads, Members and Backup.
 - Keep `ADMIN_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET` and the M-Pesa credentials private, rotate them if exposed, and turn on 2-factor sign-in for Vercel and GitHub.
-- The photographs and logo come from vozilo.co.ke and belong to Vozilo Motors. Keep the repository private and get written permission before publishing the site.
+- Sample vehicle photos are generated placeholders, not real photographs — upload the business's own photos before launch. Keep the repository private until then.
 
 ## 6. Launch checklist (what needs credentials or approval)
 
-1. Written approval from Vozilo Motors to publish this site (name, logo, photos). Then `ALLOW_INDEXING=true`, and review the "independent concept" notices.
-2. Resend account and verified domain (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`), then `FORMS_DELIVERY=live` if Vozilo wants enquiries delivered to them.
+1. Real branding and content: business details in Admin → Settings, a logo, and real vehicles with real photos in Admin → Stock. Then `ALLOW_INDEXING=true`.
+2. Resend account and verified domain (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`), then `FORMS_DELIVERY=live` once the business wants enquiries emailed to them.
 3. M-Pesa: sandbox first, then the business's own live credentials and Safaricom approval.
 4. Strong `ADMIN_PASSWORD`, `SESSION_SECRET`, `CRON_SECRET`; staff accounts instead of sharing the owner password.
 5. Legal review of Terms and Privacy; privacy contact; ODPC registration if required.

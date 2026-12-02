@@ -22,7 +22,7 @@ export async function saveEmailAction(fd: FormData) {
   const from = str(fd, "from");
   const to = str(fd, "to").split(",").map((s) => s.trim()).filter(Boolean);
   if (!/^re_[A-Za-z0-9_-]{16,}$/.test(apiKey)) back("error", "Paste the API key from Resend. It starts with re_.");
-  if (!FROM.test(from)) back("error", "Enter the From address, for example: Vozilo Motors <noreply@yourdomain.com>");
+  if (!FROM.test(from)) back("error", "Enter the From address, for example: HJN Motors <noreply@yourdomain.com>");
   if (to.length > 10 || to.some((e) => !EMAIL.test(e))) back("error", "Check the addresses that should receive enquiries: comma-separated, up to 10.");
   await saveEmailSettings({ apiKey, from, to });
   await audit(admin, "Updated email settings", from, `${to.length} recipient(s)`);
@@ -34,7 +34,7 @@ export async function testEmailAction(fd: FormData) {
   const to = str(fd, "to");
   if (!EMAIL.test(to)) back("error", "Enter the address to send the test to.");
   const demo = getDeliveryMode() === "demo";
-  const r = await sendEmail({ to, subject: "Test email from your website", text: `If you can read this, email is working.${demo ? "\n\nThis site is in demo mode: enquiries are not sent to Vozilo Motors yet." : ""}` });
+  const r = await sendEmail({ to, subject: "Test email from your website", text: `If you can read this, email is working.${demo ? "\n\nThis site is in demo mode: enquiries are not emailed to the team yet." : ""}` });
   await audit(admin, "Sent a test email", to, r);
   back(r === "sent" ? "saved" : "error", r === "sent" ? `Test email sent to ${to}. Check the inbox (and spam).` : r === "not-configured" ? "Nothing is set up yet, so no email was sent." : "The provider refused the email. Check the key, the From address and that the domain is verified.");
 }

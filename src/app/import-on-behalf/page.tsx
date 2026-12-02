@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Mail, Phone } from "lucide-react";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 import { scenes } from "@/data/vehicles";
 import { getPublishedCards } from "@/lib/stock/queries";
 import { business } from "@/lib/site";
@@ -15,8 +15,7 @@ import { VehicleCard } from "@/components/vehicles/VehicleCard";
 
 export const metadata: Metadata = {
   title: "Import on Behalf",
-  description:
-    "Vozilo Motors imports cars on behalf of clients from Japan, Singapore, Thailand and the UK—quotation, payment, shipping, clearing and delivery to your door.",
+  description: `${business.name} imports cars on behalf of clients from Japan, Singapore, Thailand and the UK—quotation, payment, shipping, clearing and delivery to your door.`,
 };
 
 const markets = ["Japan", "Singapore", "Thailand", "United Kingdom"];
@@ -34,7 +33,7 @@ export default async function ImportPage() {
         }
         intro="We import cars on behalf of clients, helping you get quality while saving on cost. Choose from ready-for-import cars, or give us the specification and we will search, import, clear and deliver it to your doorstep."
         image={scenes.headlight}
-        imageAlt="Toyota Land Cruiser Prado headlight, from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Import on behalf" }]}
       >
         <div className="flex flex-wrap gap-3">
@@ -58,9 +57,9 @@ export default async function ImportPage() {
 
       <section className="container-luxe pt-16 sm:pt-24">
         <Reveal className="overflow-hidden rounded-[1.5rem]">
-          <Image
-            src="/images/site/import-behalf.jpg"
-            alt="Container ship carrying vehicles, from the Vozilo Motors import on behalf page"
+          <SceneImage
+            src="gen:import-behalf"
+            alt=""
             width={1200}
             height={378}
             sizes="(min-width: 1536px) 85rem, 100vw"
@@ -75,7 +74,7 @@ export default async function ImportPage() {
             <SectionHeading
               eyebrow="The process"
               title="Four steps from shortlist to your doorstep"
-              intro="Based in Kilimani along Ralph Bunche Road, Vozilo Motors handles each stage of the importation, from sourcing to clearing at the port of Mombasa."
+              intro={`Based in Nairobi, ${business.name} handles each stage of the importation, from sourcing to clearing at the port of Mombasa.`}
             />
           </div>
           <ProcessTimeline
@@ -101,13 +100,13 @@ export default async function ImportPage() {
                     <p>
                       To get an invoice, contact the sales team on{" "}
                       <a className="text-white underline underline-offset-4" href={business.phoneHref}>
-                        0723 75 75 75
+                        {business.phoneDisplay}
                       </a>
                       , write to{" "}
                       <a className="text-white underline underline-offset-4" href={`mailto:${business.email}`}>
                         {business.email}
                       </a>{" "}
-                      or visit the Vozilo Motors Ltd offices along Ralph Bunche Road.
+                      or visit the {business.legalName} offices.
                     </p>
                   </>
                 ),
@@ -162,7 +161,7 @@ export default async function ImportPage() {
               tone="light"
               eyebrow="Import enquiry"
               title="Tell us about the car you want"
-              intro="Share the make, model and budget. A quotation always comes from the Vozilo sales team directly."
+              intro="Share the make, model and budget. A quotation always comes from the sales team directly."
             />
             <ul className="mt-10 space-y-4 text-sm">
               <li>

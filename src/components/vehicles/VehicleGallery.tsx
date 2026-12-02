@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export function VehicleGallery({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0);
@@ -63,13 +63,12 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
             onDragEnd={onSwipe}
             className={cn("absolute inset-0", count > 1 && "cursor-grab active:cursor-grabbing")}
           >
-            <Image
+            <SceneImage
               src={images[index]}
               alt={`${name} — photograph ${index + 1} of ${count}`}
               fill
               priority={index === 0}
               sizes="(min-width: 1024px) 60vw, 100vw"
-              draggable={false}
               className="select-none object-cover"
             />
           </motion.div>
@@ -109,13 +108,12 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
                   i === index ? "border-white opacity-100" : "border-transparent opacity-50 hover:opacity-90",
                 )}
               >
-                <Image src={src} alt="" fill sizes="160px" className="object-cover" />
+                <SceneImage src={src} alt="" fill sizes="160px" className="object-cover" />
               </button>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-mist">Photographs from the vehicle&apos;s listing on vozilo.co.ke.</p>
 
       <AnimatePresence>
         {open && (
@@ -151,12 +149,11 @@ export function VehicleGallery({ images, name }: { images: string[]; name: strin
                 dragElastic={0.18}
                 onDragEnd={onSwipe}
               >
-                <Image
+                <SceneImage
                   src={images[index]}
                   alt={`${name} — photograph ${index + 1} of ${count}`}
                   fill
                   sizes="100vw"
-                  draggable={false}
                   className="select-none object-contain"
                 />
               </motion.div>

@@ -13,8 +13,7 @@ import { saleFields } from "@/lib/forms/definitions";
 
 export const metadata: Metadata = {
   title: "Sale on Behalf",
-  description:
-    "Sell your car through Vozilo Motors in Kilimani, Nairobi. Submit your vehicle details and let the team present it to buyers.",
+  description: `Sell your car through ${business.name} in Nairobi. Submit your vehicle details and let the team present it to buyers.`,
 };
 
 const benefits = [
@@ -36,7 +35,7 @@ const benefits = [
   {
     icon: ShieldCheck,
     title: "A central location",
-    body: "Viewings can be arranged through an established dealership in Kilimani.",
+    body: "Viewings can be arranged through an established dealership in Nairobi.",
   },
 ];
 
@@ -47,17 +46,17 @@ export default function SalePage() {
         eyebrow="Sale on behalf"
         title={
           <>
-            Sell your car <em className="text-silver">with Vozilo</em>
+            Sell your car <em className="text-silver">with us</em>
           </>
         }
-        intro="Vozilo Motors sells vehicles on behalf of their owners. Share your car's details and the team will be in touch to discuss listing it."
+        intro={`${business.name} sells vehicles on behalf of their owners. Share your car's details and the team will be in touch to discuss listing it.`}
         image={scenes.landCruiserBeige}
-        imageAlt="Toyota Land Cruiser ZX from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Sale on behalf" }]}
       >
         <div className="flex flex-wrap gap-3">
           <ButtonLink href="#submit-vehicle">Submit your vehicle</ButtonLink>
-          <ButtonLink href={whatsappUrl("Hello Vozilo Motors, I'd like to sell my car through you.")} variant="outline">
+          <ButtonLink href={whatsappUrl("Hello, I'd like to sell my car through you.")} variant="outline">
             Ask on WhatsApp
           </ButtonLink>
         </div>
@@ -68,7 +67,7 @@ export default function SalePage() {
           <SectionHeading
             eyebrow="Why sell through a dealer"
             title="Less hassle, better presentation"
-            intro="The live Vozilo website advertises that you can sell your car for free. Featured placement is available at an extra cost."
+            intro="Posting your car for sale is free. Featured placement, so it stays at the top of its category, is available at an extra cost."
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (
@@ -87,8 +86,8 @@ export default function SalePage() {
           <div>
             <SectionHeading eyebrow="How it works" title="From submission to sale" />
             <Notice className="mt-10" title="Process to be confirmed">
-              The live website does not publish a detailed sale-on-behalf process, commission or terms. The steps here
-              are a proposed outline for Vozilo Motors to confirm.
+              This is a starter outline — adjust it in Admin → Settings → Pages once the dealership&apos;s own process,
+              commission and terms are decided.
             </Notice>
           </div>
           <ProcessTimeline
@@ -127,7 +126,7 @@ export default function SalePage() {
         <div className="container-luxe">
           <SectionHeading align="center" eyebrow="Ready when you are" title="Talk to the sales team today" />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <ButtonLink href={whatsappUrl("Hello Vozilo Motors, I'd like to sell my car through you.")}>WhatsApp us</ButtonLink>
+            <ButtonLink href={whatsappUrl("Hello, I'd like to sell my car through you.")}>WhatsApp us</ButtonLink>
             <ButtonLink href="/contact" variant="outline">
               Contact details
             </ButtonLink>

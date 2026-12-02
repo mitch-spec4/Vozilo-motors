@@ -1,49 +1,33 @@
 /**
- * Business information for the concept redesign.
+ * Business information for HJN Motors.
  *
- * Everything in `business` was taken from the public website (vozilo.co.ke) at the time of the
- * redesign. Anything that could not be verified is kept in `needsConfirmation` so it can be shown
- * with a clear label instead of being presented as fact.
+ * These are starter defaults for a new dealership site, not a real company's real details. Replace every
+ * value below from **Admin → Settings → Business** once the site is live — nothing here should stay as
+ * shipped. `getSiteSettings()` (see `./settings/site`) overlays anything saved there on top of this file.
  */
 
 export const business = {
-  name: "Vozilo Motors",
-  legalName: "Vozilo Motors Ltd",
-  phoneDisplay: "+254 723 757 575",
-  phoneHref: "tel:+254723757575",
-  whatsappNumber: "254723757575",
-  email: "csd@vozilo.co.ke",
-  dealersEmail: "dealers@vozilo.co.ke",
-  dealersPhoneDisplay: "0720 026 026",
-  dealersPhoneHref: "tel:+254720026026",
-  addressLines: [
-    "Along Ralph Bunche Road, near the junction of Bishop Road",
-    "A few metres from Nairobi Hospital",
-    "Kilimani, Nairobi, Kenya",
-  ],
-  addressShort: "Ralph Bunche Road, Kilimani, Nairobi",
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Ralph+Bunche+Road+and+Bishop+Road%2C+Kilimani%2C+Nairobi",
-  facebookUrl: "https://www.facebook.com/vozilo.co.kee/",
-  liveSite: "https://vozilo.co.ke/",
+  name: "HJN Motors",
+  legalName: "HJN Motors Ltd",
+  tagline: "Premium vehicles, honestly presented",
+  phoneDisplay: "+254 700 000 000",
+  phoneHref: "tel:+254700000000",
+  whatsappNumber: "254700000000",
+  email: "info@hjnmotors.co.ke",
+  partnershipsEmail: "partnerships@hjnmotors.co.ke",
+  addressLines: ["HJN Motors Showroom", "Nairobi, Kenya"],
+  addressShort: "Nairobi, Kenya",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nairobi%2C+Kenya",
+  facebookUrl: "",
+  instagramUrl: "",
   payment: {
-    paybill: "7047459",
+    paybill: "",
     accountNumber: "Your phone number",
     featured30Days: 1200,
     featured15Days: 900,
   },
 } as const;
 
-/** Details published inconsistently (or not at all) on the live site. */
-export const needsConfirmation = {
-  dealerAltPhones:
-    "The live site lists a second dealer line as 0732 022 022 on one page and 0733 026 026 on another.",
-} as const;
-
-/**
- * This site is an unofficial concept, so it asks search engines to stay away. Once Vozilo Motors has approved it, set
- * ALLOW_INDEXING=true (and redeploy) to let it be indexed.
- */
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

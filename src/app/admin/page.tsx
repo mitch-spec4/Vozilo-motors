@@ -111,7 +111,7 @@ async function AdminContent({ searchParams }: { searchParams: PageProps<"/admin"
           <p className="eyebrow text-mist">Leads &amp; requests</p>
           <h1 className="mt-3 font-display text-5xl">Leads</h1>
           <p className="mt-3 max-w-xl text-sm text-silver">
-            Mode: <strong className="text-white">{mode === "live" ? "live (emailed to Vozilo)" : "demo (not sent to Vozilo)"}</strong>. Leads are deleted automatically{" "}
+            Mode: <strong className="text-white">{mode === "live" ? "live (emailed to the team)" : "demo (not emailed yet)"}</strong>. Leads are deleted automatically{" "}
             {getRetentionDays()} days after their last update.
           </p>
         </div>

@@ -16,5 +16,5 @@ export async function GET() {
     const byLabel = new Map(i.fields.map((f) => [f.label, f.value]));
     return [i.id, i.receivedAt, i.label, i.vehicle?.title ?? "", i.mode, i.email, statusLabel[lead.status], lead.assigneeName ?? "", lead.followUp ?? "", lead.quote?.amount ?? "", ...columns.map((c) => byLabel.get(c) ?? "")];
   });
-  return csvResponse("vozilo-leads", [header, ...rows]);
+  return csvResponse("leads", [header, ...rows]);
 }

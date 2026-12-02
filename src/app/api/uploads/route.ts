@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   // Listing photos need a signed-in member or staff. Photos for a sale-on-behalf request may come from anyone, but only a few.
   const request = new URL(req.url).searchParams.get("scope") === "request";
-  const key = request ? "requests" : (await getAdmin())?.perms.includes("stock") ? "vozilo" : await currentUserId();
+  const key = request ? "requests" : (await getAdmin())?.perms.includes("stock") ? "house" : await currentUserId();
   if (!key) return json({ error: "Please sign in to upload photos." }, 401);
 
   const limit = rateLimit(`upload:${key}:${clientIp(req.headers)}`, request ? 10 : 60, 10 * 60 * 1000);

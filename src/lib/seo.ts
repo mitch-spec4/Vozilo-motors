@@ -1,6 +1,7 @@
 import type { Post } from "@/data/posts";
 import { allowIndexing, business, siteUrl } from "./site";
 import { vehicleTitle, type Vehicle } from "./stock/types";
+import { isPlaceholder } from "@/components/ui/PlaceholderPhoto";
 
 /** Structured data (schema.org). Only facts that are on the page or in the listing are included; nothing is invented. */
 const abs = (path: string) => new URL(path, siteUrl).toString();
@@ -9,12 +10,12 @@ const ctx = { "@context": "https://schema.org" } as const;
 export const websiteLd = () => ({
   ...ctx,
   "@type": "WebSite",
-  name: "Vozilo Motors (concept redesign)",
+  name: business.name,
   url: siteUrl,
   potentialAction: { "@type": "SearchAction", target: `${siteUrl}/search?q={search_term_string}`, "query-input": "required name=search_term_string" },
 });
 
-/** Describes the dealership itself, so it is only published once the owner has switched indexing on (i.e. Vozilo approved this site). */
+/** Describes the dealership itself, so it is only published once indexing is switched on. */
 export const dealerLd = () =>
   allowIndexing
     ? {
@@ -24,8 +25,8 @@ export const dealerLd = () =>
         url: siteUrl,
         telephone: business.phoneDisplay,
         email: business.email,
-        address: { "@type": "PostalAddress", streetAddress: business.addressLines[0], addressLocality: "Kilimani, Nairobi", addressCountry: "KE" },
-        sameAs: [business.facebookUrl],
+        address: { "@type": "PostalAddress", streetAddress: business.addressLines[0], addressLocality: "Nairobi", addressCountry: "KE" },
+        ...(business.facebookUrl ? { sameAs: [business.facebookUrl] } : {}),
       }
     : null;
 
@@ -44,7 +45,7 @@ export const vehicleLd = (v: Vehicle) => ({
   fuelType: v.fuel,
   vehicleTransmission: v.transmission,
   itemCondition: `https://schema.org/${v.condition === "New" ? "NewCondition" : "UsedCondition"}`,
-  image: v.images.slice(0, 6).map(abs),
+  ...(v.images.some((i) => !isPlaceholder(i)) ? { image: v.images.filter((i) => !isPlaceholder(i)).slice(0, 6).map(abs) } : {}),
   ...(v.mileage !== null ? { mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileage, unitCode: "KMT" } } : {}),
   ...(v.engineCc ? { vehicleEngine: { "@type": "EngineSpecification", engineDisplacement: { "@type": "QuantitativeValue", value: v.engineCc, unitCode: "CMQ" } } } : {}),
   ...(v.price !== null ? { offers: { "@type": "Offer", price: v.price, priceCurrency: "KES", availability: `https://schema.org/${availability[v.status]}`, url: abs(`/vehicles/${v.slug}`) } } : {}),
@@ -56,9 +57,9 @@ export const articleLd = (p: Post) => ({
   headline: p.title,
   description: p.excerpt,
   datePublished: p.date,
-  image: abs(p.image),
+  ...(isPlaceholder(p.image) ? {} : { image: abs(p.image) }),
   mainEntityOfPage: abs(`/blog/${p.slug}`),
-  author: { "@type": "Organization", name: p.sourceUrl ? business.name : "Vozilo Motors concept site team" },
+  author: { "@type": "Organization", name: business.name },
 });
 
 export const breadcrumbLd = (trail: [name: string, path: string][]) => ({

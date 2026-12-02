@@ -67,8 +67,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/blog"
           ))}
         </ul>
       )}
-      <h2 className="mt-14 font-display text-3xl">Reproduced from vozilo.co.ke</h2>
-      <p className="mt-2 text-sm text-silver">These {reproduced.length} articles keep their original wording and cannot be edited here.</p>
+      <h2 className="mt-14 font-display text-3xl">Starter articles</h2>
+      <p className="mt-2 text-sm text-silver">
+        These {reproduced.length} articles ship with the site and cannot be edited here — change their wording in <code className="rounded bg-white/10 px-1.5 py-0.5">src/data/posts.ts</code> and
+        redeploy, or write a new article above to replace one.
+      </p>
       <ul className="mt-4 space-y-2 text-sm text-silver">
         {reproduced.map((p) => (
           <li key={p.slug}>

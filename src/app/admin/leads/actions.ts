@@ -31,7 +31,7 @@ async function tellCustomer(lead: Lead, subject: string, text: string) {
   await sendEmail({
     to: lead.email,
     subject: `${subject} — reference ${lead.id}`,
-    text: `${text}\n\nSee the full status of request ${lead.id}: ${siteUrl}/track?ref=${lead.id}\n${demo ? "\nThis message was sent from an independent concept website, not by Vozilo Motors." : ""}`,
+    text: `${text}\n\nSee the full status of request ${lead.id}: ${siteUrl}/track?ref=${lead.id}\n${demo ? "\nThis message was sent from a demo deployment of this site." : ""}`,
   });
 }
 

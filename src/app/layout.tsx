@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Manrope } from "next/font/google";
+import { Fraunces, Manrope } from "next/font/google";
 import { Suspense } from "react";
 import { Header, HeaderFallback } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -11,7 +11,8 @@ import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
 import { getDeliveryMode } from "@/lib/forms/config";
-import { allowIndexing, business, siteUrl } from "@/lib/site";
+import { allowIndexing, siteUrl } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -20,46 +21,40 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const instrument = Instrument_Serif({
-  variable: "--font-instrument",
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "Vozilo Motors — Premium Vehicles, Importation & Sale on Behalf | Concept",
-    template: "%s | Vozilo Motors (Concept)",
-  },
-  description:
-    "An independent concept redesign for Vozilo Motors, Kilimani, Nairobi: vehicles for sale, importation on behalf, sale on behalf and bank asset finance guidance.",
-  applicationName: "Vozilo Motors Concept",
-  alternates: { canonical: "./" },
-  openGraph: {
-    type: "website",
-    locale: "en_KE",
-    siteName: "Vozilo Motors (Concept Redesign)",
-    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "White Toyota Land Cruiser Prado with the Vozilo mark" }],
-  },
-  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
-  // Unofficial concept: stays out of search engines until ALLOW_INDEXING=true.
-  robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
-  other: {
-    "concept-notice": `Independent concept redesign. Not affiliated with ${business.legalName}.`,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { business, seoDescription } = await getSiteSettings();
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: `${business.name} — Premium Vehicles, Importation & Sale on Behalf`, template: `%s | ${business.name}` },
+    description: seoDescription,
+    applicationName: business.name,
+    alternates: { canonical: "./" },
+    openGraph: { type: "website", locale: "en_KE", siteName: business.name },
+    twitter: { card: "summary_large_image" },
+    robots: allowIndexing ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#101010",
   colorScheme: "dark",
 };
 
+async function HeaderData() {
+  const { business, logoUrl, announcement } = await getSiteSettings();
+  return <Header business={business} logoUrl={logoUrl} announcement={announcement} />;
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-KE" className={`${manrope.variable} ${instrument.variable} antialiased`}>
+    <html lang="en-KE" className={`${manrope.variable} ${fraunces.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-ink text-white">
         <a
           href="#main"
@@ -74,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <EnquiryProvider>
           <ScrollProgress />
           <Suspense fallback={<HeaderFallback />}>
-            <Header />
+            <HeaderData />
           </Suspense>
           <main id="main" className="flex-1">
             {children}

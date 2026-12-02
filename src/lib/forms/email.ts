@@ -1,5 +1,6 @@
 import "server-only";
 import { getEmailConfig } from "./config";
+import { business } from "@/lib/site";
 import type { StoredEnquiry } from "./store";
 
 const escapeHtml = (s: string) =>
@@ -15,7 +16,7 @@ export async function sendEnquiryEmail(e: StoredEnquiry): Promise<"sent" | "fail
   const lines = [
     heading,
     `Reference ${e.id} · received ${e.receivedAt}`,
-    e.mode === "demo" ? "Received by the concept site's demo inbox (not addressed to Vozilo Motors)." : "",
+    e.mode === "demo" ? `Received by the demo inbox (not addressed to ${business.name}).` : "",
     "",
     ...(e.vehicle ? [`Vehicle: ${e.vehicle.title} (${e.vehicle.url})`, ""] : []),
     ...e.fields.map((f) => `${f.label}: ${f.value}`),
@@ -38,7 +39,7 @@ export async function sendEnquiryEmail(e: StoredEnquiry): Promise<"sent" | "fail
       body: JSON.stringify({
         from: cfg.from,
         to: cfg.to,
-        subject: `[Vozilo ${e.mode === "demo" ? "concept" : "website"}] ${heading}`,
+        subject: `[${business.name}${e.mode === "demo" ? " demo" : ""}] ${heading}`,
         text: lines.join("\n"),
         html,
         ...(replyTo ? { reply_to: replyTo } : {}),

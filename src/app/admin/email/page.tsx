@@ -16,11 +16,11 @@ export default function EmailPage({ searchParams }: PageProps<"/admin/email">) {
 
 const steps = [
   ["Create a Resend account", "Go to resend.com and sign up (the free plan is enough to start)."],
-  ["Add and verify the sending domain", "In Resend open Domains, then Add Domain, and enter the domain the emails should come from (for the dealership, one it owns, such as vozilo.co.ke). Resend shows a few DNS records: add them where that domain's DNS is managed, then click Verify. Whoever controls the domain must do this step."],
+  ["Add and verify the sending domain", "In Resend open Domains, then Add Domain, and enter the domain the emails should come from (one the dealership owns). Resend shows a few DNS records: add them where that domain's DNS is managed, then click Verify. Whoever controls the domain must do this step."],
   ["Create an API key", "In Resend open API Keys, then Create API Key, with Sending access. Copy it straight away: it is shown once and starts with re_."],
-  ["Enter the details below and save", "Paste the key, then the From address (an address on the verified domain, for example Vozilo Motors <noreply@yourdomain.com>) and the inboxes that should receive enquiries."],
+  ["Enter the details below and save", "Paste the key, then the From address (an address on the verified domain, for example HJN Motors <noreply@yourdomain.com>) and the inboxes that should receive enquiries."],
   ["Send a test email", "Use the test box. For a first try before a domain is verified, Resend lets you send from onboarding@resend.dev to the address you signed up with."],
-  ["Go live (only once the dealership has approved)", "Until then enquiries stay in this inbox and visitors are told they were not sent to Vozilo. To send them to the dealership, set FORMS_DELIVERY to live in Vercel (Settings, Environment Variables) and redeploy."],
+  ["Go live (once you're ready)", "Until then enquiries stay in this inbox and visitors are told they have not been emailed yet. To send them to the team, set FORMS_DELIVERY to live in Vercel (Settings, Environment Variables) and redeploy."],
 ];
 
 async function Content({ searchParams }: { searchParams: PageProps<"/admin/email">["searchParams"] }) {
@@ -32,7 +32,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
     ["Sending", sender ? `On (${fromEnv ? "set in Vercel" : "saved here"})` : "Off: no provider set up yet"],
     ["Emails come from", sender?.from ?? "Not set"],
     ["Enquiries are emailed to", enquiries ? enquiries.to.join(", ") : "Nobody yet"],
-    ["Enquiry delivery", mode === "live" ? "Live: visitors are told their enquiry was sent to Vozilo" : "Demo: enquiries stay in the inbox and visitors are told they were not sent to Vozilo"],
+    ["Enquiry delivery", mode === "live" ? "Live: visitors are told their enquiry was emailed to the team" : "Demo: enquiries stay in the inbox and visitors are told they have not been emailed yet"],
   ];
   return (
     <div className="max-w-3xl space-y-10">
@@ -76,7 +76,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/email
           </label>
           <label className="text-xs font-semibold text-silver">
             From address
-            <input name="from" defaultValue={saved?.from ?? ""} placeholder="Vozilo Motors <noreply@yourdomain.com>" className={`${fieldClass} mt-2`} />
+            <input name="from" defaultValue={saved?.from ?? ""} placeholder="HJN Motors <noreply@yourdomain.com>" className={`${fieldClass} mt-2`} />
           </label>
           <label className="text-xs font-semibold text-silver">
             Send enquiries to (comma-separated)

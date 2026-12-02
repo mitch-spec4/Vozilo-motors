@@ -5,7 +5,7 @@ This guide is for the owner and staff of the site. Everything is under **`/admin
 ## Signing in and roles
 
 **How to sign in as admin (step by step)**
-1. Open `https://<your-site>/admin` (for example `https://vozilo-motors-concept.vercel.app/admin`).
+1. Open `https://<your-site>/admin` (for example `https://<your-site>.vercel.app/admin`).
 2. Owner: leave **Staff email** empty and type the owner password (the `ADMIN_PASSWORD` value in Vercel → your project → Settings → Environment Variables; to change it, edit that value and redeploy).
 3. Staff: type your **email** and the password an administrator set for you in **Staff**.
 4. Click **Sign in**. You land on **Leads** (or on the first section your role can open). **Sign out** is at the top right of Leads.
@@ -40,13 +40,13 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 
 ## Stock
 
-- First visit: **Import** the 28-listing snapshot once. After that every vehicle is editable.
+- First visit: **Import** the starter sample catalogue once. After that every vehicle is editable.
 - **Statuses**: Pending review, Available (shown as *Live*), Reserved, Sold, Rejected. Reserved vehicles stay visible with a badge; sold ones keep their page with a notice but leave the catalogue.
 - **Featured**: tick *Feature on the homepage*, optionally with a *Featured until* date. Paid features set the date themselves and stop automatically.
-- **Catalogue filters**: visitors can filter by *Location* (Nairobi, On Ship, At Port Clearing, Imports, the same choices as the original site) and *Availability* (available now, reserved, or recently sold: the latest 60 sold cars). Set a car's location when you add or edit it; cars without one still appear under *Anywhere*.
+- **Catalogue filters**: visitors can filter by *Location* (Nairobi, On Ship, At Port Clearing, Imports — or type any other place) and *Availability* (available now, reserved, or recently sold: the latest 60 sold cars). Set a car's location when you add or edit it; cars without one still appear under *Anywhere*.
 - **Member listings** arrive as *Pending*. Approve, or reject with a reason; the member is notified on their account page.
 - **CSV**: *Export CSV* downloads all stock and doubles as the template. *Import vehicles from a CSV file* needs at least `make, model, year, transmission, fuel, body, condition` (price, mileage, colour, engineCc, seats, duty, interior, location, description, features separated by `;`, status and featured are optional). Every row is checked first and nothing is saved unless all rows are valid. Imported vehicles get a "photos coming soon" placeholder: open each one to add photographs before publishing.
-- **Keeping stock live**: the site shows exactly what is in Stock. Add a car with **New vehicle** (or a CSV), change its price or status as things happen, and use **Reserve** / **Mark sold** the day a car is taken. There is no automatic link to Vozilo's own website or system: copying it would need Vozilo's written permission, and its website offers no data feed. If Vozilo wants one, ask them for an export or feed and it can be connected.
+- **Keeping stock live**: the site shows exactly what is in Stock. Add a car with **New vehicle** (or a CSV), change its price or status as things happen, and use **Reserve** / **Mark sold** the day a car is taken. There is no automatic link to any other website or system; if the business has an existing stock feed or export, ask for it and it can be connected.
 - Photos are resized in the browser, checked on the server (type, magic bytes, size) and stored privately.
 
 ## Members and dealers
@@ -58,14 +58,14 @@ Every form (contact, vehicle enquiry, import, sale on behalf, dealer, careers, q
 Open **Payments** for transactions, filters, CSV export, products and refunds.
 
 - **Mode** is shown at the top. With no M-Pesa credentials the site is in *simulation*: members can start a payment, nothing is charged, and you confirm or fail it by hand (**Simulate: customer paid**). This runs the same code as a real confirmation. See `docs/OPERATIONS.md` for sandbox and live.
-- **Products**: the two featured-listing prices (KES 900 for 15 days, KES 1,200 for 30 days) are the ones published by Vozilo Motors. Add subscriptions and adverts with your own prices; nothing is priced for you.
+- **Products**: the two featured-listing prices (KES 900 for 15 days, KES 1,200 for 30 days) are starter defaults — change them any time. Add subscriptions and adverts with your own prices; nothing else is priced for you.
 - **Needs action**: a payment can be paid but not applied (an advert to arrange by hand, a listing that was removed, or a temporary storage error). It shows a red *Needs action* label with **Try again** and **Mark as done**; nothing is lost.
 - **Refunds**: a member can request one from their receipt. Money is returned outside the site (for example by M-Pesa reversal); record the amount and reference with **Record refund** so the books match. A fully refunded featured listing is *not* switched off automatically: edit the listing.
 - Receipts at `/receipt/<number>` are private to the payer and to finance staff, and are stamped **TEST RECEIPT** unless the mode is live.
 
 ## Content
 
-- **Blog**: write articles with a cover photo. Format: blank line between paragraphs, `## ` heading, `- ` list item, `> ` quote. Drafts are private. The six reproduced vozilo.co.ke articles are read-only.
+- **Blog**: write articles with a cover photo. Format: blank line between paragraphs, `## ` heading, `- ` list item, `> ` quote. Drafts are private. The starter articles that ship with the site are read-only here — edit their wording in `src/data/posts.ts` and redeploy, or write a new article to replace one.
 - **Reviews**: visitors submit; nothing shows until you approve it, and only as first name + last initial. Approve only reviews you believe are genuine. There are no pre-written reviews.
 - **Newsletter**: confirmed subscribers only. Compose, save a draft, send yourself a test, then send once. Every email carries the subscriber's own unsubscribe link. Sending needs an email provider (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`). A campaign cannot be sent twice at once; if the provider refuses a batch, **Retry those** re-sends only to the people who did not receive it.
 
@@ -75,7 +75,22 @@ Open **Payments** for transactions, filters, CSV export, products and refunds.
 
 ## Email setup
 
-**Admin → Email** (administrators and the owner) shows whether email is on, what address it sends from, where enquiries are emailed, and a step-by-step guide to set up Resend. You can paste the API key, From address and recipient inboxes there; the key is stored encrypted and is never shown again or included in backups. Send a test email from the same page. Variables set in Vercel (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`) take priority over what is saved there. Making enquiries go to Vozilo (`FORMS_DELIVERY=live`) stays a Vercel setting and should wait for the dealership's approval.
+**Admin → Email** (administrators and the owner) shows whether email is on, what address it sends from, where enquiries are emailed, and a step-by-step guide to set up Resend. You can paste the API key, From address and recipient inboxes there; the key is stored encrypted and is never shown again or included in backups. Send a test email from the same page. Variables set in Vercel (`RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL`) take priority over what is saved there. Emailing enquiries to the team (`FORMS_DELIVERY=live`) stays a Vercel setting — switch it on once the dealership is ready.
+
+## Settings
+
+**Admin → Settings** (administrators and the owner) is where the site's content and branding are edited without a
+code change:
+
+- **Business & contact**: name, legal name, tagline, phone, WhatsApp number, email addresses, address, opening hours,
+  Google Maps link, Facebook/Instagram. Used in the header, footer, contact page and enquiry messages.
+- **Branding**: upload a logo (replaces the built-in mark everywhere it appears) or clear it to go back to the default.
+- **Homepage**: the hero headline and subheading.
+- **Pages**: the About and Contact page introductions.
+- **FAQs**: a list shown on the Contact page (one per line, `Question | Answer`); leave empty to hide the section.
+- **SEO & announcement**: the default search-engine description, and an optional banner shown under the header site-wide.
+
+Changes apply to the live site within the hour, or immediately after the next deployment.
 
 ## Reports
 

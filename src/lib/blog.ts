@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { posts as articles, type Block, type Post } from "@/data/posts";
 import { readAllJson } from "@/lib/storage";
 
-/** An article written in the back office. The six reproduced vozilo.co.ke articles stay as they are in data/posts. */
+/** An article written in the back office. The starter articles stay as they are in data/posts until edited. */
 export type PostDoc = Post & { status: "draft" | "published"; updatedAt: string };
 
 /** Reproduced articles first-class, plus published back-office articles, newest first. */

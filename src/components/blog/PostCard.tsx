@@ -1,14 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Post } from "@/data/posts";
 import { formatDate, cn } from "@/lib/format";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export function PostCard({ post, tone = "dark", large }: { post: Post; tone?: "dark" | "light"; large?: boolean }) {
   const light = tone === "light";
   return (
     <article className="group relative flex h-full flex-col">
       <div className={cn("relative overflow-hidden rounded-[1.25rem] bg-carbon", large ? "aspect-[2/1]" : "aspect-[4/3]")}>
-        <Image
+        <SceneImage
           src={post.image}
           alt=""
           fill

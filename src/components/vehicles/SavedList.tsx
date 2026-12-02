@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Heart, MessageSquareText, Trash2 } from "lucide-react";
-import { siteUrl, whatsappUrl } from "@/lib/site";
+import { business, siteUrl, whatsappUrl } from "@/lib/site";
 import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { ButtonLink } from "@/components/ui/Button";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
@@ -43,12 +43,12 @@ export function SavedList({ cards }: { cards: VehicleCardData[] }) {
         <button
           type="button"
           onClick={() => openEnquiry({ message, heading: `Enquire about ${mine.length} saved ${mine.length === 1 ? "vehicle" : "vehicles"}` })}
-          className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+          className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light"
         >
           <MessageSquareText aria-hidden className="size-4" /> Enquire about {mine.length === 1 ? "this vehicle" : `these ${mine.length}`}
         </button>
         <a
-          href={whatsappUrl(`Hello Vozilo Motors,\n${message}`)}
+          href={whatsappUrl(`Hello ${business.name},\n${message}`)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 text-sm font-semibold hover:border-white"

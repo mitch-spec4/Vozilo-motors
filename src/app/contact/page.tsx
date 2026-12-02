@@ -1,44 +1,42 @@
 import type { Metadata } from "next";
-import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { contactFields } from "@/lib/forms/definitions";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Contact Vozilo Motors on +254 723 757 575 or csd@vozilo.co.ke, or visit Ralph Bunche Road near Bishop Road, Kilimani, Nairobi.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { business } = await getSiteSettings();
+  return { title: "Contact Us", description: `Contact ${business.name} on ${business.phoneDisplay} or ${business.email}, or visit ${business.addressLines.join(", ")}.` };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { business, contact, faqs } = await getSiteSettings();
   const cards = [
     { icon: Phone, label: "Call", value: business.phoneDisplay, href: business.phoneHref },
     {
       icon: WhatsAppIcon,
       label: "WhatsApp",
       value: business.phoneDisplay,
-      href: whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry."),
+      href: whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`),
       external: true,
     },
     { icon: Mail, label: "Email", value: business.email, href: `mailto:${business.email}` },
     { icon: MapPin, label: "Directions", value: "Open in Google Maps", href: business.mapsUrl, external: true },
+    ...(business.openingHours ? [{ icon: Clock, label: "Opening hours", value: business.openingHours, href: undefined }] : []),
   ];
   return (
     <>
       <PageHero
         eyebrow="Contact us"
-        title={
-          <>
-            Visit us in <em className="text-silver">Kilimani</em>
-          </>
-        }
-        intro="Speak with the sales team about a vehicle, importation, sale on behalf or bank asset finance."
+        title="Get in touch"
+        intro={contact.intro}
         image={scenes.pajeroWhite}
-        imageAlt="White Mitsubishi Pajero from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Contact" }]}
       />
 
@@ -47,20 +45,30 @@ export default function ContactPage() {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {cards.map((c, i) => (
               <Reveal as="li" key={c.label} delay={i * 0.06}>
-                <a
-                  href={c.href}
-                  {...(c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className="group flex h-full flex-col justify-between gap-10 rounded-[1.25rem] border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
-                >
-                  <div className="flex items-center justify-between">
+                {c.href ? (
+                  <a
+                    href={c.href}
+                    {...("external" in c && c.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    className="group flex h-full flex-col justify-between gap-10 rounded-[1.25rem] border border-white/10 bg-charcoal p-6 transition-colors hover:border-white/40"
+                  >
+                    <div className="flex items-center justify-between">
+                      <c.icon aria-hidden className="size-5 text-silver" />
+                      <ArrowUpRight aria-hidden className="size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-mist">{c.label}</p>
+                      <p className="mt-1 break-words font-semibold">{c.value}</p>
+                    </div>
+                  </a>
+                ) : (
+                  <div className="flex h-full flex-col justify-between gap-10 rounded-[1.25rem] border border-white/10 bg-charcoal p-6">
                     <c.icon aria-hidden className="size-5 text-silver" />
-                    <ArrowUpRight aria-hidden className="size-4 text-mist transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                    <div>
+                      <p className="text-xs text-mist">{c.label}</p>
+                      <p className="mt-1 break-words font-semibold">{c.value}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-xs text-mist">{c.label}</p>
-                    <p className="mt-1 break-words font-semibold">{c.value}</p>
-                  </div>
-                </a>
+                )}
               </Reveal>
             ))}
           </ul>
@@ -97,12 +105,24 @@ export default function ContactPage() {
                     <span className="grid size-14 place-items-center rounded-full bg-white text-ink shadow-2xl transition-transform duration-500 group-hover:scale-110">
                       <MapPin aria-hidden className="size-6" />
                     </span>
-                    <span className="rounded-full bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">
-                      Ralph Bunche Rd · Kilimani — open in Google Maps
-                    </span>
+                    <span className="rounded-full bg-ink/80 px-4 py-2 text-xs font-semibold backdrop-blur">{business.addressLines[0]} — open in Google Maps</span>
                   </span>
                 </div>
               </a>
+
+              {faqs.length > 0 && (
+                <div className="mt-12">
+                  <h2 className="font-display text-3xl">Frequently asked</h2>
+                  <dl className="mt-6 space-y-5">
+                    {faqs.map((f) => (
+                      <div key={f.q}>
+                        <dt className="font-semibold">{f.q}</dt>
+                        <dd className="mt-1.5 text-sm leading-relaxed text-silver">{f.a}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
             </div>
 
             <div className="rounded-[1.25rem] border border-white/10 bg-charcoal p-6 sm:p-10">

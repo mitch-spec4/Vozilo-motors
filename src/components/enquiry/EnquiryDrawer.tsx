@@ -21,7 +21,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
 
   const title = opts.vehicle?.title;
   const heading = opts.heading ?? (title ? "Enquire about this vehicle" : "How can we help?");
-  const waText = title ? `Hello Vozilo Motors, I'm interested in the ${title}.` : "Hello Vozilo Motors, I would like to make an enquiry.";
+  const waText = title ? `Hello ${business.name}, I'm interested in the ${title}.` : `Hello ${business.name}, I would like to make an enquiry.`;
 
   return (
     <AnimatePresence>
@@ -42,7 +42,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/10 p-6">
               <div>
-                <p className="eyebrow text-mist">Vozilo Motors</p>
+                <p className="eyebrow text-mist">{business.name}</p>
                 <h2 id="enquiry-heading" className="mt-2 font-display text-3xl leading-tight">
                   {heading}
                 </h2>
@@ -55,7 +55,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
 
             <div className="overflow-y-auto overscroll-contain p-6">
               <div className="grid grid-cols-2 gap-3">
-                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light">
+                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light">
                   <WhatsAppIcon className="size-4" /> WhatsApp
                 </a>
                 <a href={business.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">

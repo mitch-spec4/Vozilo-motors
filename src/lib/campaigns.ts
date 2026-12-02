@@ -28,7 +28,7 @@ export const newCampaign = (subject: string, body: string, by: string): Campaign
 /** One recipient's copy: the message, why they get it, and their own unsubscribe link. */
 function copyFor(c: Campaign, email: string) {
   const unsubscribe = linkFor(siteUrl, "unsubscribe", email);
-  const demo = getDeliveryMode() === "demo" ? "\nSent from an independent concept website, not by Vozilo Motors." : "";
+  const demo = getDeliveryMode() === "demo" ? "\nSent from a demo website." : "";
   return { to: email, subject: c.subject, text: `${c.body}\n\n—\nYou are receiving this because you subscribed at ${siteUrl}.\nUnsubscribe: ${unsubscribe}${demo}`, headers: { "List-Unsubscribe": `<${unsubscribe}>` } };
 }
 

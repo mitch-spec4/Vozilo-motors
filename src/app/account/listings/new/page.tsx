@@ -18,8 +18,8 @@ export default function NewListingPage() {
       </Link>
       <h1 className="mt-8 font-display text-5xl sm:text-6xl">Post a vehicle</h1>
       <Notice className="mt-8 max-w-2xl" title="Reviewed before it goes live">
-        The owner of this concept site reviews every listing. Once approved it appears in the vehicle list. Enquiries are
-        sent to the owner&apos;s inbox, not to Vozilo Motors.
+        The site owner reviews every listing. Once approved it appears in the vehicle list. Enquiries about it are sent
+        to the owner&apos;s inbox.
       </Notice>
       <div className="mt-12 max-w-4xl">
         <Suspense fallback={<p className="text-sm text-mist">Loading…</p>}>
