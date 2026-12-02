@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { FileText } from "lucide-react";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 import { scenes } from "@/data/vehicles";
 import { business } from "@/lib/site";
 import { PageHero } from "@/components/ui/PageHero";
@@ -62,9 +62,9 @@ export default function LoanPage() {
             Car loan <em className="text-silver">calculator</em>
           </>
         }
-        intro="Get up to 100% finance for employed people, depending on net salary, and up to 80% for business people—processed by the bank in conjunction with Vozilo Motors."
+        intro={`Get up to 100% finance for employed people, depending on net salary, and up to 80% for business people—processed by the bank in conjunction with ${business.name}.`}
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Finance" }]}
       />
 
@@ -76,9 +76,9 @@ export default function LoanPage() {
 
       <section className="container-luxe pb-20 sm:pb-28">
         <Reveal className="overflow-hidden rounded-[1.5rem]">
-          <Image
-            src="/images/site/asset-finance.jpg"
-            alt="Asset finance approved banner from the Vozilo Motors bank asset finance page"
+          <SceneImage
+            src="gen:asset-finance"
+            alt=""
             width={1200}
             height={378}
             sizes="(min-width: 1536px) 85rem, 100vw"
@@ -132,8 +132,8 @@ export default function LoanPage() {
             steps={[
               { title: "Bank statement", body: <p>Get your bank statement by visiting your bank, or online if you have access.</p> },
               { title: "M-Pesa statement", body: <p>Dial *234#, choose M-Pesa information and follow the prompts to have the statement sent to your email.</p> },
-              { title: "Send documents", body: <p>Send all the documents to Vozilo Motors on WhatsApp or by email.</p> },
-              { title: "Processing", body: <p>Processing is done by the bank in conjunction with Vozilo Motors Limited.</p> },
+              { title: "Send documents", body: <p>Send all the documents to {business.name} on WhatsApp or by email.</p> },
+              { title: "Processing", body: <p>Processing is done by the bank in conjunction with {business.legalName}.</p> },
               { title: "Pay deposit", body: <p>Sign the offer letter at the bank, then pay a deposit of either 20% or 30%, depending on the type of car and the bank.</p> },
               { title: "Processing complete", body: <p>Insurance, tracker, bank processing fee and NTSA ownership transfer are processed.</p> },
               { title: "Get your car", body: <p>The bank issues a release letter and you pick up your car.</p> },

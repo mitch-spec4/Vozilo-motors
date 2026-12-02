@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Check, Mail, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business, needsConfirmation } from "@/lib/site";
+import { business } from "@/lib/site";
 import { formatNumber } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { dealerFields } from "@/lib/forms/definitions";
@@ -22,8 +21,8 @@ const partnerBenefits = [
   "Free banner advert and website link on the website for 3 months.",
   "Free company logo featured on all your postings for 3 months.",
   "Free mentions in the weekly newsletter every Friday for 3 months.",
-  "Free signboard designed together by the dealer and Vozilo (optional, for Kenyan dealers).",
-  "Listing as a Vozilo partner for the full year, with a link to your website and car stock.",
+  "Free signboard designed together with the team (optional, for Kenyan dealers).",
+  "Listing as a partner for the full year, with a link to your website and car stock.",
 ];
 
 const importerBenefits = [
@@ -38,12 +37,12 @@ export default function PartnersPage() {
         eyebrow="Dealers' corner"
         title={
           <>
-            Partner with <em className="text-silver">Vozilo Motors</em>
+            Partner with <em className="text-silver">{business.name}</em>
           </>
         }
         intro="As a partner you enjoy a range of benefits, from unlimited postings to being listed as an importer on behalf of customers."
         image={scenes.wheel}
-        imageAlt="Alloy wheel of a Toyota Land Cruiser from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Dealers" }, { label: "Partners" }]}
       >
         <div className="flex flex-wrap gap-3">
@@ -77,7 +76,7 @@ export default function PartnersPage() {
               </div>
               <div className="flex items-baseline justify-between gap-6 py-6">
                 <dt className="text-silver">Partner package (6 months)</dt>
-                <dd className="text-right text-sm text-mist">Price not published — confirm with Vozilo</dd>
+                <dd className="text-right text-sm text-mist">Price on request — contact us</dd>
               </div>
             </dl>
           </Reveal>
@@ -95,19 +94,16 @@ export default function PartnersPage() {
             />
             <ul className="mt-10 space-y-4 text-sm">
               <li>
-                <a href={business.dealersPhoneHref} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Phone aria-hidden className="size-4" /> {business.dealersPhoneDisplay}
+                <a href={business.phoneHref} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Phone aria-hidden className="size-4" /> {business.phoneDisplay}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${business.dealersEmail}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
-                  <Mail aria-hidden className="size-4" /> {business.dealersEmail}
+                <a href={`mailto:${business.partnershipsEmail}`} className="inline-flex items-center gap-3 font-semibold hover:underline">
+                  <Mail aria-hidden className="size-4" /> {business.partnershipsEmail}
                 </a>
               </li>
             </ul>
-            <Notice tone="light" title="Needs confirmation" className="mt-8">
-              {needsConfirmation.dealerAltPhones}
-            </Notice>
           </div>
           <EnquiryForm kind="dealer" tone="light" subject="Dealer registration" fields={dealerFields} submitLabel="Register as a dealer" />
         </div>

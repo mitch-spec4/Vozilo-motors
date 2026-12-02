@@ -41,9 +41,9 @@ export const ADMIN_PHOTO_MAX = 20;
 export const CURRENT_MAX_YEAR = 2027;
 
 const UPLOAD = /^\/media\/uploads\/([a-z0-9]{5,32})\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
-const SEED_IMAGE = /^\/images\/stock\/[a-z0-9-]+\/\d+\.jpg$/;
+const SEED_IMAGE = /^gen:[a-z0-9-]+-\d+$/;
 /** Stand-in shown for bulk-imported vehicles until real photographs are added. */
-export const PLACEHOLDER_IMAGE = "/images/site/photo-soon.jpg";
+export const PLACEHOLDER_IMAGE = "gen:photo-coming-soon";
 
 /**
  * Parses and validates a listing form. Members may only reference photos they uploaded themselves; the owner

@@ -3,6 +3,7 @@
 import { Fragment, useActionState, useRef, useState } from "react";
 import { ImagePlus, Loader2, Star, X } from "lucide-react";
 import { allMakes } from "@/data/makes";
+import { isPlaceholder, PlaceholderPhoto } from "@/components/ui/PlaceholderPhoto";
 import {
   bodyOptions,
   conditionOptions,
@@ -131,8 +132,12 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {images.map((src, i) => (
             <li key={src} className="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-carbon">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
+              {isPlaceholder(src) ? (
+                <PlaceholderPhoto seed={src} variant="vehicle" className="size-full" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={src} alt={`Photo ${i + 1}${i === 0 ? " (cover)" : ""}`} className="size-full object-cover" />
+              )}
               {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-white px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-wider text-ink">Cover</span>}
               <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
                 {i !== 0 ? (
@@ -280,7 +285,7 @@ export function ListingForm({ mode, action, initial, submitLabel }: Props) {
       <button
         type="submit"
         disabled={pending || uploading > 0}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light disabled:cursor-wait disabled:opacity-70"
+        className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-8 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-gold-light disabled:cursor-wait disabled:opacity-70"
       >
         {(pending || uploading > 0) && <Loader2 aria-hidden className="size-4 animate-spin" />}
         {uploading > 0 ? "Waiting for photos…" : pending ? "Saving…" : submitLabel}

@@ -182,7 +182,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
 
       <h2 className="mt-16 font-display text-3xl">Products</h2>
       <p className="mt-2 max-w-2xl text-sm text-silver">
-        The two featured-listing prices are the ones published by Vozilo Motors. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing is priced for you.
+        The two featured-listing prices are starter defaults — change them any time. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing else is priced for you.
       </p>
       <ul className="mt-5 space-y-2">
         {products.map((p) => (

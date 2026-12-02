@@ -18,8 +18,8 @@ export type FieldConfig = {
 export type FormKind = "contact" | "vehicle" | "import" | "sale" | "dealer" | "careers" | "quick" | "callback" | "review";
 
 /**
- * - `demo`: submissions are kept in the site owner's private inbox and are NOT sent to Vozilo Motors.
- * - `live`: submissions are emailed to the configured Vozilo recipient.
+ * - `demo`: submissions are kept in the site owner's private inbox and are NOT emailed to the business.
+ * - `live`: submissions are emailed to the configured recipient.
  */
 export type DeliveryMode = "demo" | "live";
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { SceneImage as Image } from "@/components/ui/PlaceholderPhoto";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LogOut, Plus } from "lucide-react";
@@ -76,9 +76,8 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
               See how selling works, step by step
             </Link>
           </p>
-          <Notice className="mt-8 text-left" title="How this works on the concept site">
-            This is an independent concept site, not Vozilo Motors. Listings are reviewed by the site owner before they
-            appear here, and enquiries go to the owner&apos;s inbox. They are not posted on vozilo.co.ke.
+          <Notice className="mt-8 text-left" title="How this works">
+            Listings are reviewed by the site owner before they appear here, and enquiries go to the owner&apos;s inbox.
           </Notice>
         </div>
         <div className="mt-12">

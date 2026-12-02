@@ -19,7 +19,7 @@ const dayEnd = (d: string) => (/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T23:59:59.00
 /** Creates (slug = null) or edits any listing as staff. */
 export async function adminSaveListingAction(slug: string | null, _prev: ListingState, fd: FormData): Promise<ListingState> {
   const admin = await requirePerm("stock");
-  const { fields, errors } = parseListing(fd, { admin: true, ownerKey: "vozilo" });
+  const { fields, errors } = parseListing(fd, { admin: true, ownerKey: "house" });
   if (!fields) return { errors, values: echoValues(fd), nonce: Date.now() };
 
   const status = STATUSES.includes(str(fd, "status") as ListingStatus) ? (str(fd, "status") as ListingStatus) : "published";
@@ -37,7 +37,7 @@ export async function adminSaveListingAction(slug: string | null, _prev: Listing
     await updateListing(existing, fields, patch);
     await audit(admin, "Edited listing", vehicleTitle(existing), `${existing.status} → ${status}`);
   } else {
-    const v = await createListing(fields, { source: "vozilo", ...patch });
+    const v = await createListing(fields, { source: "house", ...patch });
     await audit(admin, "Created listing", vehicleTitle(v), status);
   }
   updateTag("stock");
@@ -80,7 +80,7 @@ export async function deleteStockAction(fd: FormData) {
 export async function importSnapshotAction() {
   const admin = await requirePerm("stock");
   const r = await importSnapshot();
-  await audit(admin, "Imported the original listing snapshot", "", `${r.added} added`);
+  await audit(admin, "Imported the starter listing catalogue", "", `${r.added} added`);
   updateTag("stock");
   redirect("/admin/stock?imported=1");
 }
@@ -110,7 +110,7 @@ export async function importCsvAction(_prev: ImportState, fd: FormData): Promise
     for (const k of CSV_FIELDS) f.set(k, get(k));
     for (const x of get("features").split(/[;|]/).map((s) => s.trim()).filter(Boolean)) f.append("features", x);
     f.set("images", JSON.stringify([PLACEHOLDER_IMAGE])); // photos are added afterwards by editing the listing
-    const { fields, errors: e } = parseListing(f, { admin: true, ownerKey: "vozilo" });
+    const { fields, errors: e } = parseListing(f, { admin: true, ownerKey: "house" });
     const status = get("status") as ListingStatus;
     if (!fields) errors.push(`Row ${i + 2}: ${Object.values(e)[0] ?? "invalid"}`);
     else ready.push({ fields, status: STATUSES.includes(status) ? status : "pending", featured: /^(1|yes|true)$/i.test(get("featured")) });
@@ -118,7 +118,7 @@ export async function importCsvAction(_prev: ImportState, fd: FormData): Promise
   if (errors.length) return { errors: [...errors.slice(0, 10), ...(errors.length > 10 ? [`…and ${errors.length - 10} more.`] : [])] };
 
   for (let i = 0; i < ready.length; i += 10) {
-    await Promise.all(ready.slice(i, i + 10).map((r) => createListing(r.fields, { source: "vozilo", status: r.status, featured: r.featured })));
+    await Promise.all(ready.slice(i, i + 10).map((r) => createListing(r.fields, { source: "house", status: r.status, featured: r.featured })));
   }
   await audit(admin, "Imported listings from CSV", "", `${ready.length} vehicles`);
   updateTag("stock");

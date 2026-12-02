@@ -17,8 +17,8 @@ export default function TrackPage({ searchParams }: PageProps<"/track">) {
         <p className="eyebrow text-mist">Requests</p>
         <h1 className="mt-3 font-display text-5xl sm:text-6xl">Track a request</h1>
         <p className="mt-4 text-silver">Enter the reference you were given when you sent the form, and the email address you used.</p>
-        <Notice className="mt-6" title="This concept site only">
-          Requests are tracked here, on this independent site. They are not in Vozilo Motors&apos; own systems unless the site owner has switched on live delivery.
+        <Notice className="mt-6" title="Tracked here">
+          Requests are tracked here on this site. They are only emailed to the team once the site owner has switched on live delivery.
         </Notice>
         <div className="mt-10">
           <Suspense fallback={<p className="text-sm text-mist">Loading…</p>}>

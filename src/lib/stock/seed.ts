@@ -2,10 +2,11 @@ import stock from "@/data/stock.json";
 import type { BodyType, FuelType, Transmission, Vehicle } from "./types";
 
 /**
- * The 28 listings captured from vozilo.co.ke on 30 November 2026, with their own photographs. Used as the
- * starting point for live stock (imported once from the admin) and as a read-only fallback until then.
+ * A small starter catalogue so the site is never empty. Used as the starting point for live stock
+ * (imported once from the admin) and as a read-only fallback until then. Replace it with real vehicles
+ * from Admin → Stock — nothing here is real inventory.
  */
-export const SNAPSHOT_DATE = "2026-11-30";
+const CATALOGUE_BASE_DATE = "2026-12-01";
 
 type Raw = (typeof stock)[number];
 
@@ -14,13 +15,12 @@ const transmissionMap: Record<string, Transmission> = { automatic: "Automatic", 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function normalise(r: Raw): Vehicle {
-  const base = new Date(`${SNAPSHOT_DATE}T09:00:00Z`).getTime();
-  const months = r.addedMonthsAgo ?? 11;
-  // Older listings are further back; within a group, the site's own order breaks ties.
+  const base = new Date(`${CATALOGUE_BASE_DATE}T09:00:00Z`).getTime();
+  const months = r.addedMonthsAgo ?? 3;
+  // Older listings are further back; within a group, `order` breaks ties.
   const listedAt = new Date(base - months * 30 * 86_400_000 - r.order * 60_000).toISOString();
   return {
     slug: r.id,
-    sourceUrl: r.sourceUrl,
     make: r.make,
     model: r.model,
     year: r.year,
@@ -40,9 +40,9 @@ function normalise(r: Raw): Vehicle {
     features: r.features,
     notes: r.notes,
     importOffer: r.notes.some((n) => /total landing cost/i.test(n)),
-    images: Array.from({ length: r.photoCount }, (_, i) => `/images/stock/${r.id}/${i}.jpg`),
+    images: Array.from({ length: r.photoCount }, (_, i) => `gen:${r.id}-${i}`),
     status: "published",
-    source: "vozilo",
+    source: "house",
     listedAt,
     updatedAt: listedAt,
     rank: r.order,

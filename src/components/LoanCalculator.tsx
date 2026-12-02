@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect } from "react";
 import { formatKES, formatNumber } from "@/lib/format";
-import { whatsappUrl } from "@/lib/site";
+import { business, whatsappUrl } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 
 type Field = {
@@ -70,7 +70,7 @@ export function LoanCalculator() {
     });
   }
 
-  const enquiry = `Hello Vozilo Motors, I'd like to discuss bank asset finance. My illustrative figures: loan amount ${formatKES(
+  const enquiry = `Hello ${business.name}, I'd like to discuss bank asset finance. My illustrative figures: loan amount ${formatKES(
     values.amount,
   )}, ${values.rate}% p.a., ${values.months} months (about ${formatKES(monthly)} per month).`;
 

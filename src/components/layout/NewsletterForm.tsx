@@ -62,7 +62,7 @@ export function NewsletterForm() {
         />
         <button
           disabled={state.s === "sending"}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-orange px-5 text-xs font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-70"
+          className="inline-flex h-11 items-center gap-2 rounded-full bg-brand-gold px-5 text-xs font-semibold text-ink hover:bg-brand-gold-light disabled:opacity-70"
         >
           {state.s === "sending" && <Loader2 aria-hidden className="size-3.5 animate-spin" />}
           Subscribe

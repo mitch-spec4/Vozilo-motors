@@ -7,5 +7,5 @@ import { listSubscribers } from "@/lib/newsletter";
 export async function GET() {
   if (!(await getAdmin())?.perms.includes("content")) return new NextResponse("Not authorised", { status: 401 });
   const rows = (await listSubscribers()).filter((s) => s.status === "confirmed");
-  return csvResponse("vozilo-subscribers", [["Email", "Signed up", "Confirmed"], ...rows.map((s) => [s.email, s.createdAt, s.confirmedAt ?? ""])]);
+  return csvResponse("subscribers", [["Email", "Signed up", "Confirmed"], ...rows.map((s) => [s.email, s.createdAt, s.confirmedAt ?? ""])]);
 }

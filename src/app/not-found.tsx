@@ -1,11 +1,11 @@
-import Image from "next/image";
 import { scenes } from "@/data/vehicles";
 import { ButtonLink } from "@/components/ui/Button";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export default function NotFound() {
   return (
     <section className="relative isolate flex min-h-[80svh] items-center overflow-hidden">
-      <Image src={scenes.cx5} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-30" />
+      <SceneImage src={scenes.cx5} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-30" />
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/40" />
       <div className="container-luxe pt-32">
         <p className="eyebrow text-mist">Error 404</p>

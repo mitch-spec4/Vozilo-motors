@@ -13,7 +13,7 @@ export async function GET() {
   return new NextResponse(JSON.stringify(file), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="vozilo-backup-${file.createdAt.slice(0, 10)}.json"`,
+      "Content-Disposition": `attachment; filename="backup-${file.createdAt.slice(0, 10)}.json"`,
       "Cache-Control": "no-store",
     },
   });

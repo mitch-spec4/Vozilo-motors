@@ -200,7 +200,7 @@ export const reviewFields: FieldConfig[] = [
     type: "select",
     required: true,
     half: true,
-    options: ["Buying a vehicle", "Importing a vehicle", "Selling through Vozilo Motors", "Bank finance", "Customer service"],
+    options: ["Buying a vehicle", "Importing a vehicle", "Selling through us", "Bank finance", "Customer service"],
   },
   { name: "message", label: "Your review", type: "textarea", required: true, placeholder: "What was your experience like?" },
   {

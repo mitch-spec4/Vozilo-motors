@@ -1,4 +1,4 @@
 import makes from "./makes.json";
 
-/** Every make offered on the existing vozilo.co.ke search form. */
+/** Every make offered in the vehicle search and filters. */
 export const allMakes: string[] = makes;

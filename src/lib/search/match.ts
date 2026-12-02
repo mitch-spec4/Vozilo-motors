@@ -138,7 +138,7 @@ export function scoreCard(c: VehicleCardData, p: ParsedQuery): number {
     [norm(c.transmission), 2],
     [norm(c.condition), 1],
     [c.importOffer ? "import" : "", 1],
-    [c.source === "dealer" ? "dealer" : c.source === "seller" ? "private seller" : "vozilo", 1],
+    [c.source === "dealer" ? "dealer" : c.source === "seller" ? "private seller" : "in-house", 1],
     [String(c.year), 1],
   ];
 

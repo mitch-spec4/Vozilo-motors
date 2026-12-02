@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Check, ExternalLink, Phone } from "lucide-react";
-import { SNAPSHOT_DATE } from "@/data/vehicles";
+import { ArrowLeft, Check, Phone } from "lucide-react";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
 import { isFeatured, vehicleTitle } from "@/lib/stock/types";
 import { business, siteUrl, whatsappUrl } from "@/lib/site";
+import { isPlaceholder } from "@/components/ui/PlaceholderPhoto";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -21,7 +21,6 @@ import { VehicleStickyBar } from "@/components/vehicles/VehicleStickyBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbLd, vehicleLd } from "@/lib/seo";
 import { Notice } from "@/components/ui/Notice";
-import { formatDate } from "@/lib/format";
 
 export async function generateStaticParams() {
   return (await getPublishedVehicles()).map((v) => ({ slug: v.slug }));
@@ -36,8 +35,8 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
     title,
     description: `${title} — ${v.colour}, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}${
       v.price ? `, listed at ${formatKES(v.price)}` : ""
-    }. Enquire with Vozilo Motors, Kilimani, Nairobi.`,
-    openGraph: { images: [{ url: v.images[0] }] },
+    }. Enquire with ${business.name}.`,
+    ...(isPlaceholder(v.images[0]) ? {} : { openGraph: { images: [{ url: v.images[0] }] } }),
   };
 }
 
@@ -64,9 +63,9 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
     ["Duty", v.duty ?? "Not stated"],
     ["Interior", v.interior ?? "Not stated"],
     ...(v.location ? ([["Location", v.location]] as [string, string][]) : []),
-    ["Listed by", v.source === "vozilo" ? "Vozilo Motors (imported listing)" : v.source === "dealer" ? "Dealer" : "Private seller"],
+    ["Listed by", v.source === "house" ? business.name : v.source === "dealer" ? "Dealer" : "Private seller"],
   ];
-  const waMessage = `Hello Vozilo Motors, I'm interested in the ${title} (${v.colour}) listed on your website: ${pageUrl}. Is it still available?`;
+  const waMessage = `Hello ${business.name}, I'm interested in the ${title} (${v.colour}) listed on your website: ${pageUrl}. Is it still available?`;
 
   return (
     <>
@@ -103,7 +102,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           <div className="flex flex-wrap gap-2">
             {reserved && <Tag className="border-amber-300 text-amber-200">Reserved</Tag>}
             {isFeatured(v) && <Tag className="border-white text-white">Featured</Tag>}
-            {v.source !== "vozilo" && <Tag className="border-white text-white">{v.source === "dealer" ? "Dealer listing" : "Private seller"}</Tag>}
+            {v.source !== "house" && <Tag className="border-white text-white">{v.source === "dealer" ? "Dealer listing" : "Private seller"}</Tag>}
             <Tag>{v.condition}</Tag>
             {v.duty && <Tag>{v.duty}</Tag>}
             {v.importOffer && <Tag className="border-white text-white">Import on behalf offer</Tag>}
@@ -124,8 +123,8 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
               </p>
             )}
             <p className="mt-4 text-xs leading-relaxed text-mist">
-              {v.source === "vozilo"
-                ? `As listed on vozilo.co.ke on ${formatDate(SNAPSHOT_DATE)}. Confirm the current price and availability with Vozilo Motors.`
+              {v.source === "house"
+                ? "Price and availability as listed. Contact us to confirm before you buy."
                 : "Price and details were supplied by the owner and reviewed by the site owner. Confirm everything before you buy."}
             </p>
           </div>
@@ -142,7 +141,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
                 href={whatsappUrl(waMessage)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-orange px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-gold-light"
               >
                 <WhatsAppIcon className="size-4" /> Enquire on WhatsApp
               </a>
@@ -187,7 +186,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             {v.description && <p className="mt-4 whitespace-pre-line leading-relaxed text-silver">{v.description}</p>}
             {v.notes.length > 0 && (
               <figure className="mt-8 rounded-2xl border border-white/10 bg-charcoal p-6">
-                <figcaption className="eyebrow text-mist">{v.source === "vozilo" ? "Listing notes from vozilo.co.ke" : "Seller notes"}</figcaption>
+                <figcaption className="eyebrow text-mist">{v.source === "house" ? "Listing notes" : "Seller notes"}</figcaption>
                 <div className="mt-4 space-y-1.5 text-sm leading-relaxed text-silver">
                   {v.notes.map((n, i) => (
                     <p key={i}>{n}</p>
@@ -222,16 +221,6 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
             </Reveal>
           )}
 
-          {v.sourceUrl && (
-            <a
-              href={v.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-mist hover:text-white"
-            >
-              View the original listing on vozilo.co.ke <ExternalLink aria-hidden className="size-3.5" />
-            </a>
-          )}
         </div>
 
         {!sold && (

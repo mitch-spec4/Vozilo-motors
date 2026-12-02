@@ -40,7 +40,7 @@ export type Payment = {
 export const PAYMENT_ID = /^[0-9A-F]{10}$/;
 const day = 86_400_000;
 
-/** The two featured-listing prices published by Vozilo Motors. Anything else is created by the site owner. */
+/** The two featured-listing starter prices. Anything else is created by the site owner. */
 const builtIn: Product[] = [
   { id: "feature-15", name: "Featured listing — 15 days", kind: "feature", price: business.payment.featured15Days, days: 15, description: "Your vehicle is shown first and marked Featured.", active: true },
   { id: "feature-30", name: "Featured listing — 30 days", kind: "feature", price: business.payment.featured30Days, days: 30, description: "Your vehicle is shown first and marked Featured.", active: true },

@@ -1,13 +1,12 @@
 /**
  * Presentation constants for vehicle pages. The vehicles themselves live in `src/lib/stock`
- * (live storage, with the 30 November 2026 snapshot of vozilo.co.ke as the starting point).
+ * (live storage, starting from a small sample catalogue — see `src/lib/stock/seed.ts`).
  */
 import type { BodyType } from "@/lib/stock/types";
 
 export { vehicleTitle } from "@/lib/stock/types";
-export { SNAPSHOT_DATE } from "@/lib/stock/seed";
 
-const img = (id: string, i = 0) => `/images/stock/${id}/${i}.jpg`;
+const img = (id: string, i = 0) => `gen:${id}-${i}`;
 
 export const bodyTypes: { value: BodyType; label: string; image: string; blurb: string }[] = [
   { value: "SUV", label: "SUVs & 4x4", image: img("toyota-land-cruiser-prado-97543162"), blurb: "Land Cruiser, Prado, Pajero and more" },
@@ -26,7 +25,7 @@ export const priceRanges = [
 ] as const;
 
 
-/** Photography from the live listings, used for page headers and editorial sections. */
+/** Generated placeholder art used for page headers and editorial sections, until real photos are uploaded. */
 export const scenes = {
   hero: img("toyota-landcruiser-gx-v8-19653204", 1),
   heroAlt: img("toyota-landcruiser-gx-v8-19653204", 0),

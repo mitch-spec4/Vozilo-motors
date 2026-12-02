@@ -8,7 +8,7 @@ import { AlreadyExistsError, backend, getJson, listPaths, putJson } from "@/lib/
 const PREFIXES = ["stock/", "meta/", "users/", "user-emails/", "staff/", "enquiries/", "leads/", "payments/", "payment-index/", "payment-applied/", "payment-owner/", "lead-owner/", "products/", "posts/", "reviews/", "campaigns/", "subscribers/", "audit/", "notifications/"];
 const PATH = /^[a-z0-9][a-z0-9/._-]*\.json$/i;
 
-export type BackupFile = { app: "vozilo-concept"; version: 1; createdAt: string; documents: Record<string, unknown> };
+export type BackupFile = { app: "hjn-motors"; version: 1; createdAt: string; documents: Record<string, unknown> };
 
 export async function buildBackup(): Promise<BackupFile> {
   const documents: Record<string, unknown> = {};
@@ -21,13 +21,13 @@ export async function buildBackup(): Promise<BackupFile> {
       });
     }
   }
-  return { app: "vozilo-concept", version: 1, createdAt: new Date().toISOString(), documents };
+  return { app: "hjn-motors", version: 1, createdAt: new Date().toISOString(), documents };
 }
 
 /** Puts back documents that no longer exist. Anything already stored is left exactly as it is. */
 export async function restoreMissing(file: unknown) {
   const f = file as Partial<BackupFile> | null;
-  if (!f || f.app !== "vozilo-concept" || f.version !== 1 || typeof f.documents !== "object" || f.documents === null) throw new Error("That is not a backup file from this site.");
+  if (!f || f.app !== "hjn-motors" || f.version !== 1 || typeof f.documents !== "object" || f.documents === null) throw new Error("That is not a backup file from this site.");
   let restored = 0;
   let skipped = 0;
   for (const [path, doc] of Object.entries(f.documents)) {

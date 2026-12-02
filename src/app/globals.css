@@ -10,22 +10,21 @@
   --color-graphite: #5e5e5e;
   --color-paper: #f4f4f2;
 
-  /* Brand colours from the Vozilo logo: orange for actions and "needs attention", green for live, available and success.
-     The emerald and amber shades already used for statuses are mapped onto them. */
-  --color-brand-orange: #e98622;
-  --color-brand-orange-light: #f3a14a;
-  --color-brand-green: #1c9e49;
-  --color-emerald-100: #d6f2e0;
-  --color-emerald-200: #9fdcb7;
-  --color-emerald-300: #4cc27d;
-  --color-emerald-500: #1c9e49;
-  --color-amber-100: #fde2c2;
-  --color-amber-200: #f8c48b;
-  --color-amber-300: #f3a14a;
-  --color-amber-500: #e98622;
+  /* HJN Motors brand: a single warm brass/gold accent for actions, kept deliberately distinct from any
+     other dealership's colours. Status colours (emerald/amber/red) are ordinary UI semantics, independent of it. */
+  --color-brand-gold: #b8872f;
+  --color-brand-gold-light: #d3a753;
+  --color-emerald-100: #d8f3e4;
+  --color-emerald-200: #a3e0bf;
+  --color-emerald-300: #4fc880;
+  --color-emerald-500: #15803d;
+  --color-amber-100: #fdecc8;
+  --color-amber-200: #f8d68d;
+  --color-amber-300: #f0b340;
+  --color-amber-500: #c2760a;
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
   --breakpoint-xs: 30rem;

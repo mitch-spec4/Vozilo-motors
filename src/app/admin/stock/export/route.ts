@@ -12,5 +12,5 @@ export async function GET() {
     v.make, v.model, v.year, v.price ?? "", v.mileage ?? "", v.transmission, v.fuel, v.body, v.colour, v.engineCc ?? "", v.seats ?? "", v.condition, v.duty ?? "", v.interior ?? "",
     v.location ?? "", v.description ?? "", v.features.join(";"), v.status, v.featured ? "yes" : "", v.slug, v.source, v.listedAt, v.updatedAt, `${siteUrl}/vehicles/${v.slug}`,
   ]);
-  return csvResponse("vozilo-stock", [header, ...rows]);
+  return csvResponse("stock", [header, ...rows]);
 }

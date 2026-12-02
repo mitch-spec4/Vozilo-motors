@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { SceneImage } from "./PlaceholderPhoto";
 
 type Crumb = { label: string; href?: string };
 
@@ -19,7 +19,7 @@ type Props = {
 export function PageHero({ eyebrow, title, intro, image, imageAlt, crumbs, children, position = "center" }: Props) {
   return (
     <section className="relative isolate overflow-hidden border-b hairline">
-      <Image
+      <SceneImage
         src={image}
         alt={imageAlt}
         fill

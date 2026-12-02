@@ -19,8 +19,7 @@ export default async function ReviewsPage() {
       <p className="eyebrow text-mist">Customer reviews</p>
       <h1 className="mt-3 font-display text-5xl sm:text-6xl">What customers say</h1>
       <Notice className="mt-8 max-w-2xl" title="How reviews work here">
-        Reviews are written by visitors to this independent concept site and published only after the site owner approves them. They are not checked or endorsed by Vozilo
-        Motors. Nothing on this page is made up.
+        Reviews are written by visitors to this site and published only after the site owner approves them. Nothing on this page is made up.
       </Notice>
 
       <div className="mt-14 grid gap-14 lg:grid-cols-[1.2fr_1fr]">

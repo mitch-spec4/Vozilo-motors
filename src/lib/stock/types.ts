@@ -4,7 +4,7 @@ export const bodyOptions = ["SUV", "Saloon", "Hatchback", "Wagon", "Pickup", "Va
 export type BodyType = (typeof bodyOptions)[number];
 
 export type ListingStatus = "pending" | "published" | "reserved" | "rejected" | "sold";
-export type ListingSource = "vozilo" | "dealer" | "seller";
+export type ListingSource = "house" | "dealer" | "seller";
 
 export const transmissionOptions: Transmission[] = ["Automatic", "Semi-automatic", "Manual"];
 export const fuelOptions: FuelType[] = ["Petrol", "Diesel", "Hybrid", "Electric"];
@@ -12,7 +12,7 @@ export const conditionOptions = ["Foreign used", "Locally used", "New"] as const
 export const dutyOptions = ["Duty paid", "Duty not paid"] as const;
 export const interiorOptions = ["Cloth", "Half leather", "Full leather"] as const;
 
-/** The equipment checklist used on the existing Vozilo listings. */
+/** The equipment checklist offered when adding or editing a listing. */
 export const featureOptions = [
   "4WD",
   "360 Degree Cameras",
@@ -41,8 +41,6 @@ export const featureOptions = [
 
 export type Vehicle = {
   slug: string;
-  /** Address of the original listing on vozilo.co.ke (only for the imported snapshot). */
-  sourceUrl?: string;
   make: string;
   model: string;
   year: number;
@@ -60,7 +58,7 @@ export type Vehicle = {
   duty: string | null;
   interior: string | null;
   features: string[];
-  /** Free-text notes (the original listing's own wording for imported stock). */
+  /** Free-text notes shown on the listing. */
   notes: string[];
   description?: string;
   location?: string;
@@ -76,7 +74,7 @@ export type Vehicle = {
   rejectionReason?: string;
   listedAt: string;
   updatedAt: string;
-  /** Position on the original site (0 = newest); used only to order the imported snapshot. */
+  /** Display order within the sample catalogue (0 = newest); has no effect on admin-added listings. */
   rank?: number;
 };
 
@@ -100,7 +98,7 @@ export type VehicleCardData = Pick<
   | "source"
 > & { image: string; image2?: string; featured: boolean; location: string | null; status: "published" | "reserved" | "sold" };
 
-/** The locations the original site filters by. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
+/** Suggested locations for the catalogue's Location filter. A listing may state any place; these match by name (for example "Westlands, Nairobi" is in Nairobi). */
 export const locationOptions = ["Nairobi", "On Ship", "At Port Clearing", "Imports"] as const;
 
 export const vehicleTitle = (v: Pick<Vehicle, "year" | "make" | "model">) => `${v.year} ${v.make} ${v.model}`;

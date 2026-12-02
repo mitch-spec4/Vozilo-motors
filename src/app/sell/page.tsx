@@ -18,7 +18,7 @@ const steps: [string, string][] = [
   ["Add clear photos", "Between 3 and 12. Daylight shots of the whole car (front, back, both sides), the interior, the dashboard and the engine bay."],
   ["Submit for review", "The site owner checks every listing before it appears. You can follow its progress in your account and you are notified when it is approved or needs changes."],
   ["Go live", "Buyers can view, save and compare your car and send enquiries. Enquiries go to the site team's inbox, not directly to you."],
-  ["Keep it up to date", `Mark it reserved when a buyer commits and sold when the deal is done. You can also feature it so it is shown first: KES ${formatNumber(business.payment.featured15Days)} for 15 days or KES ${formatNumber(business.payment.featured30Days)} for 30 days, the prices Vozilo Motors publishes.`],
+  ["Keep it up to date", `Mark it reserved when a buyer commits and sold when the deal is done. You can also feature it so it is shown first: KES ${formatNumber(business.payment.featured15Days)} for 15 days or KES ${formatNumber(business.payment.featured30Days)} for 30 days.`],
 ];
 
 const ready = ["Photos taken in daylight (3 to 12)", "The right price and mileage", "A phone number and email for your account", "Your logbook and ownership papers to hand: buyers usually ask for them"];
@@ -35,7 +35,7 @@ export default function SellPage() {
         }
         intro="Post it yourself for free and follow its progress, or let the team present it for you."
         image={scenes.prestige}
-        imageAlt="Toyota Land Cruiser Prado from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Sell your car" }]}
       />
       <section className="container-luxe py-16 sm:py-24">
@@ -82,8 +82,8 @@ export default function SellPage() {
             </div>
           </aside>
         </div>
-        <Notice className="mt-14 max-w-3xl" title="On this concept site">
-          Listings appear on this independent site only, not on vozilo.co.ke, and are reviewed by the site owner first. See the{" "}
+        <Notice className="mt-14 max-w-3xl" title="How listings are reviewed">
+          Every listing is reviewed by the site owner before it goes live. See the{" "}
           <a href="/terms" className="underline underline-offset-4">
             terms
           </a>{" "}

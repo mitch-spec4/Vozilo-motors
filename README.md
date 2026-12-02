@@ -1,8 +1,7 @@
-# Vozilo Motors — Premium Website Redesign (Concept)
+# HJN Motors — Premium Vehicle Dealership Website
 
-An **independent concept redesign** of [vozilo.co.ke](https://vozilo.co.ke/) for Vozilo Motors, Kilimani, Nairobi.
-It is not affiliated with or operated by Vozilo Motors Ltd, it does not touch their production systems, and it asks
-search engines not to index it.
+A fully admin-manageable dealership website built with Next.js: vehicle marketplace, customer accounts, a CRM,
+M-Pesa payments, a blog, newsletter and a back office that can change almost everything without a code change.
 
 ## Stack
 
@@ -20,57 +19,53 @@ Set `NEXT_PUBLIC_SITE_URL` to the deployed URL so metadata and the sitemap use a
 
 ## Documentation
 
-- [`docs/ADMIN.md`](docs/ADMIN.md): running the back office: roles, leads and requests, stock and CSV, payments, content, reports, backups.
+- [`docs/ADMIN.md`](docs/ADMIN.md): running the back office: roles, leads and requests, stock and CSV, payments, content, settings, reports, backups.
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md): configuration, email and M-Pesa integrations, deployment, backups and restore, security and data protection, launch checklist, tests.
 
 ## Pages
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Hero with quick search, featured vehicles, categories, recent arrivals, import, sale on behalf, why Vozilo, partners, journal, contact |
-| `/about` | Who we are, what we do, mission, vision and values from the existing About Us page |
-| `/vehicles` | Searchable inventory: make, model, price, year, body, transmission and fuel filters, sorting and pagination (state kept in the URL) |
+| `/` | Hero with quick search, featured vehicles, categories, recent arrivals, import, sale on behalf, why us, partners, journal, contact — headline and sections editable in Admin → Settings |
+| `/about` | Who we are, what we do, mission, vision and values |
+| `/vehicles` | Searchable inventory: make, model, price, year, body, transmission, fuel and location filters, sorting and pagination (state kept in the URL) |
 | `/vehicles/[slug]` | Gallery with full-screen lightbox, price, specifications, features, listing notes, enquiry form, WhatsApp enquiry, similar vehicles |
 | `/import-on-behalf` | The four-step importation process, current import offers and an import enquiry form |
-| `/sale-on-behalf` | Service explanation, benefits, proposed process and a vehicle submission form |
+| `/sale-on-behalf` | Service explanation, benefits, process outline and a vehicle submission form |
 | `/partners` | Partner benefits, posting information and dealer registration |
 | `/car-loan-calculator` | Repayment calculator plus bank asset finance requirements and procedure |
-| `/blog`, `/blog/[slug]` | The six existing blog articles with a category filter and article layout |
+| `/blog`, `/blog/[slug]` | Starter articles with a category filter and article layout, fully editable from Admin → Blog |
+| `/sell` | How selling works for private sellers and dealers |
 | `/account`, `/account/listings/new`, `/account/listings/[slug]/edit` | Dealer and private-seller accounts: sign up, post and edit vehicles with photo upload, mark sold, delete listings or the whole account |
 | `/search` | Search results for vehicles, articles and pages (also reachable from the header search box) |
 | `/saved` | The visitor's saved vehicles, with a single enquiry about all of them |
-| `/careers` | The old Careers posting (closed) and an expression-of-interest form |
-| `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode |
+| `/careers` | Current vacancies (if any) and an expression-of-interest form |
+| `/terms`, `/privacy` | Terms of use and a privacy notice that reflects the current delivery mode — both starter drafts; have a lawyer review before relying on them |
 | `/newsletter/confirm`, `/newsletter/unsubscribe` | Signed one-click newsletter confirmation and unsubscribe |
-| `/admin` | Back office (owner + staff roles): **Leads** CRM, **Stock** (CSV import/export, statuses incl. reserved, featured), **Members**, **Payments**, **Blog**, **Reviews**, **Newsletter** campaigns, **Reports**, **Staff**, **Activity** log, **Backup**. See `docs/ADMIN.md` |
+| `/admin` | Back office (owner + staff roles): **Leads** CRM, **Stock** (CSV import/export, statuses incl. reserved, featured), **Members**, **Payments**, **Blog**, **Reviews**, **Newsletter** campaigns, **Settings** (branding, homepage, pages, FAQs, SEO), **Reports**, **Staff**, **Activity** log, **Email** setup, **Backup**. See `docs/ADMIN.md` |
 | `/track` | Customers follow an import, sale or vehicle request with their reference and email, answer quotes and send messages |
 | `/reviews`, `/receipt/[id]` | Moderated customer reviews, private payment receipts |
-| `/contact` | Contact details, Google Maps link, WhatsApp and contact form |
+| `/contact` | Contact details, Google Maps link, WhatsApp, FAQs and contact form |
 
-## Content sources and honesty rules
+## Content and honesty rules
 
-- **Business information** (`src/lib/site.ts`): taken from the live site. Inconsistent details, such as the
-  second dealer phone number, are kept in `needsConfirmation` and shown with a label.
-- **Vehicles**: live stock is kept in the private store (`src/lib/stock`). It starts from a snapshot of the 28 listings on
-  vozilo.co.ke taken on 30 November 2026 (`src/data/stock.json`, with up to 16 photos per listing in
-  `public/images/stock/<listing-id>/`). Until the owner clicks **Import** in `/admin/stock`, the snapshot is served read-only
-  so the site is never empty. Imported listings are always presented as a snapshot whose prices and availability must be
-  confirmed. Stock is cached and refreshed the moment a listing changes.
-- **Payments**: featured listings cost KES 1,200 for 30 days or KES 900 for 15 days, paid to Paybill 7047459.
-  Both figures were verified on the live Dealers' Corner page. Partner and banner advertising prices are not
-  published, so they are marked "Needs confirmation".
-- **Sale on Behalf**: the live site has no dedicated page, so the process is shown as a proposal to confirm.
-- **Journal**: the six articles published on vozilo.co.ke (2020–2024), with their original wording, dates and
-  images. Categories and reading times are added by the redesign. Rules and rates in them may be out of date.
-- **About**: Mission, vision and "what we do" come from the existing About Us page, and the company history
-  (formerly Kegeco International Limited, started 2013) from the blog. Unverifiable superlatives such as "best car
-  dealers in Kenya" were left out.
-- **Forms**: see "Backend" below. In the default demo mode, visitors are told plainly that their enquiry is
-  kept in the site owner's private inbox and was **not** sent to Vozilo Motors.
-- **Images**: every image comes from the existing Vozilo website: vehicle photos, logo, import and finance
-  banners, About Us photos and blog images. None are AI-generated or stock photos. See
-  `public/images/SOURCES.md`. Instagram photos are not included yet because the build environment could not
-  reach Instagram; add exported images under `public/images/instagram/`.
+- **Business information** (`src/lib/site.ts`): starter placeholder values, shipped deliberately generic (no real
+  third party's details). Replace every one of them from **Admin → Settings → Business** — see `src/lib/settings/site.ts`,
+  which overlays saved settings on top of these defaults and is what pages actually read at request time.
+- **Vehicles**: live stock is kept in the private store (`src/lib/stock`). It starts from a small built-in sample
+  catalogue (`src/data/stock.json`) so the site is never empty. Until the owner clicks **Import** in `/admin/stock`,
+  the sample is served read-only. Sample vehicles use generated placeholder photos (`src/components/ui/PlaceholderPhoto.tsx`,
+  tokens like `gen:<id>`), never real photographs of someone else's real inventory — upload real photos per vehicle
+  once real stock is added. Stock is cached and refreshed the moment a listing changes.
+- **Payments**: the two featured-listing prices are starter defaults (KES 1,200 for 30 days or KES 900 for 15 days).
+  Change them, and set the business's own M-Pesa Paybill/Till, in Admin once the business is ready. See `docs/OPERATIONS.md`.
+- **Journal**: starter articles on importation, finance and car care, written for this site. Edit or replace them
+  from Admin → Blog.
+- **Forms**: see "Backend" below. In the default demo mode, visitors are told plainly that their enquiry is kept in
+  the site owner's private inbox and has **not** been emailed to the team yet.
+- **Images**: there is no stock photography or AI-generated imagery pretending to be real vehicles. Hero and section
+  backgrounds are a generated gradient mark (`PlaceholderPhoto`) until replaced; the logo is a coded SVG monogram
+  until a real one is uploaded in Admin → Settings → Branding.
 
 ## Backend
 
@@ -85,11 +80,11 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer 
   `FORMS_RETENTION_DAYS` (default 90). IP addresses are never stored. In local development, with no token, records
   go to `./.data` (git-ignored); production never falls back to disk.
 - **Delivery modes** (`FORMS_DELIVERY`):
-  - `demo` (default): enquiries stay in the owner's inbox. Visitors are told they were not sent to Vozilo.
+  - `demo` (default): enquiries stay in the owner's inbox. Visitors are told they have not been emailed yet.
   - `live`: each enquiry is emailed through [Resend](https://resend.com) to `FORMS_TO_EMAIL`, and visitors are told it
-    was sent to Vozilo **only if sending succeeded**. If email is not configured, or the send fails, the visitor sees
-    an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
-  - Set `live` only after Vozilo Motors has authorised this site to receive enquiries on its behalf.
+    was emailed to the team **only if sending succeeded**. If email is not configured, or the send fails, the visitor
+    sees an error with phone/WhatsApp fallbacks (a failed send is still saved). It never silently falls back to demo wording.
+  - Set `live` once the business is ready to receive enquiries this way (set up email first — see `docs/ADMIN.md`).
 - **Back office**: `/admin`. The owner signs in with `ADMIN_PASSWORD`; staff sign in with email and password and see only what their role allows
   (signed, HttpOnly, SameSite=Strict cookie, 8 hours). Sign-in attempts are rate limited and every sign-in and change is written to the activity log.
   CSV exports neutralise spreadsheet formulas.
@@ -104,7 +99,7 @@ All forms (contact, vehicle enquiry, import, sale on behalf with photos, dealer 
 | `RESEND_API_KEY`, `FORMS_FROM_EMAIL`, `FORMS_TO_EMAIL` | Email delivery (comma-separate multiple recipients). In demo mode this only notifies the owner |
 | `NEXT_PUBLIC_PRIVACY_CONTACT` | Email address shown on the privacy page for data requests |
 | `NEXT_PUBLIC_SITE_URL` | Public https URL, for metadata, the sitemap and M-Pesa callbacks |
-| `ALLOW_INDEXING` | `true` lets search engines index the site. Leave unset until Vozilo Motors has approved it |
+| `ALLOW_INDEXING` | `true` lets search engines index the site. Leave unset until the site is ready to launch |
 | `MPESA_CONSUMER_KEY`, `MPESA_CONSUMER_SECRET`, `MPESA_SHORTCODE`, `MPESA_PASSKEY` | Daraja credentials. Without them payments run in simulation; with them, in the Safaricom sandbox |
 | `MPESA_ENV` | `production` switches to live payments (the business's own credentials and Safaricom approval required) |
 | `CRON_SECRET` | Enables the nightly backup (`vercel.json`) |
@@ -118,9 +113,9 @@ together with a redeploy.
   and is fully keyboard operable. Queries are understood in plain language: `prado diesel`, `suv under 6m`, `2018 hybrid`, `1m-2m`,
   `auto toyota` (prices, years, and words like *auto*, *sedan*, *4x4*). The same matching powers `/search` and the catalogue's search
   box (`src/lib/search`). Recent searches stay in the visitor's browser.
-- **Enquiry panel**: a floating "Enquire" button (and buttons across the site) opens a slide-over with WhatsApp, a phone link, a quick
-  message form and a "call me back" request. Opened from a vehicle it becomes a vehicle enquiry. On phones, vehicle pages get a sticky
-  bar with Enquire, WhatsApp and call. All forms use the same honest demo/live wording as before.
+- **Enquiry panel**: an "Enquire" button in the header (and buttons across the site) opens a slide-over with WhatsApp, a phone link, a
+  quick message form and a "call me back" request. Opened from a vehicle it becomes a vehicle enquiry — choosing "Schedule a test drive"
+  there is how a viewing/test-drive request reaches the CRM. On phones, vehicle pages get a sticky bar with Enquire, WhatsApp and call.
 - **Saved vehicles**: a heart on every card and vehicle page saves to the visitor's own browser (no account). `/saved` lists them and
   can enquire about all of them at once or send the list on WhatsApp.
 - **Polish**: hero photo settles in with a light parallax, cards fade to a second photo on hover, galleries swipe and respond to arrow
@@ -128,7 +123,7 @@ together with a redeploy.
 
 ## Stock, accounts and the newsletter
 
-- **Stock admin** (`/admin/stock`): import the snapshot once, then add and edit vehicles (with photos), approve or reject
+- **Stock admin** (`/admin/stock`): import the starter catalogue once, then add and edit vehicles (with photos), approve or reject
   member listings with a reason, mark sold, relist, feature on the homepage, or delete.
 - **Member accounts** (`/account`): private sellers and dealers sign up, post vehicles (3–12 photos) and manage them. New
   and edited listings stay **pending** until the owner approves them; nothing a member posts is public before that. Names,
@@ -140,32 +135,34 @@ together with a redeploy.
 - **Newsletter**: footer sign-up, confirmation by signed link, one-click unsubscribe, suppression list, and a CSV export of
   **confirmed** addresses only. Without an email provider, sign-ups stay *pending* and the form says so. Campaigns (draft, test, send once to confirmed
   subscribers, with each person's unsubscribe link) are sent from `/admin/subscribers` when an email provider is configured.
-- **Careers / Terms**: Careers reproduces the old posting (now closed) with an interest form. The terms of use were written for
-  this concept site (the old site publishes none) and must be reviewed by a lawyer before real use.
+- **Settings** (`/admin/settings`): business and contact details, logo upload, homepage headline and subheading, About/Contact
+  page copy, FAQs and an optional announcement banner, plus the default search-engine description — see `docs/ADMIN.md`.
 
 ## Structure
 
 ```
 src/
   app/                 routes: public pages, /account, /admin, /track, /receipt, /api (enquiries, newsletter, uploads, payments, mpesa, cron), /media,
-                       /newsletter, sitemap, robots, page transition template
+                       /newsletter, sitemap, robots, icon and opengraph-image (generated), page transition template
   components/
-    layout/            header (desktop dropdown + mobile menu), footer, newsletter form, wordmark
-    ui/                buttons, section headings, page hero, reveal animation, timeline, notices
+    layout/            header (desktop dropdown + mobile menu), footer, newsletter form, wordmark/logo
+    ui/                buttons, section headings, page hero, reveal animation, timeline, notices, PlaceholderPhoto/SceneImage
     vehicles/          vehicle card, inventory browser, gallery, share buttons
     forms/             enquiry form and context
     enquiry/           enquiry panel, floating launcher, provider
     search/            search dialog and its shortcuts
     stock/             listing form (photo upload, reorder, validation echo)
     blog/              post card, blog index
+    admin/             logo uploader and other back-office-only widgets
     LoanCalculator.tsx
-  data/                stock snapshot, make list, blog articles
+  data/                stock sample catalogue, make list, blog articles
   lib/
     search/            query parser/matcher, page index, site-wide search
-    stock/             types, snapshot seed, store, cached queries, validation, service
+    stock/             types, sample seed, store, cached queries, validation, service
     accounts/          password hashing, signed sessions, user store
     forms/             validation, definitions, storage, email, rate limiting
-    admin/             owner session
+    admin/             owner/staff session and roles
+    settings/          site.ts — business info, homepage/page copy, FAQs, branding, SEO (admin-editable)
     storage.ts         one private-storage layer (Vercel Blob in production, ./.data in development)
     newsletter.ts, email.ts, origin.ts, site.ts, format.ts
 ```

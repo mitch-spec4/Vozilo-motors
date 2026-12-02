@@ -89,9 +89,9 @@ export async function POST(req: NextRequest) {
 
   const mode = getDeliveryMode();
   if (mode === "live" && !(await getEmailConfig())) {
-    // Never silently downgrade: a visitor must not be told their enquiry went to Vozilo when it did not.
+    // Never silently downgrade: a visitor must not be told their enquiry was emailed to the team when it was not.
     console.error("FORMS_DELIVERY=live but email settings are incomplete");
-    return fail(503, "not_configured", "Enquiries are temporarily unavailable. Please contact Vozilo Motors directly.");
+    return fail(503, "not_configured", "Enquiries are temporarily unavailable. Please contact us directly.");
   }
 
   const photoPattern = /^\/media\/uploads\/requests\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
@@ -124,9 +124,9 @@ export async function POST(req: NextRequest) {
   }
 
   const delivered = saved || record.email === "sent";
-  if (!delivered) return fail(503, "storage_unavailable", "We could not save your enquiry. Please try again or contact Vozilo Motors directly.");
+  if (!delivered) return fail(503, "storage_unavailable", "We could not save your enquiry. Please try again or contact us directly.");
   if (mode === "live" && record.email !== "sent") {
-    return fail(502, "delivery_failed", "We could not send your enquiry to Vozilo Motors. Please contact them directly on WhatsApp or by phone.");
+    return fail(502, "delivery_failed", "We could not email your enquiry to the team. Please contact them directly on WhatsApp or by phone.");
   }
 
   return json({ ok: true, id: record.id, mode, retentionDays: getRetentionDays() });

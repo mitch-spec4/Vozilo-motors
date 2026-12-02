@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { SceneImage as Image } from "@/components/ui/PlaceholderPhoto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -62,21 +62,8 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
       <div className="container-luxe py-16 sm:py-24">
         <div className="mx-auto max-w-2xl">
           <Notice title={`Published ${formatDate(post.date)}`}>
-            {post.sourceUrl ? (
-              <>
-                This article is reproduced from the Vozilo Motors blog. Regulations, rates and requirements may have changed since it was
-                written—confirm current details with Vozilo Motors or official sources such as KEBS, KRA and NTSA.{" "}
-                <a href={post.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-white">
-                  Read the original
-                </a>
-                .
-              </>
-            ) : (
-              <>
-                Written by the team running this independent concept site, not by Vozilo Motors. Confirm current details with Vozilo Motors or official sources such
-                as KEBS, KRA and NTSA.
-              </>
-            )}
+            Regulations, rates and requirements may have changed since this was written — confirm current details with our
+            team or official sources such as KEBS, KRA and NTSA.
           </Notice>
           <div className="mt-12 space-y-6 text-lg leading-[1.8] text-silver">
             {post.body.map((b, i) => {

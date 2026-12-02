@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { isPlaceholder, PlaceholderPhoto } from "@/components/ui/PlaceholderPhoto";
 
-type Props = { src: string; src2?: string; alt: string; sizes: string; priority?: boolean };
+type Props = { src: string; src2?: string; alt: string; label?: string; sizes: string; priority?: boolean };
 
 /**
  * Card photo that cross-fades to the vehicle's second photo while the card is hovered. The card's stretched link sits
  * over the photo, so the hover is detected on the whole card, and the second image is only fetched on first hover.
  */
-export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
+export function CardMedia({ src, src2, alt, label, sizes, priority }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [armed, setArmed] = useState(false);
 
@@ -26,15 +27,19 @@ export function CardMedia({ src, src2, alt, sizes, priority }: Props) {
 
   return (
     <div ref={ref} className="absolute inset-0">
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        priority={priority}
-        sizes={sizes}
-        className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]"
-      />
-      {src2 && armed && (
+      {isPlaceholder(src) ? (
+        <PlaceholderPhoto seed={src} label={label} variant="vehicle" fill className="transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]" />
+      ) : (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes={sizes}
+          className="object-cover transition-transform duration-[1.2s] ease-luxe group-hover:scale-[1.04]"
+        />
+      )}
+      {src2 && !isPlaceholder(src2) && armed && (
         <Image
           src={src2}
           alt=""

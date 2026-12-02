@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Banknote, Globe2, Handshake, MapPin, Search, ShieldCheck, Timer } from "lucide-react";
 import { bodyTypes, priceRanges, scenes } from "@/data/vehicles";
@@ -7,6 +6,7 @@ import { getAllPosts } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { dealerLd, websiteLd } from "@/lib/seo";
 import { business, whatsappUrl } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { HeroMedia } from "@/components/ui/HeroMedia";
@@ -15,12 +15,18 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { PostCard } from "@/components/blog/PostCard";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export default async function HomePage() {
-  const [featured, recent, all] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards()]);
+  const [featured, recent, all, settings] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards(), getSiteSettings()]);
   const makes = [...new Set(all.map((v) => v.make))].sort();
   const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
   const latest = (await getAllPosts()).slice(0, 3);
+
+  // The clause after the last comma is shown in a lighter tone, matching the shipped headline's two-tone look.
+  const headlineBreak = settings.homepage.headline.lastIndexOf(",");
+  const headlineLead = headlineBreak === -1 ? settings.homepage.headline : settings.homepage.headline.slice(0, headlineBreak + 1);
+  const headlineEm = headlineBreak === -1 ? "" : settings.homepage.headline.slice(headlineBreak + 1).trim();
 
   const dealer = dealerLd();
   return (
@@ -29,24 +35,21 @@ export default async function HomePage() {
       {dealer && <JsonLd data={dealer} />}
       {/* HERO */}
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
-        <HeroMedia src={scenes.hero} alt="White Toyota Land Cruiser ZX from Vozilo Motors' listings" />
+        <HeroMedia src={scenes.hero} alt="" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-ink/10" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/20 to-ink/60" />
 
         <div className="container-luxe pb-14 pt-40 sm:pb-20">
           <p className="rise eyebrow flex items-center gap-3 text-silver">
-            <span aria-hidden className="h-px w-8 bg-current" /> Kilimani · Nairobi
+            <span aria-hidden className="h-px w-8 bg-current" /> Nairobi, Kenya
           </p>
           <div className="slide" style={{ "--d": "0.1s" } as React.CSSProperties}>
             <h1 className="mt-7 max-w-4xl font-display text-[3.25rem] leading-[0.98] tracking-tight text-balance sm:text-7xl lg:text-[6.5rem]">
-              The right car, <em className="text-silver">sourced with care.</em>
+              {headlineLead} {headlineEm && <em className="text-silver">{headlineEm}</em>}
             </h1>
           </div>
           <div className="rise" style={{ "--d": "0.2s" } as React.CSSProperties}>
-            <p className="mt-7 max-w-xl text-base leading-relaxed text-silver sm:text-lg">
-              Quality vehicles for sale in Nairobi, importation on your behalf from Japan, Singapore, Thailand and the
-              UK, and a trusted way to sell your car.
-            </p>
+            <p className="mt-7 max-w-xl text-base leading-relaxed text-silver sm:text-lg">{settings.homepage.subhead}</p>
           </div>
           <div className="rise mt-10 flex flex-wrap gap-3" style={{ "--d": "0.3s" } as React.CSSProperties}>
             <ButtonLink href="/vehicles">Browse vehicles</ButtonLink>
@@ -78,7 +81,7 @@ export default async function HomePage() {
               />
               <button
                 type="submit"
-                className="flex h-16 items-center justify-center gap-2 rounded-xl bg-brand-orange px-8 text-sm font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+                className="flex h-16 items-center justify-center gap-2 rounded-xl bg-brand-gold px-8 text-sm font-semibold text-ink transition-colors hover:bg-brand-gold-light"
               >
                 <Search aria-hidden className="size-4" /> Search
               </button>
@@ -93,7 +96,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow="Featured vehicles"
             title={<span id="featured-heading">Flagship four-by-fours and executive SUVs</span>}
-            intro="A selection of the highest-value vehicles from Vozilo Motors' current listings."
+            intro={`A selection of the highest-value vehicles from ${business.name}'s current listings.`}
             action={
               <ButtonLink href="/vehicles?sort=price-desc" variant="outline">
                 View all vehicles
@@ -107,7 +110,6 @@ export default async function HomePage() {
               </Reveal>
             ))}
           </ul>
-          <SnapshotNote />
         </div>
       </section>
 
@@ -129,7 +131,7 @@ export default async function HomePage() {
                     href={`/vehicles?body=${encodeURIComponent(b.value)}`}
                     className="group relative block aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-carbon sm:aspect-[16/11]"
                   >
-                    <Image
+                    <SceneImage
                       src={b.image}
                       alt=""
                       fill
@@ -202,9 +204,9 @@ export default async function HomePage() {
       <section className="bg-white py-24 text-ink sm:py-32 cv-auto" aria-labelledby="import-heading">
         <div className="container-luxe grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <Reveal className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] sm:aspect-[4/3] lg:aspect-[4/5]">
-            <Image
+            <SceneImage
               src={scenes.heroAlt}
-              alt="Toyota Land Cruiser ZX listed by Vozilo Motors as an import on behalf offer"
+              alt=""
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover"
@@ -242,14 +244,14 @@ export default async function HomePage() {
 
       {/* SALE ON BEHALF */}
       <section className="relative isolate overflow-hidden py-28 sm:py-40 cv-auto" aria-labelledby="sale-heading">
-        <Image src={scenes.landCruiserBeige} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-40" />
+        <SceneImage src={scenes.landCruiserBeige} alt="" fill sizes="100vw" className="-z-20 object-cover opacity-40" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-l from-ink via-ink/80 to-ink/40" />
         <div className="container-luxe flex justify-end">
           <div className="max-w-xl">
             <SectionHeading
               eyebrow="Sale on behalf"
               title={<span id="sale-heading">Selling your car? Let us present it to serious buyers.</span>}
-              intro="List your vehicle with Vozilo Motors and we will handle enquiries and viewings on your behalf. Standard postings on the current Vozilo website are advertised as free."
+              intro={`List your vehicle with ${business.name} and we will handle enquiries and viewings on your behalf.`}
             />
             <div className="mt-10 flex flex-wrap gap-3">
               <ButtonLink href="/sale-on-behalf">Sell your car</ButtonLink>
@@ -258,13 +260,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* WHY VOZILO */}
+      {/* WHY US */}
       <section className="border-y hairline bg-charcoal py-24 sm:py-32 cv-auto" aria-labelledby="why-heading">
         <div className="container-luxe">
           <SectionHeading
-            eyebrow="Why Vozilo"
+            eyebrow={`Why ${business.name.replace(/\s*Motors$/i, "")}`}
             title={<span id="why-heading">A dealership built around the buyer</span>}
-            intro="Vozilo Motors imports and sells quality vehicles, imports on behalf of clients and sells on behalf of owners—with bank asset finance processed by partner banks together with the Vozilo team."
+            intro={`${business.name} imports and sells quality vehicles, imports on behalf of clients and sells on behalf of owners—with bank asset finance processed by partner banks together with our team.`}
           />
           <ul className="mt-16 grid gap-px overflow-hidden rounded-[1.25rem] border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
             {reasons.map((r, i) => (
@@ -292,7 +294,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3">
             <OpenEnquiry
               options={{ heading: "Tell us what you're looking for", message: "I'm looking for: \nBudget: \nPreferred year: " }}
-              className="inline-flex items-center gap-3 rounded-full bg-brand-orange px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light"
+              className="inline-flex items-center gap-3 rounded-full bg-brand-gold px-7 py-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-gold-light"
             >
               Make an enquiry
             </OpenEnquiry>
@@ -309,7 +311,7 @@ export default async function HomePage() {
           <div>
             <SectionHeading
               eyebrow="Dealers' corner"
-              title={<span id="partners-heading">Partner with Vozilo Motors</span>}
+              title={<span id="partners-heading">Partner with {business.name}</span>}
               intro="Dealers can become partners to post vehicles, gain visibility and be listed as importers on behalf of customers."
             />
             <div className="mt-10 flex flex-wrap gap-3">
@@ -339,7 +341,7 @@ export default async function HomePage() {
             tone="light"
             eyebrow="The journal"
             title={<span id="journal-heading">Latest automotive articles</span>}
-            intro="Guides on importation, bank asset finance and car care from the Vozilo Motors blog."
+            intro={`Guides on importation, bank asset finance and car care from the ${business.name} journal.`}
             action={
               <ButtonLink
                 href="/blog"
@@ -366,12 +368,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Visit or get in touch"
               title={<span id="contact-heading">Speak with our sales team</span>}
-              intro={
-                <>
-                  Visit us along Ralph Bunche Road, near the junction of Bishop Road—a few metres from Nairobi Hospital,
-                  Kilimani.
-                </>
-              }
+              intro={<>Visit us in {business.addressShort}.</>}
             />
             <Reveal className="flex flex-col justify-end gap-3">
               <a
@@ -396,10 +393,10 @@ export default async function HomePage() {
               </a>
               <div className="mt-3 flex flex-wrap gap-3">
                 <a
-                  href={whatsappUrl("Hello Vozilo Motors, I would like to make an enquiry.")}
+                  href={whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light"
+                  className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light"
                 >
                   <WhatsAppIcon className="size-4" /> WhatsApp us
                 </a>
@@ -444,12 +441,12 @@ const reasons = [
   {
     icon: Handshake,
     title: "Sale on behalf",
-    body: "Owners can list their vehicle with Vozilo and let the team present it to buyers.",
+    body: "Owners can list their vehicle with us and let the team present it to buyers.",
   },
   {
     icon: MapPin,
     title: "Central Nairobi location",
-    body: "Along Ralph Bunche Road in Kilimani, a few metres from Nairobi Hospital.",
+    body: "A showroom you can visit in person, with viewings arranged to suit you.",
   },
 ];
 
@@ -486,11 +483,3 @@ function QuickSelect({
   );
 }
 
-function SnapshotNote() {
-  return (
-    <p className="mt-10 max-w-3xl text-xs leading-relaxed text-mist">
-      Vehicles and photographs are a snapshot of listings published on vozilo.co.ke on 30 November 2026. Prices and
-      availability may have changed—please confirm with Vozilo Motors before making any decision.
-    </p>
-  );
-}

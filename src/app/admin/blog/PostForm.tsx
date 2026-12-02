@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { SceneImage as Image } from "@/components/ui/PlaceholderPhoto";
 import { Fragment, useActionState, useEffect, useRef, useState } from "react";
 import { ImagePlus, Loader2 } from "lucide-react";
 import { categories } from "@/data/posts";
@@ -105,7 +105,7 @@ export function PostForm({ slug, initial }: { slug: string | null; initial: Init
         {(uploadError || e.image) && <p className="mt-2 text-xs text-red-300">{uploadError || e.image}</p>}
       </div>
 
-      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-orange-light disabled:opacity-60">
+      <button disabled={pending || busy} className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-7 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light disabled:opacity-60">
         {pending && <Loader2 aria-hidden className="size-4 animate-spin" />} Save article
       </button>
     </form>

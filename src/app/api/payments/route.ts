@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
 
   if (mode !== "simulated") {
     try {
-      const sent = await stkPush({ phone, amount: product.price, reference: `VZ${payment.id}`, description: "Vozilo" });
+      const sent = await stkPush({ phone, amount: product.price, reference: `HJN${payment.id}`, description: "HJN Motors" });
       await linkCheckout(payment, sent.checkoutRequestId);
     } catch (err) {
       const message = err instanceof Error ? err.message : "The payment prompt could not be sent.";

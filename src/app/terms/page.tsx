@@ -7,17 +7,16 @@ import { Notice } from "@/components/ui/Notice";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "Terms for using this independent concept website, its accounts and its vehicle listings.",
+  description: `Terms for using ${business.name}'s website, its accounts and its vehicle listings.`,
 };
 
 const sections: { title: string; body: React.ReactNode }[] = [
   {
-    title: "This is a concept website",
+    title: "This is a draft",
     body: (
       <p>
-        This site is an independent redesign concept. It is not operated by, endorsed by or affiliated with {business.legalName}, and nothing on
-        it is an offer from Vozilo Motors. {business.legalName} has not published its own terms on its website, and these terms do not replace
-        any it may introduce.
+        These terms are a starter draft shipped with the site, written to be clear rather than legally exhaustive. Have
+        them reviewed by a lawyer before relying on them for a real launch.
       </p>
     ),
   },
@@ -25,9 +24,9 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: "Vehicle information",
     body: (
       <p>
-        Vehicles marked as Vozilo stock are a snapshot of listings published on vozilo.co.ke on 30 November 2026. Prices, mileage and
-        availability may have changed. Nothing here creates a contract of sale; confirm every detail and inspect any vehicle before you pay
-        anyone.
+        Vehicle details are entered by {business.legalName} or by the seller and reviewed before publishing, but prices,
+        mileage and availability can change. Nothing here creates a contract of sale; confirm every detail and inspect
+        any vehicle before you pay anyone.
       </p>
     ),
   },
@@ -93,9 +92,9 @@ export default function TermsPage() {
             Terms of <em className="text-silver">use</em>
           </>
         }
-        intro="The ground rules for using this concept website, its accounts and its listings."
+        intro="The ground rules for using this website, its accounts and its listings."
         image={scenes.dashboard}
-        imageAlt="Toyota Land Cruiser Prado dashboard from a Vozilo Motors listing"
+        imageAlt=""
         crumbs={[{ label: "Home", href: "/" }, { label: "Terms" }]}
       />
       <section className="py-20 sm:py-28">

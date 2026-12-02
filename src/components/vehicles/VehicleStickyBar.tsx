@@ -44,7 +44,7 @@ export function VehicleStickyBar({ slug, title, priceLabel, whatsappHref }: Prop
               <p className="truncate text-xs text-mist">{title}</p>
               <p className="truncate text-base font-semibold">{priceLabel}</p>
             </div>
-            <a href={business.phoneHref} aria-label="Call Vozilo Motors" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">
+            <a href={business.phoneHref} aria-label={`Call ${business.name}`} className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">
               <Phone aria-hidden className="size-5" />
             </a>
             <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="Enquire on WhatsApp" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/20">

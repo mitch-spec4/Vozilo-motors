@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, MessageSquareText, Phone, Search, X } from "lucide-react";
-import { business, dealerNav, primaryNav, serviceNav, type NavItem } from "@/lib/site";
+import { dealerNav, primaryNav, serviceNav, type NavItem } from "@/lib/site";
+import type { BusinessSettings } from "@/lib/settings/site";
 import { cn } from "@/lib/format";
 import { Logo } from "./Logo";
 import { useSearch } from "@/components/search/SearchProvider";
@@ -20,7 +21,7 @@ function isActive(pathname: string, href: string) {
 const noSubscription = () => () => {};
 const hasMarker = () => /(?:^|; )vz_in=1/.test(document.cookie);
 
-export function Header() {
+export function Header({ business, logoUrl, announcement }: { business: BusinessSettings; logoUrl: string | null; announcement: string }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -80,17 +81,16 @@ export function Header() {
         hidden && !menuOpen && "-translate-y-full",
       )}
     >
-      {/* Subtle concept disclosure */}
-      <div
-        className={cn(
-          "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-500 ease-luxe",
-          solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
-        )}
-      >
-        <p className="container-luxe py-2">
-          Independent concept redesign · Not affiliated with {business.legalName} · Listing snapshot &amp; demo forms
-        </p>
-      </div>
+      {announcement && (
+        <div
+          className={cn(
+            "overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist transition-all duration-500 ease-luxe",
+            solid ? "max-h-0 opacity-0" : "max-h-12 opacity-100",
+          )}
+        >
+          <p className="container-luxe py-2">{announcement}</p>
+        </div>
+      )}
 
       <div
         className={cn(
@@ -99,8 +99,8 @@ export function Header() {
         )}
       >
         <div className="container-luxe flex h-[4.5rem] items-center justify-between gap-3 lg:h-20 lg:gap-6">
-          <Link href="/" aria-label="Vozilo Motors — home" className="shrink-0">
-            <Logo compact />
+          <Link href="/" aria-label={`${business.name} — home`} className="shrink-0">
+            <Logo compact logoUrl={logoUrl} name={business.name} />
           </Link>
 
           <nav aria-label="Main" className="hidden min-[1320px]:block">
@@ -162,7 +162,7 @@ export function Header() {
             {!member && (
               <Link
                 href="/account?tab=register"
-                className="hidden h-11 items-center whitespace-nowrap rounded-full border border-brand-green px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:bg-brand-green hover:text-ink md:flex"
+                className="hidden h-11 items-center whitespace-nowrap rounded-full border border-white/30 px-4 text-[0.8125rem] font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-ink md:flex"
               >
                 Sign up
               </Link>
@@ -170,7 +170,7 @@ export function Header() {
             <button
               type="button"
               onClick={() => openEnquiry()}
-              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-orange px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-orange-light sm:px-5"
+              className="flex h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-gold px-4 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-gold-light sm:px-5"
             >
               <MessageSquareText aria-hidden className="hidden size-4 sm:block" />
               Enquire
@@ -220,7 +220,7 @@ export function Header() {
                 {!member && (
                   <Link
                     href="/account?tab=register"
-                    className="flex items-center justify-center rounded-full border border-brand-green px-5 py-3.5 text-sm font-semibold"
+                    className="flex items-center justify-center rounded-full border border-white/30 px-5 py-3.5 text-sm font-semibold"
                   >
                     Sign up
                   </Link>
@@ -262,7 +262,7 @@ export function Header() {
                 <button
                   type="button"
                   onClick={enquire}
-                  className="flex items-center justify-center gap-2 rounded-full bg-brand-orange px-5 py-3.5 text-sm font-semibold text-ink"
+                  className="flex items-center justify-center gap-2 rounded-full bg-brand-gold px-5 py-3.5 text-sm font-semibold text-ink"
                 >
                   <MessageSquareText aria-hidden className="size-4" /> Enquire
                 </button>
@@ -356,7 +356,7 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
     >
       {children}
       {active && (
-        <motion.span layoutId="nav-underline" aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-brand-orange" />
+        <motion.span layoutId="nav-underline" aria-hidden className="absolute inset-x-3 -bottom-0.5 h-px bg-brand-gold" />
       )}
     </Link>
   );
@@ -369,13 +369,8 @@ function NavLink({ href, active, children }: { href: string; active: boolean; ch
 export function HeaderFallback() {
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <div className="overflow-hidden border-b border-white/5 bg-ink text-center text-[0.6875rem] tracking-wide text-mist">
-        <p className="container-luxe py-2">
-          Independent concept redesign · Not affiliated with {business.legalName} · Listing snapshot &amp; demo forms
-        </p>
-      </div>
       <div className="container-luxe flex h-[4.5rem] items-center lg:h-20">
-        <Link href="/" aria-label="Vozilo Motors — home">
+        <Link href="/" aria-label="Home">
           <Logo />
         </Link>
       </div>

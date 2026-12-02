@@ -16,6 +16,6 @@ export async function GET() {
       listings: stock.filter((v) => v.ownerId === user.id),
       requests: leads.map((l) => ({ reference: l.id, type: l.label, summary: l.summary, status: l.status, receivedAt: l.receivedAt, quote: l.quote, updates: l.timeline.filter((t) => t.visible) })),
     },
-    { headers: { "Content-Disposition": 'attachment; filename="my-vozilo-data.json"', "Cache-Control": "no-store" } },
+    { headers: { "Content-Disposition": 'attachment; filename="my-account-data.json"', "Cache-Control": "no-store" } },
   );
 }

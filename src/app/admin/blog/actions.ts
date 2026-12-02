@@ -12,7 +12,7 @@ import { getJson, putJson, remove } from "@/lib/storage";
 
 export type PostState = { errors?: Record<string, string>; message?: string; values?: Record<string, string>; nonce?: number };
 
-const IMAGE = /^\/media\/uploads\/vozilo\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
+const IMAGE = /^\/media\/uploads\/house\/[a-f0-9]{32}\.(?:jpg|png|webp)$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{2,100}$/;
 const get = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
 const slugify = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 70);

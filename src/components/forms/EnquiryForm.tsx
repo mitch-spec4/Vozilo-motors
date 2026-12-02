@@ -162,7 +162,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
   );
   const primaryBtn = cn(
     "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-colors",
-    light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
+    light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-gold text-ink hover:bg-brand-gold-light",
   );
 
   return (
@@ -179,12 +179,12 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
           >
             <CheckCircle2 aria-hidden className="size-8" />
             <h3 className="mt-5 font-display text-3xl">
-              {kind === "review" ? "Thank you — your review is waiting for approval" : live ? "Your enquiry has been sent to Vozilo Motors" : "Received — but not sent to Vozilo Motors"}
+              {kind === "review" ? "Thank you — your review is waiting for approval" : live ? `Your enquiry has been sent to ${business.name}` : "Received — but not sent yet (demo mode)"}
             </h3>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.18em] text-mist">Reference {status.id}</p>
             <p className={cn("mt-4 text-sm leading-relaxed", light ? "text-graphite" : "text-silver")}>
               {kind === "review" ? (
-                <>Your review will appear on this site once the site owner has approved it. It is not sent to Vozilo Motors.</>
+                <>Your review will appear on this site once the site owner has approved it.</>
               ) : live ? (
                 <>
                   The team will respond using the details you gave. For anything urgent you can also reach them on
@@ -192,10 +192,10 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                 </>
               ) : (
                 <>
-                  This is an independent concept website. Your details were validated and saved to this site&apos;s
-                  private demo inbox, read only by the site owner and deleted automatically after{" "}
-                  {status.retentionDays} days. They have <strong>not</strong> been sent to Vozilo Motors. To make a real
-                  enquiry, contact the dealership directly—your details are pre-filled below.
+                  This site is in demo mode. Your details were validated and saved to this site&apos;s private demo
+                  inbox, read only by the site owner, and deleted automatically after {status.retentionDays} days. They
+                  have <strong>not</strong> been emailed to the team yet. To reach us directly, your details are
+                  pre-filled below.
                 </>
               )}
             </p>
@@ -239,7 +239,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               <AlertCircle aria-hidden className="mt-0.5 size-3.5 shrink-0" />
               {live ? (
                 <span>
-                  <strong className={light ? "text-ink" : "text-white"}>Sent to Vozilo Motors.</strong> Your details are
+                  <strong className={light ? "text-ink" : "text-white"}>Sent to {business.name}.</strong> Your details are
                   emailed to the dealership. See the{" "}
                   <Link href="/privacy" className="underline underline-offset-2">
                     privacy notice
@@ -248,8 +248,8 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                 </span>
               ) : (
                 <span>
-                  <strong className={light ? "text-ink" : "text-white"}>Demo form.</strong> This independent concept site
-                  keeps what you send in its own private inbox. It is <strong>not</strong> sent to Vozilo Motors. See the{" "}
+                  <strong className={light ? "text-ink" : "text-white"}>Demo form.</strong> This site keeps what you
+                  send in its own private inbox. It is <strong>not</strong> emailed to the team yet. See the{" "}
                   <Link href="/privacy" className="underline underline-offset-2">
                     privacy notice
                   </Link>
@@ -267,7 +267,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               <div role="alert" className="mb-6 flex gap-3 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
                 <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
                 <span>
-                  {status.message} You can also contact Vozilo Motors on{" "}
+                  {status.message} You can also contact us on{" "}
                   <a className="underline" href={business.phoneHref}>
                     {business.phoneDisplay}
                   </a>{" "}
@@ -389,7 +389,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               disabled={sending || uploading > 0}
               className={cn(
                 "mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full px-7 py-4 text-sm font-semibold transition-colors disabled:cursor-wait disabled:opacity-70 sm:w-auto",
-                light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-orange text-ink hover:bg-brand-orange-light",
+                light ? "bg-ink text-white hover:bg-charcoal" : "bg-brand-gold text-ink hover:bg-brand-gold-light",
               )}
             >
               {sending && <Loader2 aria-hidden className="size-4 animate-spin" />}

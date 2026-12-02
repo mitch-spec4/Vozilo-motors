@@ -4,11 +4,11 @@ export type SitePage = { title: string; href: string; description: string; keywo
 export const sitePages: SitePage[] = [
   { title: "All vehicles", href: "/vehicles", description: "Browse every vehicle with filters", keywords: "cars stock inventory buy browse listings" },
   { title: "Import on Behalf", href: "/import-on-behalf", description: "Have a car imported from Japan, Singapore, Thailand or the UK", keywords: "import importation shipping dream car quotation japan uk singapore thailand cif clearing mombasa" },
-  { title: "Sale on Behalf", href: "/sale-on-behalf", description: "Let Vozilo present your car to buyers", keywords: "sell selling consign list my car owner" },
+  { title: "Sale on Behalf", href: "/sale-on-behalf", description: "Let us present your car to buyers", keywords: "sell selling consign list my car owner" },
   { title: "Car Loan Calculator", href: "/car-loan-calculator", description: "Estimate monthly repayments and see bank finance requirements", keywords: "loan finance financing bank asset finance repayment interest deposit calculator documents requirements" },
   { title: "Partners", href: "/partners", description: "Dealer partnership benefits and registration", keywords: "dealer partner dealers register newsletter banner logo signboard" },
   { title: "Journal", href: "/blog", description: "Articles on importing, finance and car care", keywords: "blog articles news guides" },
-  { title: "About Vozilo Motors", href: "/about", description: "Who we are, mission and vision", keywords: "about company history kegeco mission vision values" },
+  { title: "About us", href: "/about", description: "Who we are, mission and vision", keywords: "about company history mission vision values" },
   { title: "Contact", href: "/contact", description: "Phone, WhatsApp, email and directions", keywords: "contact phone whatsapp email address location map directions kilimani ralph bunche nairobi hospital" },
   { title: "Careers", href: "/careers", description: "Vacancies and how to express interest", keywords: "jobs careers vacancy work employment" },
   { title: "Sell your car", href: "/sell", description: "How to list your car: account, details, photos, review, live", keywords: "sell selling list my car seller steps how to post listing" },

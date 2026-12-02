@@ -5,8 +5,8 @@ import type { DeliveryMode } from "./types";
 /**
  * Environment configuration for the forms backend (see README for the full list).
  *
- * FORMS_DELIVERY=live    emails every enquiry to FORMS_TO_EMAIL and tells visitors it was sent to Vozilo.
- *                        Only set this once Vozilo Motors has authorised the site to receive enquiries.
+ * FORMS_DELIVERY=live    emails every enquiry to FORMS_TO_EMAIL and tells visitors it was sent to the team.
+ *                        Only set this once the business is ready to receive enquiries this way.
  * (anything else)        demo mode: enquiries stay in the site owner's private inbox and visitors are told so.
  */
 export function getDeliveryMode(): DeliveryMode {

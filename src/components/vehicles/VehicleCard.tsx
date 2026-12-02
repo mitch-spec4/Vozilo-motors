@@ -28,7 +28,7 @@ export function VehicleCard({
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-carbon">
-        <CardMedia src={v.image} src2={v.image2} alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`} priority={priority} sizes={sizes} />
+        <CardMedia src={v.image} src2={v.image2} alt={`${name} in ${v.colour.toLowerCase() || "listed colour"}`} label={name} priority={priority} sizes={sizes} />
         <div className="absolute right-3 top-3 z-20 flex flex-col gap-2">
           <SaveButton slug={v.slug} title={name} />
         </div>
@@ -46,7 +46,7 @@ export function VehicleCard({
           <span className="rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
             {v.condition}
           </span>
-          {v.source !== "vozilo" && (
+          {v.source !== "house" && (
             <span className="rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
               {v.source === "dealer" ? "Dealer" : "Private seller"}
             </span>

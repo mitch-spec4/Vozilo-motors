@@ -33,7 +33,7 @@ async function Editor({ params }: { params: PageProps<"/admin/stock/[slug]">["pa
     <>
       <h1 className="mt-8 font-display text-5xl sm:text-6xl">Edit {vehicleTitle(v)}</h1>
       <p className="mt-3 text-sm text-mist">
-        {v.source === "vozilo" ? "Vozilo stock" : v.source === "dealer" ? "Dealer listing" : "Private seller listing"} · {v.slug}
+        {v.source === "house" ? "In-house stock" : v.source === "dealer" ? "Dealer listing" : "Private seller listing"} · {v.slug}
       </p>
       <div className="mt-12 max-w-4xl">
         <ListingForm mode="admin" initial={v} action={adminSaveListingAction.bind(null, v.slug)} submitLabel="Save changes" />
