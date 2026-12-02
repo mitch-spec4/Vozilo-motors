@@ -23,10 +23,10 @@ const values = [
 ];
 
 const photos = [
-  { src: "gen:about-1", alt: "" },
-  { src: "gen:about-2", alt: "" },
-  { src: "gen:about-3", alt: "" },
-  { src: "gen:about-4", alt: "" },
+  { src: "/images/scenes/saloon-sedan.jpg", alt: "" },
+  { src: "/images/scenes/hatchback.jpg", alt: "" },
+  { src: "/images/scenes/dashboard.jpg", alt: "" },
+  { src: "/images/scenes/speedometer-detail.jpg", alt: "" },
 ];
 
 export default async function AboutPage() {

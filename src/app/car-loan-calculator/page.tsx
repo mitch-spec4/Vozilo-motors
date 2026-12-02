@@ -77,7 +77,7 @@ export default function LoanPage() {
       <section className="container-luxe pb-20 sm:pb-28">
         <Reveal className="overflow-hidden rounded-[1.5rem]">
           <SceneImage
-            src="gen:asset-finance"
+            src="/images/scenes/saloon-sedan.jpg"
             alt=""
             width={1200}
             height={378}
