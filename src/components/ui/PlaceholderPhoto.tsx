@@ -12,6 +12,14 @@ import type { BodyType } from "@/lib/stock/types";
  */
 export const isPlaceholder = (src: string | null | undefined): src is string => !!src && src.startsWith("gen:");
 
+/**
+ * True for a labelled representative/stock photo (a real photo of the same make, model and generation, sourced
+ * because no admin photo has been uploaded yet — see `src/lib/stock/seed.ts`'s `representativePhotos` map and
+ * `public/images/stock/SOURCES.md`). Callers that render this image must show the "stock photo" disclaimer;
+ * once the admin uploads a real photo of the actual vehicle it replaces this path and the badge stops showing.
+ */
+export const isRepresentativePhoto = (src: string | null | undefined): boolean => !!src && src.startsWith("/images/stock/");
+
 function hash(s: string) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) >>> 0;

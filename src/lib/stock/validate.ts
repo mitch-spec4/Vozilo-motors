@@ -44,6 +44,8 @@ const UPLOAD = /^\/media\/uploads\/([a-z0-9]{5,32})\/[a-f0-9]{32}\.(?:jpg|png|we
 const SEED_IMAGE = /^gen:[a-z0-9-]+-\d+$/;
 /** Stand-in shown for bulk-imported vehicles until real photographs are added. */
 export const PLACEHOLDER_IMAGE = "gen:photo-coming-soon";
+/** A labelled representative/stock photo from the imported snapshot (see `src/lib/stock/seed.ts`) — not a member upload. */
+const STOCK_PHOTO = /^\/images\/stock\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/;
 
 /**
  * Parses and validates a listing form. Members may only reference photos they uploaded themselves; the owner
@@ -129,7 +131,7 @@ export function parseListing(fd: FormData, opts: { admin: boolean; ownerKey: str
     else {
       for (const img of images) {
         const m = UPLOAD.exec(img);
-        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && (SEED_IMAGE.test(img) || img === PLACEHOLDER_IMAGE);
+        const ok = m ? opts.admin || m[1] === opts.ownerKey : opts.admin && (SEED_IMAGE.test(img) || img === PLACEHOLDER_IMAGE || STOCK_PHOTO.test(img));
         if (!ok) {
           errors.images = "One of the photos is not valid. Remove it and upload it again.";
           break;

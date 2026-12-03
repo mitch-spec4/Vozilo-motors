@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/format";
-import { SceneImage } from "@/components/ui/PlaceholderPhoto";
+import { SceneImage, isRepresentativePhoto } from "@/components/ui/PlaceholderPhoto";
 import type { BodyType } from "@/lib/stock/types";
 
 export function VehicleGallery({ images, name, body, colour }: { images: string[]; name: string; body?: BodyType; colour?: string }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const count = images.length;
+  const showStockNotice = index === 0 && isRepresentativePhoto(images[0]);
 
   const go = useCallback((dir: 1 | -1) => setIndex((i) => (i + dir + count) % count), [count]);
   // Swipe (touch or mouse drag) moves to the next/previous photo.
@@ -79,6 +80,12 @@ export function VehicleGallery({ images, name, body, colour }: { images: string[
         </AnimatePresence>
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
 
+        {showStockNotice && (
+          <p className="absolute left-4 top-4 z-10 max-w-[calc(100%-2rem)] rounded-full bg-amber-300 px-3 py-1.5 text-xs font-semibold text-ink">
+            Stock photo — not the actual vehicle
+          </p>
+        )}
+
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -130,9 +137,10 @@ export function VehicleGallery({ images, name, body, colour }: { images: string[
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[80] flex flex-col bg-black/95"
           >
-            <div className="flex items-center justify-between p-4 text-sm text-silver">
+            <div className="flex items-center justify-between gap-4 p-4 text-sm text-silver">
               <span>
                 {name} · {index + 1} / {count}
+                {showStockNotice && <span className="ml-3 rounded-full bg-amber-300 px-3 py-1 text-xs font-semibold text-ink">Stock photo — not the actual vehicle</span>}
               </span>
               <button
                 type="button"

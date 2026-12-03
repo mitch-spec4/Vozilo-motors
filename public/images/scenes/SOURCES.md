@@ -16,16 +16,20 @@ the photo they come from.
 | `speedometer-detail.jpg` | Same interior, cropped tighter on the gauge cluster | — (crop of `dashboard.jpg`'s source) | Public domain (self) |
 | `wheel-detail.jpg` | Crop of `suv-landcruiser.jpg` | — | CC0 1.0 |
 | `headlight-detail.jpg` | Crop of `hatchback.jpg` | — | CC0 1.0 |
+| `wagon-estate.jpg` | 2019 Škoda Octavia Estate, cropped, plate blurred | [Commons](https://commons.wikimedia.org/wiki/File:2019_%C5%A0koda_Octavia_Estate_in_Brilliant_Silver,_front_right,_06-05-2025.jpg) | CC0 1.0 |
 
-Wagon and Pickup body-type tiles keep generated placeholder art: the only CC0 options found on Wikimedia Commons
-for those two body types were a 1981 AMC Eagle station wagon and a kei-truck, both a stylistic mismatch for a
-premium modern catalogue.
+The Pickup body-type tile keeps generated placeholder art: every CC0/public-domain pickup photo found on
+Wikimedia Commons was either a stylistic mismatch for a premium modern catalogue or, for one 2019 Ford Ranger
+Wildtrak candidate, an obviously staged manufacturer promotional shot (branded decals, event backdrop) — see
+`public/images/stock/SOURCES.md`.
 
-These seven photos are reused across the site's page headers, the About page's photo grid, the import-on-behalf
+These eight photos are reused across the site's page headers, the About page's photo grid, the import-on-behalf
 and asset-finance banners, and the blog's cover art — each page avoids repeating its own hero photo elsewhere on
 the same page, but the same photo does appear on more than one page, since only a handful of CC0 options cleared
 the licensing and content checks (no plates, no dealer branding, no identifiable faces, no era/scale mismatch).
 
-Individual vehicle listings never use any of these photos — each listing shows generated placeholder art until
+Individual vehicle listings never use any of *these* photos — each listing shows generated placeholder art until
 its own real photo is uploaded (Admin → Stock), since showing a different real car under a specific make/model
-would be misleading.
+would ordinarily be misleading. A small, clearly-labelled exception exists for a handful of listings — a real
+photo of the same make/model/generation, always shown with a visible "stock photo" disclaimer badge until the
+admin replaces it — see `public/images/stock/SOURCES.md`.

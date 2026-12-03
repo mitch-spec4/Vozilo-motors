@@ -14,6 +14,24 @@ const bodyMap: Record<string, BodyType> = { suv: "SUV", sedan: "Saloon", hatchba
 const transmissionMap: Record<string, Transmission> = { automatic: "Automatic", "semi-automatic": "Semi-automatic", manual: "Manual" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
+/**
+ * Labelled representative photos (real CC0/public-domain photos of the same make, model and generation —
+ * see `public/images/stock/SOURCES.md`) for listings with no admin-uploaded photo yet. Each path replaces
+ * `images[0]` only; `isRepresentativePhoto()` (src/components/ui/PlaceholderPhoto.tsx) drives the "stock
+ * photo" disclaimer wherever the image is shown, and stops once the admin uploads a real photo of the
+ * actual vehicle. A vehicle with no suitable CC0 match keeps its generated placeholder — not every id here.
+ */
+const representativePhotos: Record<string, string> = {
+  "toyota-harrier-2019-premium": "/images/stock/toyota-harrier-2019-premium.jpg",
+  "nissan-xtrail-2018-4wd": "/images/stock/nissan-xtrail-2018-4wd.jpg",
+  "mitsubishi-pajero-2017-exceed": "/images/stock/mitsubishi-pajero-2017-exceed.jpg",
+  "toyota-fielder-2016-wagon": "/images/stock/toyota-fielder-2016-wagon.jpg",
+  "subaru-forester-2018-awd": "/images/stock/subaru-forester-2018-awd.jpg",
+  "toyota-vitz-2016-citycar": "/images/stock/toyota-vitz-2016-citycar.jpg",
+  "nissan-sylphy-2017-saloon": "/images/stock/nissan-sylphy-2017-saloon.jpg",
+  "subaru-outback-2017-wagon": "/images/stock/subaru-outback-2017-wagon.jpg",
+};
+
 function normalise(r: Raw): Vehicle {
   const base = new Date(`${CATALOGUE_BASE_DATE}T09:00:00Z`).getTime();
   const months = r.addedMonthsAgo ?? 3;
@@ -40,7 +58,9 @@ function normalise(r: Raw): Vehicle {
     features: r.features,
     notes: r.notes,
     importOffer: r.notes.some((n) => /total landing cost/i.test(n)),
-    images: Array.from({ length: r.photoCount }, (_, i) => `gen:${r.id}-${i}`),
+    images: representativePhotos[r.id]
+      ? [representativePhotos[r.id], ...Array.from({ length: Math.max(0, r.photoCount - 1) }, (_, i) => `gen:${r.id}-${i + 1}`)]
+      : Array.from({ length: r.photoCount }, (_, i) => `gen:${r.id}-${i}`),
     status: "published",
     source: "house",
     listedAt,

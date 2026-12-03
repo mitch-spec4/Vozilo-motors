@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight, Fuel, Gauge, Settings2 } from "lucide-react";
 import { vehicleTitle, type VehicleCardData } from "@/lib/stock/types";
 import { formatKES, formatKm, cn } from "@/lib/format";
+import { isRepresentativePhoto } from "@/components/ui/PlaceholderPhoto";
 import { CardMedia } from "./CardMedia";
 import { SaveButton } from "./SaveButton";
 
@@ -58,6 +59,11 @@ export function VehicleCard({
           )}
         </div>
         <span className="absolute bottom-4 left-4 text-xs font-medium text-white/90">{v.year}</span>
+        {isRepresentativePhoto(v.image) && (
+          <span className="absolute bottom-4 right-4 rounded-full bg-black/60 px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur">
+            Stock photo
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
