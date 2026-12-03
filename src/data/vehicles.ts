@@ -31,20 +31,20 @@ export const priceRanges = [
 ] as const;
 
 
-/** Generated placeholder art used for page headers and editorial sections, until real photos are uploaded. */
+/**
+ * Page-header and editorial backgrounds. Real photos (public domain/CC0, see public/images/scenes/SOURCES.md)
+ * where the supply allowed; each is reused across a couple of pages since only a handful were found that were
+ * both cleanly licensed and free of plates, faces or dealer branding. No vehicle listing uses these.
+ */
 export const scenes = {
-  hero: img("toyota-landcruiser-gx-v8-19653204", 1),
-  heroAlt: img("toyota-landcruiser-gx-v8-19653204", 0),
-  landCruiserBeige: img("toyota-landcruiser-zx-v8-63297058", 0),
-  wheel: img("toyota-landcruiser-zx-v8-63297058", 2),
-  headlight: img("toyota-land-cruiser-prado-17398602", 3),
-  tailLight: img("toyota-land-cruiser-prado-17398602", 1),
-  pradoWhite: img("toyota-land-cruiser-prado-17398602", 0),
-  dashboard: img("toyota-land-cruiser-prado-87640925", 4),
-  pajeroWhite: img("mitsubishi-pajero-96327158", 0),
-  pajeroInterior: img("mitsubishi-pajero-96327158", 4),
-  pajeroGrey: img("mitsubishi-pajero-20683519", 4),
-  harrier: img("toyota-harrier-75216348", 4),
-  cx5: img("mazda-cx-5-40972561", 0),
-  prestige: img("toyota-land-cruiser-prado-97543162", 0),
+  hero: "/images/scenes/suv-landcruiser.jpg",
+  heroAlt: "/images/scenes/saloon-sedan.jpg",
+  landCruiserBeige: "/images/scenes/suv-landcruiser.jpg",
+  wheel: "/images/scenes/wheel-detail.jpg",
+  headlight: "/images/scenes/headlight-detail.jpg",
+  dashboard: "/images/scenes/dashboard.jpg",
+  pajeroWhite: "/images/scenes/saloon-sedan.jpg",
+  harrier: "/images/scenes/hatchback.jpg",
+  cx5: "/images/scenes/suv-landcruiser.jpg",
+  prestige: "/images/scenes/saloon-sedan.jpg",
 } as const;

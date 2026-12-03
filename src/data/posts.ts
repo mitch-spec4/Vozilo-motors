@@ -35,7 +35,7 @@ export const posts: Post[] = [
     category: "Financing",
     date: "2026-10-12",
     readMinutes: 4,
-    image: "gen:post-1",
+    image: "/images/scenes/dashboard.jpg",
     body: [
       { type: "p", text: "Buying a car outright isn't realistic for everyone, which is why asset finance is now one of the most common ways Kenyans get behind the wheel. In simple terms, a bank or finance house pays for the car and you repay it in instalments, with the vehicle itself as security until the loan is cleared." },
       { type: "h2", text: "What lenders typically ask for" },
@@ -53,7 +53,7 @@ export const posts: Post[] = [
     category: "Importation",
     date: "2026-09-08",
     readMinutes: 4,
-    image: "gen:post-2",
+    image: "/images/scenes/suv-landcruiser.jpg",
     body: [
       { type: "p", text: "A locally available car has already passed through an importer, a clearing agent and a dealer's margin before it reaches a lot — each step adds to the price. Importing a specific car on your behalf cuts out some of those middle steps." },
       { type: "h2", text: "How the process works" },
@@ -70,7 +70,7 @@ export const posts: Post[] = [
     category: "Importation",
     date: "2026-08-14",
     readMinutes: 3,
-    image: "gen:post-3",
+    image: "/images/scenes/headlight-detail.jpg",
     body: [
       { type: "p", text: "Importing a car isn't just about finding a good deal overseas — Kenya has specific rules that decide whether a vehicle can be registered here at all. A few checks before you buy can save a costly mistake." },
       { type: "h2", text: "Three things to confirm first" },
@@ -86,7 +86,7 @@ export const posts: Post[] = [
     category: "Ownership",
     date: "2026-07-02",
     readMinutes: 3,
-    image: "gen:post-4",
+    image: "/images/scenes/speedometer-detail.jpg",
     body: [
       { type: "p", text: "Automatic gearboxes are forgiving, which can make it easy to pick up habits that cost you a repair bill later. A few small changes protect the transmission for the long run." },
       { type: "list", items: ["Come to a full stop before shifting between Drive and Reverse", "Don't hold the car on a hill with the accelerator — use the brake", "Avoid riding the brake pedal in traffic with your foot resting on it", "Service the transmission fluid on the interval your manual recommends, not just when there's a problem", "Let the engine warm up briefly before setting off in cold weather"] },
@@ -100,7 +100,7 @@ export const posts: Post[] = [
     category: "Ownership",
     date: "2026-06-05",
     readMinutes: 3,
-    image: "gen:post-5",
+    image: "/images/scenes/saloon-sedan.jpg",
     body: [
       { type: "p", text: "Buyers decide in seconds whether a listing is worth a closer look. A little preparation before you list a car makes a real difference to how quickly — and how close to your asking price — it sells." },
       { type: "h2", text: "Before you take photos" },
@@ -117,7 +117,7 @@ export const posts: Post[] = [
     category: "Ownership",
     date: "2026-05-11",
     readMinutes: 4,
-    image: "gen:post-6",
+    image: "/images/scenes/hatchback.jpg",
     body: [
       { type: "p", text: "\"Locally used\" and \"foreign used\" is one of the first forks buyers hit when shopping for a car in Kenya, and there's no single right answer — it depends on your budget, how long you'll keep the car, and how much you value a known history." },
       { type: "h2", text: "Locally used" },

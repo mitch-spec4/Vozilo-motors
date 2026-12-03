@@ -58,7 +58,7 @@ export default async function ImportPage() {
       <section className="container-luxe pt-16 sm:pt-24">
         <Reveal className="overflow-hidden rounded-[1.5rem]">
           <SceneImage
-            src="gen:import-behalf"
+            src="/images/scenes/suv-landcruiser.jpg"
             alt=""
             width={1200}
             height={378}
