@@ -84,6 +84,31 @@ export async function saveFaqsAction(fd: FormData) {
   back("saved", `Saved ${faqs.length} FAQ${faqs.length === 1 ? "" : "s"}.`);
 }
 
+/** Hidden JSON field written by TeamEditor: an array of { name, title, bio, photoUrl }. */
+export async function saveTeamAction(fd: FormData) {
+  const admin = await requirePerm("staff");
+  const raw = str(fd, "team");
+  let list: unknown[] = [];
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) list = parsed;
+  } catch {
+    // Malformed submission: treat as no members rather than failing the whole save.
+  }
+  const field = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  const team = list
+    .map((m) => {
+      const r = m as Record<string, unknown> | null;
+      return { name: field(r?.name, 80), title: field(r?.title, 80), bio: field(r?.bio, 500), photoUrl: typeof r?.photoUrl === "string" && r.photoUrl ? r.photoUrl : null };
+    })
+    .filter((m) => m.name)
+    .slice(0, 24);
+  await saveSiteSettings({ team });
+  updateTag("site-settings");
+  await audit(admin, "Updated team section", `${team.length} member${team.length === 1 ? "" : "s"}`);
+  back("saved", `Saved ${team.length} team member${team.length === 1 ? "" : "s"}.`);
+}
+
 export async function saveSeoAction(fd: FormData) {
   const admin = await requirePerm("staff");
   await saveSiteSettings({ announcement: str(fd, "announcement").slice(0, 160), seoDescription: str(fd, "seoDescription").slice(0, 300) });

@@ -16,7 +16,6 @@ export const business = {
   email: "info@hjnmotors.co.ke",
   partnershipsEmail: "partnerships@hjnmotors.co.ke",
   addressLines: ["HJN Motors Showroom", "Nairobi, Kenya"],
-  addressShort: "Nairobi, Kenya",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Nairobi%2C+Kenya",
   facebookUrl: "",
   instagramUrl: "",
@@ -27,6 +26,9 @@ export const business = {
     featured15Days: 900,
   },
 } as const;
+
+/** The last line of an address — e.g. for a short "Visit us in <X>" display. */
+export const addressShort = (lines: string[]) => lines[lines.length - 1] ?? "";
 
 export const allowIndexing = process.env.ALLOW_INDEXING === "true";
 
@@ -55,6 +57,6 @@ export const dealerNav: NavItem[] = [
   },
 ];
 
-export function whatsappUrl(message: string) {
-  return `https://wa.me/${business.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function whatsappUrl(message: string, whatsappNumber: string) {
+  return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

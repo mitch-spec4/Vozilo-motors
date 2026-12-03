@@ -22,7 +22,7 @@ export default async function ContactPage() {
       icon: WhatsAppIcon,
       label: "WhatsApp",
       value: business.phoneDisplay,
-      href: whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`),
+      href: whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`, business.whatsappNumber),
       external: true,
     },
     { icon: Mail, label: "Email", value: business.email, href: `mailto:${business.email}` },

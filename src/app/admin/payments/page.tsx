@@ -5,7 +5,7 @@ import { mpesaMode, maskPhone } from "@/lib/payments/mpesa";
 import { isBuiltIn, listPayments, listProducts, paymentLabel, refundedTotal, type Payment } from "@/lib/payments/store";
 import { formatDate, formatKES, cn } from "@/lib/format";
 import { AdminFrame, Banner, Empty, btnClass, fieldClass, ghostBtn } from "../AdminFrame";
-import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveProductAction, simulateAction, toggleProductAction } from "./actions";
+import { applyAction, checkStatusAction, dismissRefundAction, refundAction, saveProductAction, simulateAction, toggleProductAction, updateBuiltInPriceAction } from "./actions";
 
 export const metadata: Metadata = { title: "Payments" };
 
@@ -192,7 +192,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
               {!p.active && <span className="ml-2 text-amber-200">off</span>}
             </span>
             {isBuiltIn(p.id) ? (
-              <span className="text-xs text-mist">Published price</span>
+              <form action={updateBuiltInPriceAction} className="flex items-center gap-2">
+                <input type="hidden" name="id" value={p.id} />
+                <input name="price" defaultValue={p.price} inputMode="numeric" aria-label={`Price for ${p.name}`} className="h-9 w-28 rounded-lg border border-white/10 bg-ink px-2.5 text-xs text-white focus:border-white/50 focus:outline-none" />
+                <button className="text-xs underline underline-offset-4 hover:text-white">Update price</button>
+              </form>
             ) : (
               <form action={toggleProductAction}>
                 <input type="hidden" name="id" value={p.id} />

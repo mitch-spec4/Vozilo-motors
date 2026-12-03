@@ -4,8 +4,9 @@ import { useId, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect } from "react";
 import { formatKES, formatNumber } from "@/lib/format";
-import { business, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { useBusiness } from "@/components/layout/BusinessProvider";
 
 type Field = {
   key: "amount" | "rate" | "months";
@@ -42,6 +43,7 @@ function AnimatedKES({ value }: { value: number }) {
 
 export function LoanCalculator() {
   const uid = useId();
+  const business = useBusiness();
   const [values, setValues] = useState({ amount: 3_000_000, rate: 14, months: 48 });
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -178,7 +180,7 @@ export function LoanCalculator() {
         </p>
 
         <a
-          href={whatsappUrl(enquiry)}
+          href={whatsappUrl(enquiry, business.whatsappNumber)}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-8 inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-4 text-sm font-semibold text-white transition-colors hover:bg-charcoal"

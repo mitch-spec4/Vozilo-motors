@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Check, Mail, Phone } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
+import { listProducts } from "@/lib/payments/store";
 import { formatNumber } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -30,7 +31,10 @@ const importerBenefits = [
   "Be chosen by local customers to import on their behalf once they identify a car overseas.",
 ];
 
-export default function PartnersPage() {
+export default async function PartnersPage() {
+  const [{ business }, products] = await Promise.all([getSiteSettings(), listProducts()]);
+  const price15 = products.find((p) => p.id === "feature-15")?.price ?? 0;
+  const price30 = products.find((p) => p.id === "feature-30")?.price ?? 0;
   return (
     <>
       <PageHero
@@ -68,11 +72,11 @@ export default function PartnersPage() {
             <dl className="divide-y divide-white/10 border-y border-white/10">
               <div className="flex items-baseline justify-between gap-6 py-6">
                 <dt className="text-silver">Featured boost · 30 days</dt>
-                <dd className="font-display text-3xl">KES {formatNumber(business.payment.featured30Days)}</dd>
+                <dd className="font-display text-3xl">KES {formatNumber(price30)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-6 py-6">
                 <dt className="text-silver">Featured boost · 15 days</dt>
-                <dd className="font-display text-3xl">KES {formatNumber(business.payment.featured15Days)}</dd>
+                <dd className="font-display text-3xl">KES {formatNumber(price15)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-6 py-6">
                 <dt className="text-silver">Partner package (6 months)</dt>

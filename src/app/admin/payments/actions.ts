@@ -91,6 +91,18 @@ export async function saveProductAction(fd: FormData) {
   back("Product saved.");
 }
 
+/** The two built-in featured-listing products have no form of their own above, just their price. */
+export async function updateBuiltInPriceAction(fd: FormData) {
+  const admin = await requirePerm("payments");
+  const id = str(fd, "id");
+  const price = Number(str(fd, "price").replace(/[,\s]/g, ""));
+  if (!isBuiltIn(id) || !Number.isInteger(price) || price < 1 || price > 1_000_000) back("Enter a valid price.");
+  const current = (await listProducts()).find((p) => p.id === id)!;
+  await saveProduct({ ...current, price });
+  await audit(admin, "Updated built-in product price", id, `KES ${price}`);
+  back("Price updated.");
+}
+
 export async function toggleProductAction(fd: FormData) {
   const admin = await requirePerm("payments");
   const p = (await listProducts()).find((x) => x.id === str(fd, "id"));

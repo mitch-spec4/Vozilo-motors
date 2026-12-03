@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getSiteSettings } from "@/lib/settings/site";
 import { AdminFrame, Banner, btnClass, fieldClass } from "../AdminFrame";
 import { LogoUploader } from "@/components/admin/LogoUploader";
-import { saveBrandingAction, saveBusinessAction, saveFaqsAction, saveHomepageAction, savePagesAction, saveSeoAction } from "./actions";
+import { TeamEditor } from "@/components/admin/TeamEditor";
+import { saveBrandingAction, saveBusinessAction, saveFaqsAction, saveHomepageAction, savePagesAction, saveSeoAction, saveTeamAction } from "./actions";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -138,6 +139,15 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/setti
           placeholder="Do you offer financing? | Yes, through our bank asset finance partners — see the Finance page."
         />
         <button className={`${btnClass} mt-6`}>Save FAQs</button>
+      </form>
+
+      <form action={saveTeamAction} className={card}>
+        <h2 className="font-display text-2xl">Team</h2>
+        <p className="mt-2 text-sm text-mist">Shown in a &quot;Meet the team&quot; section on the About page. Leave empty to hide it.</p>
+        <div className="mt-6">
+          <TeamEditor initial={s.team} />
+        </div>
+        <button className={`${btnClass} mt-6`}>Save team</button>
       </form>
 
       <form action={saveSeoAction} className={card}>

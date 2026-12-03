@@ -24,6 +24,8 @@ export type BusinessSettings = {
   openingHours: string;
 };
 
+export type TeamMember = { name: string; title: string; bio: string; photoUrl: string | null };
+
 export type SiteSettings = {
   business: BusinessSettings;
   seoDescription: string;
@@ -34,6 +36,8 @@ export type SiteSettings = {
   about: { intro: string };
   contact: { intro: string };
   faqs: { q: string; a: string }[];
+  /** Shown on the About page in a "Meet the team" section; hidden entirely when empty. */
+  team: TeamMember[];
 };
 
 export const defaultSettings: SiteSettings = {
@@ -48,6 +52,7 @@ export const defaultSettings: SiteSettings = {
   about: { intro: `${defaultBusiness.legalName} imports and sells vehicles, and imports and sells on behalf of clients, among other services.` },
   contact: { intro: "Visit us, call, WhatsApp or send a message — we usually reply within a day." },
   faqs: [],
+  team: [],
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -65,6 +70,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     about: { ...defaultSettings.about, ...saved.about },
     contact: { ...defaultSettings.contact, ...saved.contact },
     faqs: Array.isArray(saved.faqs) ? saved.faqs : defaultSettings.faqs,
+    team: Array.isArray(saved.team) ? saved.team : defaultSettings.team,
   };
 }
 

@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2, Mail, RotateCcw, TriangleAlert, X } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
 import { cn } from "@/lib/format";
 import { sanitize, validateField } from "@/lib/forms/validate";
 import { resizeImage, uploadPhoto } from "@/lib/resizeImage";
 import type { EnquiryResponse, FieldConfig, FormKind } from "@/lib/forms/types";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { useBusiness } from "@/components/layout/BusinessProvider";
 import { useFormsMode } from "./FormsConfig";
 
 type Props = {
@@ -41,6 +42,7 @@ type Status =
 export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
   const uid = useId();
   const mode = useFormsMode();
+  const business = useBusiness();
   const initial = Object.fromEntries(fields.map((f) => [f.name, f.defaultValue ?? ""]));
   const [values, setValues] = useState<Values>(initial);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -200,7 +202,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
               )}
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {kind !== "review" && <a href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
+              {kind !== "review" && <a href={whatsappUrl(handoff, business.whatsappNumber)} target="_blank" rel="noopener noreferrer" className={live ? secondaryBtn : primaryBtn}>
                 <WhatsAppIcon className="size-4" /> {live ? "Also message on WhatsApp" : "Continue on WhatsApp"}
               </a>}
               {kind !== "review" && <a
@@ -272,7 +274,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
                     {business.phoneDisplay}
                   </a>{" "}
                   or{" "}
-                  <a className="underline" href={whatsappUrl(handoff)} target="_blank" rel="noopener noreferrer">
+                  <a className="underline" href={whatsappUrl(handoff, business.whatsappNumber)} target="_blank" rel="noopener noreferrer">
                     WhatsApp
                   </a>
                   .

@@ -3,18 +3,20 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Phone, X } from "lucide-react";
-import { business, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
 import { callbackFields, quickEnquiryFields, vehicleEnquiryFields } from "@/lib/forms/definitions";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 import { cn } from "@/lib/format";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { useBusiness } from "@/components/layout/BusinessProvider";
 import type { EnquiryOptions } from "./EnquiryProvider";
 
 type Props = { open: boolean; opts: EnquiryOptions; onClose: () => void };
 
 /** Slide-over panel with a quick enquiry form, a call-back request and one-tap WhatsApp / phone. */
 export function EnquiryDrawer({ open, opts, onClose }: Props) {
+  const business = useBusiness();
   const panel = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"enquire" | "callback">(opts.tab ?? "enquire");
   useFocusTrap(open, panel, onClose);
@@ -55,7 +57,7 @@ export function EnquiryDrawer({ open, opts, onClose }: Props) {
 
             <div className="overflow-y-auto overscroll-contain p-6">
               <div className="grid grid-cols-2 gap-3">
-                <a href={whatsappUrl(waText)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light">
+                <a href={whatsappUrl(waText, business.whatsappNumber)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-4 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light">
                   <WhatsAppIcon className="size-4" /> WhatsApp
                 </a>
                 <a href={business.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3.5 text-sm font-semibold hover:border-white">

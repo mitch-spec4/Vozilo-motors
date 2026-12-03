@@ -3,14 +3,15 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { MessageSquareText, Phone } from "lucide-react";
-import { business } from "@/lib/site";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { useEnquiry } from "@/components/enquiry/EnquiryProvider";
+import { useBusiness } from "@/components/layout/BusinessProvider";
 
 type Props = { slug: string; title: string; priceLabel: string; whatsappHref: string };
 
 /** Phone-only bar that keeps "Enquire", WhatsApp and call within reach once the visitor has scrolled past the header. */
 export function VehicleStickyBar({ slug, title, priceLabel, whatsappHref }: Props) {
+  const business = useBusiness();
   const { openEnquiry } = useEnquiry();
   const [scrolled, setScrolled] = useState(false);
   const [formVisible, setFormVisible] = useState(false);

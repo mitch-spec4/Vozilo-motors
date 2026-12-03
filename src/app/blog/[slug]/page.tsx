@@ -10,6 +10,7 @@ import { PostCard } from "@/components/blog/PostCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleLd, breadcrumbLd } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/settings/site";
 
 export async function generateStaticParams() {
   return (await getAllPosts()).map((p) => ({ slug: p.slug }));
@@ -32,10 +33,11 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
   if (!post) notFound();
   const posts = await getAllPosts();
   const related = posts.filter((p) => p.slug !== post.slug && p.category === post.category).concat(posts.filter((p) => p.slug !== post.slug && p.category !== post.category)).slice(0, 3);
+  const { business } = await getSiteSettings();
 
   return (
     <article>
-      <JsonLd data={articleLd(post)} />
+      <JsonLd data={articleLd(post, business)} />
       <JsonLd data={breadcrumbLd([["Home", "/"], ["Journal", "/blog"], [post.title, `/blog/${post.slug}`]])} />
       <header className="container-luxe pt-32 sm:pt-40">
         <Link href="/blog" className="inline-flex items-center gap-2 text-xs text-silver hover:text-white">

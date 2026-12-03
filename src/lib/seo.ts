@@ -1,13 +1,14 @@
 import type { Post } from "@/data/posts";
-import { allowIndexing, business, siteUrl } from "./site";
+import { allowIndexing, siteUrl } from "./site";
 import { vehicleTitle, type Vehicle } from "./stock/types";
 import { isPlaceholder } from "@/components/ui/PlaceholderPhoto";
+import type { BusinessSettings } from "./settings/site";
 
 /** Structured data (schema.org). Only facts that are on the page or in the listing are included; nothing is invented. */
 const abs = (path: string) => new URL(path, siteUrl).toString();
 const ctx = { "@context": "https://schema.org" } as const;
 
-export const websiteLd = () => ({
+export const websiteLd = (business: BusinessSettings) => ({
   ...ctx,
   "@type": "WebSite",
   name: business.name,
@@ -16,7 +17,7 @@ export const websiteLd = () => ({
 });
 
 /** Describes the dealership itself, so it is only published once indexing is switched on. */
-export const dealerLd = () =>
+export const dealerLd = (business: BusinessSettings) =>
   allowIndexing
     ? {
         ...ctx,
@@ -51,7 +52,7 @@ export const vehicleLd = (v: Vehicle) => ({
   ...(v.price !== null ? { offers: { "@type": "Offer", price: v.price, priceCurrency: "KES", availability: `https://schema.org/${availability[v.status]}`, url: abs(`/vehicles/${v.slug}`) } } : {}),
 });
 
-export const articleLd = (p: Post) => ({
+export const articleLd = (p: Post, business: BusinessSettings) => ({
   ...ctx,
   "@type": "Article",
   headline: p.title,

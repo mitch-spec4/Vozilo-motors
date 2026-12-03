@@ -36,7 +36,7 @@ export async function Footer() {
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-mist">{business.tagline}.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a
-                href={whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`)}
+                href={whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`, business.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-5 py-3 text-[0.8125rem] font-semibold text-ink transition-colors hover:bg-brand-gold-light"

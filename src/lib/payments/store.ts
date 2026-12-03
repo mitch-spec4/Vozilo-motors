@@ -50,7 +50,10 @@ const PRODUCT_ID = /^[a-z0-9-]{3,40}$/;
 
 export async function listProducts(): Promise<Product[]> {
   const custom = await readAllJson<Product>("products/", 100);
-  return [...builtIn, ...custom.sort((a, b) => a.name.localeCompare(b.name))];
+  const overrides = new Map(custom.filter((p) => isBuiltIn(p.id)).map((p) => [p.id, p]));
+  const resolvedBuiltIn = builtIn.map((p) => overrides.get(p.id) ?? p);
+  const extra = custom.filter((p) => !isBuiltIn(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+  return [...resolvedBuiltIn, ...extra];
 }
 export const getProduct = async (id: string) => (PRODUCT_ID.test(id) ? ((await listProducts()).find((p) => p.id === id) ?? null) : null);
 export const saveProduct = (p: Product) => putJson(`products/${p.id}.json`, p);

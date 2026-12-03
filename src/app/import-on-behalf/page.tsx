@@ -3,7 +3,7 @@ import { Mail, Phone } from "lucide-react";
 import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 import { scenes } from "@/data/vehicles";
 import { getPublishedCards } from "@/lib/stock/queries";
-import { business } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -13,14 +13,18 @@ import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { importFields } from "@/lib/forms/definitions";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 
-export const metadata: Metadata = {
-  title: "Import on Behalf",
-  description: `${business.name} imports cars on behalf of clients from Japan, Singapore, Thailand and the UK—quotation, payment, shipping, clearing and delivery to your door.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { business } = await getSiteSettings();
+  return {
+    title: "Import on Behalf",
+    description: `${business.name} imports cars on behalf of clients from Japan, Singapore, Thailand and the UK—quotation, payment, shipping, clearing and delivery to your door.`,
+  };
+}
 
 const markets = ["Japan", "Singapore", "Thailand", "United Kingdom"];
 
 export default async function ImportPage() {
+  const { business } = await getSiteSettings();
   const offers = (await getPublishedCards()).filter((v) => v.importOffer).slice(0, 3);
   return (
     <>

@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Check, Phone } from "lucide-react";
 import { getPublicVehicle, getPublishedVehicles, getSimilarCards } from "@/lib/stock/queries";
 import { isFeatured, vehicleTitle } from "@/lib/stock/types";
-import { business, siteUrl, whatsappUrl } from "@/lib/site";
+import { siteUrl, whatsappUrl } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { isPlaceholder } from "@/components/ui/PlaceholderPhoto";
 import { formatKES, formatKm, formatNumber } from "@/lib/format";
 import { VehicleGallery } from "@/components/vehicles/VehicleGallery";
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/vehicles/[slug]">
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
   if (!v) return {};
+  const { business } = await getSiteSettings();
   const title = vehicleTitle(v);
   return {
     title,
@@ -44,6 +46,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
   const { slug } = await params;
   const v = await getPublicVehicle(slug);
   if (!v) notFound();
+  const { business } = await getSiteSettings();
 
   const title = vehicleTitle(v);
   const similar = await getSimilarCards(v.slug, 3);
@@ -138,7 +141,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
           {!sold && (
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <a
-                href={whatsappUrl(waMessage)}
+                href={whatsappUrl(waMessage, business.whatsappNumber)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-brand-gold px-6 py-4 text-sm font-semibold text-ink transition-colors hover:bg-brand-gold-light"
@@ -265,7 +268,7 @@ export default async function VehiclePage({ params }: PageProps<"/vehicles/[slug
         <RecentlyViewed exclude={v.slug} />
       </div>
       {!sold && (
-        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage)} />
+        <VehicleStickyBar slug={v.slug} title={title} priceLabel={v.price !== null ? formatKES(v.price) : "Price on request"} whatsappHref={whatsappUrl(waMessage, business.whatsappNumber)} />
       )}
     </>
   );

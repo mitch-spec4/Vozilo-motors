@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+import { listProducts } from "@/lib/payments/store";
 import { formatNumber } from "@/lib/format";
 import { PageHero } from "@/components/ui/PageHero";
 import { Notice } from "@/components/ui/Notice";
@@ -12,18 +12,24 @@ export const metadata: Metadata = {
   description: "How to list your car on this site: create an account, add details and photos, get it reviewed and go live.",
 };
 
-const steps: [string, string][] = [
+const baseSteps: [string, string][] = [
   ["Create a free account", "Private seller or dealer. It takes a couple of minutes, and your phone number is never shown on a listing."],
   ["Add your car's details", "Make, model, year, price, mileage, gearbox, fuel, condition, features and a short description. Honest details sell faster."],
   ["Add clear photos", "Between 3 and 12. Daylight shots of the whole car (front, back, both sides), the interior, the dashboard and the engine bay."],
   ["Submit for review", "The site owner checks every listing before it appears. You can follow its progress in your account and you are notified when it is approved or needs changes."],
   ["Go live", "Buyers can view, save and compare your car and send enquiries. Enquiries go to the site team's inbox, not directly to you."],
-  ["Keep it up to date", `Mark it reserved when a buyer commits and sold when the deal is done. You can also feature it so it is shown first: KES ${formatNumber(business.payment.featured15Days)} for 15 days or KES ${formatNumber(business.payment.featured30Days)} for 30 days.`],
 ];
 
 const ready = ["Photos taken in daylight (3 to 12)", "The right price and mileage", "A phone number and email for your account", "Your logbook and ownership papers to hand: buyers usually ask for them"];
 
-export default function SellPage() {
+export default async function SellPage() {
+  const products = await listProducts();
+  const price15 = products.find((p) => p.id === "feature-15")?.price ?? 0;
+  const price30 = products.find((p) => p.id === "feature-30")?.price ?? 0;
+  const steps: [string, string][] = [
+    ...baseSteps,
+    ["Keep it up to date", `Mark it reserved when a buyer commits and sold when the deal is done. You can also feature it so it is shown first: KES ${formatNumber(price15)} for 15 days or KES ${formatNumber(price30)} for 30 days.`],
+  ];
   return (
     <>
       <PageHero

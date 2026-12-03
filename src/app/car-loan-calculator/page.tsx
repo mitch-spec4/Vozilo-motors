@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { FileText } from "lucide-react";
 import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+import { getSiteSettings } from "@/lib/settings/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
@@ -52,7 +52,8 @@ const requirements = [
   },
 ];
 
-export default function LoanPage() {
+export default async function LoanPage() {
+  const { business } = await getSiteSettings();
   return (
     <>
       <PageHero
@@ -118,7 +119,7 @@ export default function LoanPage() {
               <>
                 Send all documents to WhatsApp{" "}
                 <a href={business.phoneHref} className="text-white underline underline-offset-4">
-                  0723 75 75 75
+                  {business.phoneDisplay}
                 </a>{" "}
                 or email{" "}
                 <a href={`mailto:${business.email}`} className="text-white underline underline-offset-4">

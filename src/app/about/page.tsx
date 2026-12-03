@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { scenes } from "@/data/vehicles";
-import { business } from "@/lib/site";
+import { addressShort } from "@/lib/site";
 import { getSiteSettings } from "@/lib/settings/site";
 import { PageHero } from "@/components/ui/PageHero";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -8,10 +9,10 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description: `${business.name} sources, imports and sells vehicles, and imports and sells on behalf of clients, from Nairobi.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { business } = await getSiteSettings();
+  return { title: "About Us", description: `${business.name} sources, imports and sells vehicles, and imports and sells on behalf of clients, from Nairobi.` };
+}
 
 const sources = ["Japan", "UK", "Germany", "Dubai", "South Africa", "Thailand"];
 
@@ -31,6 +32,7 @@ const photos = [
 
 export default async function AboutPage() {
   const settings = await getSiteSettings();
+  const { business } = settings;
   return (
     <>
       <PageHero
@@ -125,9 +127,33 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      {settings.team.length > 0 && (
+        <section className="py-24 sm:py-32">
+          <div className="container-luxe">
+            <SectionHeading eyebrow="The people" title="Meet the team" />
+            <ul className="mt-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {settings.team.map((m) => (
+                <Reveal as="li" key={m.name} className="rounded-[1.25rem] border border-white/10 bg-charcoal p-8">
+                  <div className="relative size-20 overflow-hidden rounded-full bg-ink">
+                    {m.photoUrl ? (
+                      <Image src={m.photoUrl} alt="" fill sizes="80px" className="object-cover" />
+                    ) : (
+                      <div className="grid size-full place-items-center font-display text-2xl text-mist">{m.name.trim().charAt(0).toUpperCase() || "?"}</div>
+                    )}
+                  </div>
+                  <h3 className="mt-6 font-display text-2xl">{m.name}</h3>
+                  {m.title && <p className="mt-1 text-sm text-mist">{m.title}</p>}
+                  {m.bio && <p className="mt-4 text-sm leading-relaxed text-silver">{m.bio}</p>}
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       <section className="border-t hairline py-24 text-center sm:py-28">
         <div className="container-luxe">
-          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us" intro={business.addressShort} />
+          <SectionHeading align="center" eyebrow="Get in touch" title="Visit us" intro={addressShort(business.addressLines)} />
           <div className="mt-10 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/contact">Contact us</ButtonLink>
             <ButtonLink href="/vehicles" variant="outline">

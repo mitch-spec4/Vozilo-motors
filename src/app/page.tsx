@@ -5,7 +5,7 @@ import { getFeaturedCards, getPublishedCards, getRecentCards } from "@/lib/stock
 import { getAllPosts } from "@/lib/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { dealerLd, websiteLd } from "@/lib/seo";
-import { business, whatsappUrl } from "@/lib/site";
+import { addressShort, whatsappUrl } from "@/lib/site";
 import { getSiteSettings } from "@/lib/settings/site";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -19,6 +19,7 @@ import { SceneImage } from "@/components/ui/PlaceholderPhoto";
 
 export default async function HomePage() {
   const [featured, recent, all, settings] = await Promise.all([getFeaturedCards(6), getRecentCards(4), getPublishedCards(), getSiteSettings()]);
+  const { business } = settings;
   const makes = [...new Set(all.map((v) => v.make))].sort();
   const makeCounts = makes.map((m) => ({ make: m, count: all.filter((v) => v.make === m).length })).sort((a, b) => b.count - a.count || a.make.localeCompare(b.make));
   const latest = (await getAllPosts()).slice(0, 3);
@@ -28,10 +29,10 @@ export default async function HomePage() {
   const headlineLead = headlineBreak === -1 ? settings.homepage.headline : settings.homepage.headline.slice(0, headlineBreak + 1);
   const headlineEm = headlineBreak === -1 ? "" : settings.homepage.headline.slice(headlineBreak + 1).trim();
 
-  const dealer = dealerLd();
+  const dealer = dealerLd(business);
   return (
     <>
-      <JsonLd data={websiteLd()} />
+      <JsonLd data={websiteLd(business)} />
       {dealer && <JsonLd data={dealer} />}
       {/* HERO */}
       <section className="relative isolate flex min-h-[100svh] flex-col justify-end overflow-hidden">
@@ -368,7 +369,7 @@ export default async function HomePage() {
             <SectionHeading
               eyebrow="Visit or get in touch"
               title={<span id="contact-heading">Speak with our sales team</span>}
-              intro={<>Visit us in {business.addressShort}.</>}
+              intro={<>Visit us in {addressShort(business.addressLines)}.</>}
             />
             <Reveal className="flex flex-col justify-end gap-3">
               <a
@@ -393,7 +394,7 @@ export default async function HomePage() {
               </a>
               <div className="mt-3 flex flex-wrap gap-3">
                 <a
-                  href={whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`)}
+                  href={whatsappUrl(`Hello ${business.name}, I would like to make an enquiry.`, business.whatsappNumber)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-full bg-brand-gold px-6 py-3.5 text-sm font-semibold text-ink hover:bg-brand-gold-light"

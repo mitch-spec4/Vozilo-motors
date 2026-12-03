@@ -10,6 +10,7 @@ import { EnquiryProvider } from "@/components/enquiry/EnquiryProvider";
 import { EnquiryLauncher } from "@/components/enquiry/EnquiryLauncher";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { FormsConfigProvider } from "@/components/forms/FormsConfig";
+import { BusinessProvider } from "@/components/layout/BusinessProvider";
 import { getDeliveryMode } from "@/lib/forms/config";
 import { allowIndexing, siteUrl } from "@/lib/site";
 import { getSiteSettings } from "@/lib/settings/site";
@@ -52,7 +53,8 @@ async function HeaderData() {
   return <Header business={business} logoUrl={logoUrl} announcement={announcement} />;
 }
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { business } = await getSiteSettings();
   return (
     <html lang="en-KE" className={`${manrope.variable} ${fraunces.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col bg-ink text-white">
@@ -63,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <MotionProvider>
+          <BusinessProvider business={business}>
           <FormsConfigProvider mode={getDeliveryMode()}>
           <SearchProvider>
           <SavedProvider>
@@ -82,6 +85,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </SavedProvider>
           </SearchProvider>
           </FormsConfigProvider>
+          </BusinessProvider>
         </MotionProvider>
       </body>
     </html>
