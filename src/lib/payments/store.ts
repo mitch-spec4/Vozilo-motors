@@ -3,13 +3,15 @@ import { randomBytes } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { getUserById, saveUser } from "@/lib/accounts/store";
 import { audit } from "@/lib/audit";
+import { event, getLead, saveLead } from "@/lib/leads";
+import { formatDate } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { business } from "@/lib/site";
 import { AlreadyExistsError, getJson, listPaths, putJson, readAllJson, remove } from "@/lib/storage";
 import { readStock, writeStock } from "@/lib/stock/store";
 import { stkQuery, type Mode } from "./mpesa";
 
-export type ProductKind = "feature" | "subscription" | "ad";
+export type ProductKind = "feature" | "subscription" | "ad" | "listing";
 export type Product = { id: string; name: string; kind: ProductKind; price: number; days: number; description: string; active: boolean };
 
 export type Payment = {
@@ -19,11 +21,14 @@ export type Payment = {
   kind: ProductKind;
   amount: number;
   days: number;
+  /** Empty for an anonymous payment (e.g. a sale-on-behalf listing fee) — nobody signed in to own it. */
   ownerId: string;
   email: string;
   phone: string;
   listingSlug?: string;
   listingTitle?: string;
+  /** The CRM lead this payment books a vehicle review for (kind "listing"). */
+  leadId?: string;
   mode: Mode;
   status: "pending" | "paid" | "failed";
   checkoutRequestId?: string;
@@ -40,10 +45,11 @@ export type Payment = {
 export const PAYMENT_ID = /^[0-9A-F]{10}$/;
 const day = 86_400_000;
 
-/** The two featured-listing starter prices. Anything else is created by the site owner. */
+/** The starter built-in products and their prices. Anything else is created by the site owner. */
 const builtIn: Product[] = [
   { id: "feature-15", name: "Featured listing — 15 days", kind: "feature", price: business.payment.featured15Days, days: 15, description: "Your vehicle is shown first and marked Featured.", active: true },
   { id: "feature-30", name: "Featured listing — 30 days", kind: "feature", price: business.payment.featured30Days, days: 30, description: "Your vehicle is shown first and marked Featured.", active: true },
+  { id: "sale-listing-fee", name: "Vehicle review & listing fee", kind: "listing", price: business.payment.saleListingFee, days: 3, description: "A one-time fee to have your vehicle reviewed and listed for sale (Sale on behalf).", active: true },
 ];
 
 const PRODUCT_ID = /^[a-z0-9-]{3,40}$/;
@@ -70,10 +76,21 @@ export async function listPaymentsFor(ownerId: string) {
 }
 export const listPayments = async () => (await readAllJson<Payment>("payments/", 3000)).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-export async function createPayment(i: Pick<Payment, "productId" | "productName" | "kind" | "amount" | "days" | "ownerId" | "email" | "phone" | "listingSlug" | "listingTitle" | "mode">) {
+export async function createPayment(i: Pick<Payment, "productId" | "productName" | "kind" | "amount" | "days" | "ownerId" | "email" | "phone" | "listingSlug" | "listingTitle" | "leadId" | "mode">) {
   const p: Payment = { ...i, id: randomBytes(5).toString("hex").toUpperCase(), status: "pending", createdAt: new Date().toISOString(), refunds: [] };
-  await Promise.all([savePayment(p), putJson(`payment-owner/${p.ownerId}/${p.id}.json`, {})]);
+  await Promise.all([
+    savePayment(p),
+    p.ownerId ? putJson(`payment-owner/${p.ownerId}/${p.id}.json`, {}) : Promise.resolve(),
+    p.leadId ? putJson(`payment-lead/${p.leadId}/${p.id}.json`, {}) : Promise.resolve(),
+  ]);
   return p;
+}
+
+/** Payments booked against one CRM lead (newest first) — used to stop a sale-listing fee being charged twice. */
+export async function listPaymentsForLead(leadId: string) {
+  const ids = (await listPaths(`payment-lead/${leadId}/`, 20)).map((p) => p.slice(-15, -5));
+  const found = (await Promise.all(ids.map(getPayment))).filter((p): p is Payment => p !== null);
+  return found.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function linkCheckout(p: Payment, checkoutRequestId: string) {
@@ -113,6 +130,16 @@ export async function applyPayment(p: Payment): Promise<boolean> {
       const u = await getUserById(p.ownerId);
       if (u) {
         await saveUser({ ...u, plan: { name: p.productName, until: new Date(from(u.plan?.until) + p.days * day).toISOString() } });
+        return true;
+      }
+    } else if (p.kind === "listing" && p.leadId) {
+      const lead = await getLead(p.leadId);
+      if (lead) {
+        const reviewAt = new Date(Date.now() + p.days * day);
+        lead.status = "in_progress";
+        lead.followUp = reviewAt.toISOString().slice(0, 10);
+        lead.timeline.push(event("System", "status", `Payment received. Status changed to In progress. Your vehicle review is booked for ${formatDate(reviewAt.toISOString())}.`, true));
+        await saveLead(lead);
         return true;
       }
     }

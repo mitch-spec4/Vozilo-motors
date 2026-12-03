@@ -26,6 +26,8 @@ type Props = {
   context?: { vehicle?: string };
   /** Lets the visitor attach up to six photographs (used by the sale-on-behalf form). */
   photos?: boolean;
+  /** Fired once, right after a successful submission, with the new request's reference. */
+  onSubmitted?: (id: string) => void;
 };
 
 type Values = Record<string, string>;
@@ -39,7 +41,7 @@ type Status =
  * Accessible form that validates in the browser, then posts to /api/enquiries, where the same rules run again
  * on the server. The wording always reflects how enquiries are really handled (demo inbox or live delivery).
  */
-export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false }: Props) {
+export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enquiry", tone = "dark", className, context, photos = false, onSubmitted }: Props) {
   const uid = useId();
   const mode = useFormsMode();
   const business = useBusiness();
@@ -122,6 +124,7 @@ export function EnquiryForm({ kind, subject, fields, submitLabel = "Submit enqui
       const data = (await res.json().catch(() => null)) as EnquiryResponse | null;
       if (data?.ok) {
         setStatus({ state: "done", id: data.id, retentionDays: data.retentionDays });
+        onSubmitted?.(data.id);
         return;
       }
       if (data && !data.ok && data.errors) {

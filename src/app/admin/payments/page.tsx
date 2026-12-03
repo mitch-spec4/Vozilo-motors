@@ -134,7 +134,15 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
                     <form action={applyAction} className="space-y-3 rounded-xl border border-red-300/30 bg-red-500/10 px-4 py-3 text-red-100">
                       <input type="hidden" name="id" value={p.id} />
                       <p>
-                        Paid, but {p.kind === "ad" ? "this advert has to be arranged by hand" : p.kind === "feature" ? "the listing could not be featured automatically" : "the plan could not be started automatically"}.
+                        Paid, but{" "}
+                        {p.kind === "ad"
+                          ? "this advert has to be arranged by hand"
+                          : p.kind === "feature"
+                            ? "the listing could not be featured automatically"
+                            : p.kind === "listing"
+                              ? "the vehicle review could not be booked automatically (the request may have been deleted)"
+                              : "the plan could not be started automatically"}
+                        .
                       </p>
                       <div className="flex flex-wrap gap-3">
                         {p.kind !== "ad" && <button name="outcome" value="retry" className={btnClass}>Try again</button>}
@@ -182,7 +190,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
 
       <h2 className="mt-16 font-display text-3xl">Products</h2>
       <p className="mt-2 max-w-2xl text-sm text-silver">
-        The two featured-listing prices are starter defaults — change them any time. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing else is priced for you.
+        The built-in prices (and the days they run for) are starter defaults — change them any time. Add anything else (dealer subscriptions, paid adverts) with your own price: nothing else is priced for you.
       </p>
       <ul className="mt-5 space-y-2">
         {products.map((p) => (
@@ -194,8 +202,9 @@ async function Content({ searchParams }: { searchParams: PageProps<"/admin/payme
             {isBuiltIn(p.id) ? (
               <form action={updateBuiltInPriceAction} className="flex items-center gap-2">
                 <input type="hidden" name="id" value={p.id} />
-                <input name="price" defaultValue={p.price} inputMode="numeric" aria-label={`Price for ${p.name}`} className="h-9 w-28 rounded-lg border border-white/10 bg-ink px-2.5 text-xs text-white focus:border-white/50 focus:outline-none" />
-                <button className="text-xs underline underline-offset-4 hover:text-white">Update price</button>
+                <input name="price" defaultValue={p.price} inputMode="numeric" aria-label={`Price for ${p.name}`} className="h-9 w-24 rounded-lg border border-white/10 bg-ink px-2.5 text-xs text-white focus:border-white/50 focus:outline-none" />
+                <input name="days" defaultValue={p.days} inputMode="numeric" aria-label={`Days for ${p.name}`} className="h-9 w-16 rounded-lg border border-white/10 bg-ink px-2.5 text-xs text-white focus:border-white/50 focus:outline-none" />
+                <button className="text-xs underline underline-offset-4 hover:text-white">Update</button>
               </form>
             ) : (
               <form action={toggleProductAction}>

@@ -24,6 +24,7 @@ export const business = {
     accountNumber: "Your phone number",
     featured30Days: 1200,
     featured15Days: 900,
+    saleListingFee: 500,
   },
 } as const;
 

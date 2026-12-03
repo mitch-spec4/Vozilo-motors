@@ -94,7 +94,7 @@ async function AccountContent({ searchParams }: { searchParams: PageProps<"/acco
   const mode = mpesaMode();
   const active = products.filter((p) => p.active);
   const featureItems = active.filter((p) => p.kind === "feature");
-  const planItems = active.filter((p) => p.kind !== "feature");
+  const planItems = active.filter((p) => p.kind === "subscription" || p.kind === "ad");
   const myPayments = payments;
 
   return (

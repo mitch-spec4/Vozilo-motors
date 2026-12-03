@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
   const body = (await req.json().catch(() => null)) as { productId?: unknown; phone?: unknown; slug?: unknown } | null;
   const product = typeof body?.productId === "string" ? await getProduct(body.productId) : null;
-  if (!product?.active) return json({ error: "That product is not available." }, 422);
+  if (!product?.active || product.kind === "listing") return json({ error: "That product is not available." }, 422);
   const phone = typeof body?.phone === "string" ? normalisePhone(body.phone) : null;
   if (!phone) return json({ error: "Enter a valid Safaricom number, e.g. 0712 345 678." }, 422);
 

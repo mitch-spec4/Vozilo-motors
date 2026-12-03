@@ -3,13 +3,16 @@ import { Camera, ClipboardCheck, MessagesSquare, ShieldCheck } from "lucide-reac
 import { scenes } from "@/data/vehicles";
 import { whatsappUrl } from "@/lib/site";
 import { getSiteSettings } from "@/lib/settings/site";
+import { mpesaMode } from "@/lib/payments/mpesa";
+import { getProduct } from "@/lib/payments/store";
 import { PageHero } from "@/components/ui/PageHero";
 import { ProcessTimeline } from "@/components/ui/ProcessTimeline";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/Notice";
 import { Reveal } from "@/components/ui/Reveal";
-import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { SaleListingFlow } from "@/components/forms/SaleListingFlow";
+import { formatKES } from "@/lib/format";
 import { saleFields } from "@/lib/forms/definitions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,6 +45,8 @@ const benefits = [
 
 export default async function SalePage() {
   const { business } = await getSiteSettings();
+  const fee = (await getProduct("sale-listing-fee"))?.price ?? 0;
+  const mode = mpesaMode();
   return (
     <>
       <PageHero
@@ -69,7 +74,7 @@ export default async function SalePage() {
           <SectionHeading
             eyebrow="Why sell through a dealer"
             title="Less hassle, better presentation"
-            intro="Posting your car for sale is free. Featured placement, so it stays at the top of its category, is available at an extra cost."
+            intro={`A one-time ${formatKES(fee)} fee books your vehicle's review once you submit your details below. Featured placement, so it stays at the top of its category, is available at an extra cost.`}
           />
           <ul className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {benefits.map((b, i) => (
@@ -88,16 +93,17 @@ export default async function SalePage() {
           <div>
             <SectionHeading eyebrow="How it works" title="From submission to sale" />
             <Notice className="mt-10" title="Process to be confirmed">
-              This is a starter outline — adjust it in Admin → Settings → Pages once the dealership&apos;s own process,
-              commission and terms are decided.
+              The listing fee below can be changed any time in Admin → Payments. The dealership&apos;s own sale
+              commission and handover terms are still a starter outline — adjust that wording in
+              Admin → Settings → Pages once they are decided.
             </Notice>
           </div>
           <ProcessTimeline
             steps={[
               { title: "Submit your vehicle", body: <p>Share the make, model, year, mileage, condition and your asking price using the form below, by WhatsApp or by email.</p> },
-              { title: "We get in touch", body: <p>The sales team contacts you to discuss the vehicle, pricing guidance and how it will be listed.</p> },
-              { title: "Listing and enquiries", body: <p>Your car is listed and buyer enquiries are handled by the dealership. Optionally boost the listing to featured.</p> },
-              { title: "Viewing and handover", body: <p>Viewings and the sale are coordinated with you, followed by the NTSA transfer of ownership.</p> },
+              { title: "Pay the listing fee", body: <p>A one-time {formatKES(fee)} fee books your vehicle&apos;s review, paid by M-Pesa right after you submit.</p> },
+              { title: "Vehicle review", body: <p>The sales team reviews your vehicle on the date you&apos;re given, and discusses pricing guidance and how it will be listed.</p> },
+              { title: "Listed, enquiries and handover", body: <p>Your car is listed and buyer enquiries are handled by the dealership. Viewings and the sale are coordinated with you, through to the NTSA transfer of ownership.</p> },
             ]}
           />
         </div>
@@ -110,7 +116,7 @@ export default async function SalePage() {
               tone="light"
               eyebrow="Vehicle submission"
               title="Tell us about your car"
-              intro="Clear, honest details help the team give accurate guidance."
+              intro={`Clear, honest details help the team give accurate guidance. A one-time ${formatKES(fee)} fee to book your review is paid by M-Pesa right after you submit.`}
             />
             <p className="mt-8 text-sm text-graphite">
               Prefer to talk? Call{" "}
@@ -120,7 +126,7 @@ export default async function SalePage() {
               .
             </p>
           </div>
-          <EnquiryForm kind="sale" tone="light" subject="Sale on behalf — vehicle submission" fields={saleFields} submitLabel="Submit vehicle details" photos />
+          <SaleListingFlow fields={saleFields} fee={fee} mode={mode} />
         </div>
       </section>
 
